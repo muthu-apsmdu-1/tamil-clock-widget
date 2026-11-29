@@ -307,111 +307,7 @@ object WidgetUpdateHelper {
     }
 
     // -------------------------------------------------------------
-    // PROPORTIONALLY SCALED CLOCK HAND
-    // Original vector viewport: 200 x 200
-    // Original pivot: 100 x 100
-    // -------------------------------------------------------------
-
-    private fun createScaledHandBitmap(
-        context: Context,
-        drawableResId: Int,
-        targetPx: Int,
-        tintColor: Int? = null
-    ): Bitmap? {
-        val drawable = ContextCompat.getDrawable(
-            context,
-            drawableResId
-        )?.mutate() ?: return null
-
-        if (tintColor != null) {
-            DrawableCompat.setTint(drawable, tintColor)
-            DrawableCompat.setTintMode(drawable, PorterDuff.Mode.SRC_IN)
-        }
-
-        val size = targetPx.coerceAtLeast(48)
-        val bitmap = Bitmap.createBitmap(
-            size,
-            size,
-            Bitmap.Config.ARGB_8888
-        )
-        val canvas = Canvas(bitmap)
-
-        val sourceSize = 200f
-        val scale = size / sourceSize
-
-        canvas.save()
-        canvas.scale(scale, scale)
-        drawable.setBounds(0, 0, sourceSize.toInt(), sourceSize.toInt())
-        drawable.draw(canvas)
-        canvas.restore()
-
-        return bitmap
-    }
-
-    // -------------------------------------------------------------
-    // APPLY SCALED DIAL & HANDS TO NATIVE ANALOG CLOCK
-    // -------------------------------------------------------------
-
-    private fun applyHandsToAnalogView(
-        context: Context,
-        views: RemoteViews,
-        analogId: Int,
-        dialRes: Int?,
-        hourRes: Int?,
-        minuteRes: Int?,
-        secondRes: Int?,
-        targetPx: Int,
-        handTintColor: Int? = null
-    ) {
-        if (analogId == 0 || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
-
-        val size = targetPx.coerceAtLeast(48)
-
-        val dialBitmap = dialRes?.let {
-            createScaledDrawableBitmap(
-                context = context,
-                drawableResId = it,
-                targetPx = size
-            )
-        } ?: Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-
-        val hourBitmap = hourRes?.let {
-            createScaledHandBitmap(
-                context = context,
-                drawableResId = it,
-                targetPx = size,
-                tintColor = handTintColor
-            )
-        }
-        val minuteBitmap = minuteRes?.let {
-            createScaledHandBitmap(
-                context = context,
-                drawableResId = it,
-                targetPx = size,
-                tintColor = handTintColor
-            )
-        }
-        val secondBitmap = secondRes?.let {
-            createScaledHandBitmap(
-                context = context,
-                drawableResId = it,
-                targetPx = size,
-                tintColor = null
-            )
-        }
-
-        try {
-            views.setIcon(analogId, "setDial", Icon.createWithBitmap(dialBitmap))
-            views.setIcon(analogId, "setHourHand", hourBitmap?.let { Icon.createWithBitmap(it) })
-            views.setIcon(analogId, "setMinuteHand", minuteBitmap?.let { Icon.createWithBitmap(it) })
-            views.setIcon(analogId, "setSecondHand", secondBitmap?.let { Icon.createWithBitmap(it) })
-        } catch (e: Exception) {
-            Log.w(TAG, "Unable to set AnalogClock icons", e)
-        }
-    }
-
-    // -------------------------------------------------------------
-    // CLOCK FACE
+    // CLOCK FACE (NATIVE ANALOGCLOCK WITH RESOURCE ICONS FOR FULL LENGTH)
     // -------------------------------------------------------------
 
     private fun applyClockFaceToViews(
@@ -435,8 +331,6 @@ object WidgetUpdateHelper {
             .coerceAtMost(minBoxPx)
 
         val highResDialPx = (targetDialPx * 2).coerceAtLeast(360)
-        val handFitPx = highResDialPx
-
         val analogId = views.findId(context, "analog_clock_view")
 
         views.safeSetVisibility(context, "analog_clock_view", View.GONE)
@@ -460,16 +354,16 @@ object WidgetUpdateHelper {
 
             ThemeManager.CLOCK_ANALOG_CLASSIC -> {
                 views.safeSetVisibility(context, "analog_clock_view", View.VISIBLE)
-                applyHandsToAnalogView(
-                    context = context,
-                    views = views,
-                    analogId = analogId,
-                    dialRes = R.drawable.classic_clock_dial,
-                    hourRes = R.drawable.classic_clock_hour,
-                    minuteRes = R.drawable.classic_clock_minute,
-                    secondRes = null,
-                    targetPx = handFitPx
-                )
+                if (analogId != 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    try {
+                        views.setIcon(analogId, "setDial", Icon.createWithResource(context, R.drawable.classic_clock_dial))
+                        views.setIcon(analogId, "setHourHand", Icon.createWithResource(context, R.drawable.classic_clock_hour))
+                        views.setIcon(analogId, "setMinuteHand", Icon.createWithResource(context, R.drawable.classic_clock_minute))
+                        views.setIcon(analogId, "setSecondHand", null)
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Unable to set classic AnalogClock icons", e)
+                    }
+                }
             }
 
             ThemeManager.CLOCK_ANALOG_AMOLED_WHITE -> {
@@ -496,16 +390,14 @@ object WidgetUpdateHelper {
                     views.safeSetVisibility(context, "tc_hybrid_top_digital", View.GONE)
                     views.safeSetVisibility(context, "analog_clock_view", View.VISIBLE)
 
-                    applyHandsToAnalogView(
-                        context = context,
-                        views = views,
-                        analogId = analogId,
-                        dialRes = null,
-                        hourRes = R.drawable.ic_clock_hand_tintable,
-                        minuteRes = R.drawable.ic_clock_hand_minute,
-                        secondRes = R.drawable.ic_clock_hand_second,
-                        targetPx = handFitPx
-                    )
+                    try {
+                        views.setIcon(analogId, "setDial", null)
+                        views.setIcon(analogId, "setHourHand", Icon.createWithResource(context, R.drawable.ic_clock_hand_tintable))
+                        views.setIcon(analogId, "setMinuteHand", Icon.createWithResource(context, R.drawable.ic_clock_hand_minute))
+                        views.setIcon(analogId, "setSecondHand", Icon.createWithResource(context, R.drawable.ic_clock_hand_second))
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Unable to set AMOLED white AnalogClock icons", e)
+                    }
                 } else {
                     views.safeSetVisibility(context, "analog_clock_view", View.GONE)
                     views.safeSetVisibility(context, "tc_hybrid_top_digital", View.GONE)
@@ -547,16 +439,14 @@ object WidgetUpdateHelper {
                     )
                     views.safeSetVisibility(context, "analog_clock_view", View.VISIBLE)
 
-                    applyHandsToAnalogView(
-                        context = context,
-                        views = views,
-                        analogId = analogId,
-                        dialRes = null,
-                        hourRes = R.drawable.clock_hand_hour_capsule,
-                        minuteRes = R.drawable.clock_hand_minute_capsule,
-                        secondRes = R.drawable.clock_hand_second_red,
-                        targetPx = handFitPx
-                    )
+                    try {
+                        views.setIcon(analogId, "setDial", null)
+                        views.setIcon(analogId, "setHourHand", Icon.createWithResource(context, R.drawable.clock_hand_hour_capsule))
+                        views.setIcon(analogId, "setMinuteHand", Icon.createWithResource(context, R.drawable.clock_hand_minute_capsule))
+                        views.setIcon(analogId, "setSecondHand", Icon.createWithResource(context, R.drawable.clock_hand_second_red))
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Unable to set AMOLED hybrid AnalogClock icons", e)
+                    }
                 } else {
                     views.safeSetVisibility(context, "analog_clock_view", View.GONE)
                     views.safeSetVisibility(context, "tc_hybrid_top_digital", View.GONE)
