@@ -11,7 +11,6 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
-import android.graphics.drawable.Drawable
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.text.SpannableString
@@ -22,6 +21,7 @@ import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.DrawableCompat
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -279,49 +279,16 @@ object WidgetUpdateHelper {
     // CLOCK HAND & DIAL FITTING HELPERS
     // -------------------------------------------------------------
 
-    private fun createScaledHandBitmap(
-        context: Context,
-        drawableResId: Int,
-        dialBoxPx: Int,
-        reachFraction: Float
-    ): Bitmap? {
-        val drawable: Drawable = ContextCompat.getDrawable(context, drawableResId) ?: return null
-        val size = dialBoxPx.coerceAtLeast(48)
-        val outBitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(outBitmap)
-
-        val half = size / 2f
-        val desiredTipY = (half * (1f - reachFraction.coerceIn(0.25f, 0.92f))).coerceAtLeast(2f)
-        val desiredReachPx = (half - desiredTipY).coerceAtLeast(4f)
-
-        val srcW = drawable.intrinsicWidth.takeIf { it > 0 } ?: 200
-        val srcH = drawable.intrinsicHeight.takeIf { it > 0 } ?: 200
-        val srcCenterY = srcH / 2f
-        val srcTopReach = srcCenterY.coerceAtLeast(1f)
-
-        val scale = desiredReachPx / srcTopReach
-        val scaledW = srcW * scale
-        val scaledH = srcH * scale
-
-        val left = (half - scaledW / 2f).toInt()
-        val top = (half - scaledH / 2f).toInt()
-        val right = (half + scaledW / 2f).toInt()
-        val bottom = (half + scaledH / 2f).toInt()
-
-        canvas.save()
-        drawable.setBounds(left, top, right, bottom)
-        drawable.draw(canvas)
-        canvas.restore()
-
-        return outBitmap
-    }
-
     private fun createScaledDrawableBitmap(
         context: Context,
         drawableResId: Int,
-        targetPx: Int
+        targetPx: Int,
+        tintColor: Int? = null
     ): Bitmap? {
-        val drawable = ContextCompat.getDrawable(context, drawableResId) ?: return null
+        val drawable = ContextCompat.getDrawable(context, drawableResId)?.mutate() ?: return null
+        if (tintColor != null) {
+            DrawableCompat.setTint(drawable, tintColor)
+        }
         val size = targetPx.coerceAtLeast(48)
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
@@ -334,26 +301,21 @@ object WidgetUpdateHelper {
         context: Context,
         views: RemoteViews,
         analogId: Int,
-        dialBitmap: Bitmap?,
-        dialFitPx: Int,
+        dialRes: Int?,
         hourRes: Int?,
         minuteRes: Int?,
         secondRes: Int?
     ) {
         if (analogId == 0 || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
 
-        val effectiveDialBitmap = dialBitmap
-            ?: Bitmap.createBitmap(dialFitPx, dialFitPx, Bitmap.Config.ARGB_8888)
+        val emptyDial = Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888)
+        val dialIcon = dialRes?.let { Icon.createWithResource(context, it) }
+            ?: Icon.createWithBitmap(emptyDial)
 
-        views.setIcon(analogId, "setDial", Icon.createWithBitmap(effectiveDialBitmap))
-
-        val hourBmp = hourRes?.let { createScaledHandBitmap(context, it, dialFitPx, 0.48f) }
-        val minBmp = minuteRes?.let { createScaledHandBitmap(context, it, dialFitPx, 0.70f) }
-        val secBmp = secondRes?.let { createScaledHandBitmap(context, it, dialFitPx, 0.80f) }
-
-        views.setIcon(analogId, "setHourHand", hourBmp?.let { Icon.createWithBitmap(it) })
-        views.setIcon(analogId, "setMinuteHand", minBmp?.let { Icon.createWithBitmap(it) })
-        views.setIcon(analogId, "setSecondHand", secBmp?.let { Icon.createWithBitmap(it) })
+        views.setIcon(analogId, "setDial", dialIcon)
+        views.setIcon(analogId, "setHourHand", hourRes?.let { Icon.createWithResource(context, it) })
+        views.setIcon(analogId, "setMinuteHand", minuteRes?.let { Icon.createWithResource(context, it) })
+        views.setIcon(analogId, "setSecondHand", secondRes?.let { Icon.createWithResource(context, it) })
     }
 
     // -------------------------------------------------------------
@@ -380,6 +342,8 @@ object WidgetUpdateHelper {
         val targetDialPx = ((minBoxPx * spaceInsetFactor).toInt())
             .coerceIn((68f * density).toInt().coerceAtLeast(68), (240f * density).toInt())
             .coerceAtMost(minBoxPx)
+
+        val highResDialPx = (targetDialPx * 2).coerceAtLeast(360)
 
         val analogId = views.findId(
             context,
@@ -408,17 +372,11 @@ object WidgetUpdateHelper {
 
             ThemeManager.CLOCK_ANALOG_CLASSIC -> {
                 views.safeSetVisibility(context, "analog_clock_view", View.VISIBLE)
-                val classicDialBmp = createScaledDrawableBitmap(
-                    context,
-                    R.drawable.classic_clock_dial,
-                    targetDialPx
-                )
                 applyHandsToAnalogView(
                     context = context,
                     views = views,
                     analogId = analogId,
-                    dialBitmap = classicDialBmp,
-                    dialFitPx = targetDialPx,
+                    dialRes = R.drawable.classic_clock_dial,
                     hourRes = R.drawable.classic_clock_hour,
                     minuteRes = R.drawable.classic_clock_minute,
                     secondRes = null
@@ -427,9 +385,10 @@ object WidgetUpdateHelper {
 
             ThemeManager.CLOCK_ANALOG_AMOLED_WHITE -> {
                 val amoledDialBitmap = createScaledDrawableBitmap(
-                    context,
-                    R.drawable.clock_face_arabic,
-                    targetDialPx
+                    context = context,
+                    drawableResId = R.drawable.clock_face_arabic,
+                    targetPx = highResDialPx,
+                    tintColor = colors.primaryText
                 )
                 views.safeSetImageBitmap(
                     context,
@@ -456,8 +415,7 @@ object WidgetUpdateHelper {
                         context = context,
                         views = views,
                         analogId = analogId,
-                        dialBitmap = null,
-                        dialFitPx = targetDialPx,
+                        dialRes = null,
                         hourRes = R.drawable.ic_clock_hand_tintable,
                         minuteRes = R.drawable.ic_clock_hand_minute,
                         secondRes = R.drawable.ic_clock_hand_second
@@ -475,9 +433,10 @@ object WidgetUpdateHelper {
 
             ThemeManager.CLOCK_ANALOG_AMOLED_HYBRID -> {
                 val hybridDialBitmap = createScaledDrawableBitmap(
-                    context,
-                    R.drawable.clock_face_hybrid,
-                    targetDialPx
+                    context = context,
+                    drawableResId = R.drawable.clock_face_hybrid,
+                    targetPx = highResDialPx,
+                    tintColor = null
                 )
                 views.safeSetImageBitmap(
                     context,
@@ -511,8 +470,7 @@ object WidgetUpdateHelper {
                         context = context,
                         views = views,
                         analogId = analogId,
-                        dialBitmap = null,
-                        dialFitPx = targetDialPx,
+                        dialRes = null,
                         hourRes = R.drawable.clock_hand_hour_capsule,
                         minuteRes = R.drawable.clock_hand_minute_capsule,
                         secondRes = R.drawable.clock_hand_second_red
@@ -1277,7 +1235,7 @@ object WidgetUpdateHelper {
                 "---"
             }
             val weekday = solarDate.weekdayTa.ifBlank { data.weekdayTa.ifBlank { "---" } }
-            val dateRowText = "$gregDateText  •  $tamilMonth $tamilDay  •  $weekday"
+            val dateRowText = "$gregDateText • $tamilMonth $tamilDay • $weekday"
 
             // Up to 3 of the 10 single-row options chosen by user
             val chosen3 = ThemeManager.getSelectedOptions4x4(context)
