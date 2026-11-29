@@ -18,7 +18,7 @@
         android:layout_height="match_parent"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:padding="2dp"
+        android:padding="3dp"
         android:weightSum="2">
 
         <!-- LEFT HALF: Clock Container -->
@@ -27,13 +27,14 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:layout_margin="1dp">
+            android:layout_margin="2dp">
 
             <!-- Square Analog Dial and Hands -->
             <FrameLayout
-                android:id="@+id/container_hybrid_clock_square"
+                android:id="@+id/container_hybrid_clock_square_2x1"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent">
+                android:layout_height="match_parent"
+                android:layout_gravity="center">
 
                 <!-- Hybrid / AMOLED White Dial -->
                 <ImageView
@@ -41,6 +42,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:layout_gravity="center"
+                    android:adjustViewBounds="true"
                     android:scaleType="fitCenter"
                     android:visibility="gone"
                     android:contentDescription="Analog Dial" />
@@ -64,7 +66,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal|top"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="10dp"
                 android:format12Hour="h:mm"
                 android:format24Hour="HH:mm"
                 android:textColor="#00F5D4"
@@ -78,6 +80,7 @@
                 android:id="@+id/iv_digital_clock_bg"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:layout_gravity="center"
                 android:layout_margin="3dp"
                 android:scaleType="fitXY"
                 android:visibility="gone"
@@ -101,6 +104,7 @@
                     android:format24Hour="HH:mm"
                     android:textSize="32sp"
                     android:textStyle="bold"
+                    android:maxLines="1"
                     android:includeFontPadding="false" />
 
                 <!-- AM / PM -->
@@ -113,6 +117,7 @@
                     android:format24Hour=""
                     android:textSize="12sp"
                     android:textStyle="bold"
+                    android:maxLines="1"
                     android:includeFontPadding="false" />
 
             </LinearLayout>
@@ -127,7 +132,7 @@
             android:layout_weight="1"
             android:orientation="vertical"
             android:gravity="center"
-            android:paddingHorizontal="2dp"
+            android:paddingHorizontal="4dp"
             android:weightSum="2">
 
             <!-- Gregorian Date -->
@@ -144,6 +149,7 @@
                     android:textSize="10.5sp"
                     android:textStyle="normal"
                     android:maxLines="1"
+                    android:ellipsize="end"
                     android:gravity="center"
                     android:includeFontPadding="false" />
 
@@ -163,6 +169,7 @@
                     android:textSize="10.5sp"
                     android:textStyle="normal"
                     android:maxLines="1"
+                    android:ellipsize="end"
                     android:gravity="center"
                     android:includeFontPadding="false" />
 
