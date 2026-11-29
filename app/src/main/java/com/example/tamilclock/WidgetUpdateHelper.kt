@@ -179,7 +179,6 @@ object WidgetUpdateHelper {
         themeConfig: ThemeManager.ThemeConfig =
             ThemeManager.getActiveTheme(context)
     ): Bitmap {
-
         val w = widthPx.coerceAtLeast(10)
         val h = heightPx.coerceAtLeast(10)
 
@@ -191,11 +190,15 @@ object WidgetUpdateHelper {
 
         val canvas = Canvas(bitmap)
 
+        val strokeWidth = 3.5f
+        val inset = (strokeWidth / 2f + 1f).coerceAtLeast(4f)
+        val cornerRadius = minOf(32f, minOf(w, h) * 0.2f)
+
         val rect = RectF(
-            4f,
-            4f,
-            (w - 4).toFloat(),
-            (h - 4).toFloat()
+            inset,
+            inset,
+            w - inset,
+            h - inset
         )
 
         val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -203,32 +206,27 @@ object WidgetUpdateHelper {
             style = Paint.Style.FILL
         }
 
-        canvas.drawRoundRect(rect, 32f, 32f, bgPaint)
+        canvas.drawRoundRect(rect, cornerRadius, cornerRadius, bgPaint)
 
         if (themeConfig.isBorderEnabled) {
-
             val borderAlpha = (
                 (themeConfig.opacityPercent / 100f)
-                    .coerceAtLeast(0.4f) * 255
+                    .coerceAtLeast(0.4f) * 255f
                 ).toInt().coerceIn(0, 255)
 
             val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = themeConfig.accentColor
                 alpha = borderAlpha
                 style = Paint.Style.STROKE
-                strokeWidth = 3.5f
+                this.strokeWidth = strokeWidth
             }
 
-            canvas.drawRoundRect(
-                rect,
-                32f,
-                32f,
-                borderPaint
-            )
+            canvas.drawRoundRect(rect, cornerRadius, cornerRadius, borderPaint)
         }
 
         return bitmap
     }
+
 
     // -------------------------------------------------------------
     // AMOLED NEON PILL
