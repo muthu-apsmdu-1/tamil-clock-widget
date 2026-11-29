@@ -5,11 +5,6 @@
     android:viewportWidth="200"
     android:viewportHeight="200">
 
-    <!-- BLACK CIRCULAR CLOCK FACE -->
-    <path
-        android:fillColor="#000000"
-        android:pathData="M100,8 A92,92 0 1,1 100,192 A92,92 0 1,1 100,8 Z" />
-
     <!-- MINUTE DOTS: 48 POSITIONS -->
     <group android:pivotX="100" android:pivotY="100" android:rotation="6">
         <path android:fillColor="#00DCCB"
