@@ -983,25 +983,26 @@ object WidgetUpdateHelper {
     // FORMAT 10 SINGLE-ROW OPTIONS FOR 4x4 WIDGET
     // -------------------------------------------------------------
 
+    private fun formatPakshamThithiNakshatra(data: WidgetPanchangData): String {
+        val pak = convertPakshamName(data.paksham)
+        val thi = data.thithi.ifBlank { "---" }
+        val nak = data.nakshatra.ifBlank { "---" }
+        return "🌘 $pak  🌙 $thi  ⭐ $nak"
+    }
+
     private fun formatOptionRow(
         optionKey: String,
         data: WidgetPanchangData
     ): String {
         return when (optionKey) {
-            ThemeManager.OPT_PAKSHAM_THITHI_NAKSHATRA -> {
-                val pak = convertPakshamName(data.paksham)
-                val thi = data.thithi.ifBlank { "---" }
-                val nak = data.nakshatra.ifBlank { "---" }
-                "🌘 $pak  🌙 $thi  ⭐ $nak"
-            }
+            ThemeManager.OPT_PAKSHAM_THITHI_NAKSHATRA ->
+                formatPakshamThithiNakshatra(data)
 
-            ThemeManager.OPT_NALLA_NERAM -> {
+            ThemeManager.OPT_NALLA_NERAM ->
                 "🌸 ${data.nallaNeram.ifBlank { "---" }}"
-            }
 
-            ThemeManager.OPT_GOWRI_NALLA_NERAM -> {
+            ThemeManager.OPT_GOWRI_NALLA_NERAM ->
                 "🪔 ${data.gowriNallaNeram.ifBlank { "---" }}"
-            }
 
             ThemeManager.OPT_AMIRTHATHI_NITHYA_YOGAM -> {
                 val amirthathi = data.amirthathiYogam.ifBlank { "---" }
@@ -1046,12 +1047,7 @@ object WidgetUpdateHelper {
                 "🎉 $fest"
             }
 
-            else -> {
-                val pak = convertPakshamName(data.paksham)
-                val thi = data.thithi.ifBlank { "---" }
-                val nak = data.nakshatra.ifBlank { "---" }
-                "🌘 $pak  🌙 $thi  ⭐ $nak"
-            }
+            else -> formatPakshamThithiNakshatra(data)
         }
     }
 
@@ -1126,6 +1122,7 @@ object WidgetUpdateHelper {
             else -> "—"
         }
     }
+
 
     // -------------------------------------------------------------
     // COMMON WIDGET UPDATE ENGINE (SOLAR-SYNCED)
