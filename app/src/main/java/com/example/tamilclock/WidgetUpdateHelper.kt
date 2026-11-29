@@ -1209,6 +1209,7 @@ object WidgetUpdateHelper {
         manager.updateAppWidget(targetIds, views)
     }
 
+
     // -------------------------------------------------------------
     // 2x1 CAPSULE
     // -------------------------------------------------------------
