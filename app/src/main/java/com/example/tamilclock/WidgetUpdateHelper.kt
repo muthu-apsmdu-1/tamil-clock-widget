@@ -426,14 +426,18 @@ object WidgetUpdateHelper {
             }
 
             ThemeManager.CLOCK_ANALOG_AMOLED_WHITE -> {
-                val dialBitmap = ClockFaceRenderer.createAmoledWhiteDialBitmap(
+                val amoledDialBitmap = createScaledDrawableBitmap(
                     context,
+                    R.drawable.clock_face_arabic,
                     targetDialPx
                 )
                 views.safeSetImageBitmap(
                     context,
                     "iv_hybrid_dial_bg",
-                    dialBitmap
+                    amoledDialBitmap ?: ClockFaceRenderer.createAmoledWhiteDialBitmap(
+                        context,
+                        targetDialPx
+                    )
                 )
                 views.safeSetVisibility(
                     context,
@@ -454,9 +458,9 @@ object WidgetUpdateHelper {
                         analogId = analogId,
                         dialBitmap = null,
                         dialFitPx = targetDialPx,
-                        hourRes = R.drawable.clock_hand_hour_capsule,
-                        minuteRes = R.drawable.clock_hand_minute_capsule,
-                        secondRes = R.drawable.clock_hand_second_red
+                        hourRes = R.drawable.ic_clock_hand_tintable,
+                        minuteRes = R.drawable.ic_clock_hand_minute,
+                        secondRes = R.drawable.ic_clock_hand_second
                     )
                 } else {
                     views.safeSetVisibility(context, "analog_clock_view", View.GONE)
@@ -470,15 +474,19 @@ object WidgetUpdateHelper {
             }
 
             ThemeManager.CLOCK_ANALOG_AMOLED_HYBRID -> {
-                val hybridDialBitmap = ClockFaceRenderer.createAmoledHybridDialBitmap(
+                val hybridDialBitmap = createScaledDrawableBitmap(
                     context,
-                    cal,
+                    R.drawable.clock_face_hybrid,
                     targetDialPx
                 )
                 views.safeSetImageBitmap(
                     context,
                     "iv_hybrid_dial_bg",
-                    hybridDialBitmap
+                    hybridDialBitmap ?: ClockFaceRenderer.createAmoledHybridDialBitmap(
+                        context,
+                        cal,
+                        targetDialPx
+                    )
                 )
                 views.safeSetVisibility(
                     context,
