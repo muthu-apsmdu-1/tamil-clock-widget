@@ -726,25 +726,6 @@ object WidgetUpdateHelper {
     }
 
     // -------------------------------------------------------------
-    // PAKSHAM CONVERSION
-    // -------------------------------------------------------------
-
-    fun convertPakshamName(rawPaksham: String): String {
-        val cleaned = cleanDbString(rawPaksham)
-        return when {
-            cleaned.contains("சுக்ல") ||
-                    cleaned.contains("வளர்பிறை") -> "வளர்"
-
-            cleaned.contains("கிருஷ்ண") ||
-                    cleaned.contains("தேய்பிறை") -> "தேய்"
-
-            cleaned.isEmpty() -> "---"
-
-            else -> cleaned
-        }
-    }
-
-    // -------------------------------------------------------------
     // PANCHANG DATA MODEL
     // -------------------------------------------------------------
 
@@ -865,6 +846,7 @@ object WidgetUpdateHelper {
             dbHelper.close()
         }
     }
+
 
     // -------------------------------------------------------------
     // HORAI & GOWRI SLOT RESOLUTION (ALIGNED WITH FragmentGowriHorai)
