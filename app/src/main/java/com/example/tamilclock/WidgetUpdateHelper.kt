@@ -29,6 +29,7 @@ import java.util.Locale
 
 
 object WidgetUpdateHelper {
+object WidgetUpdateHelper {
 
     private const val TAG = "WidgetUpdateHelper"
 
@@ -128,9 +129,8 @@ object WidgetUpdateHelper {
 
     private fun compactTimingRange(raw: String): String {
         return raw
-            .replace(" - ", "-")
-            .replace(" , ", ",")
-            .replace(", ", ",")
+            .replace(Regex("\\s*-\\s*"), "-")
+            .replace(Regex("\\s*,\\s*"), ",")
             .trim()
     }
 
