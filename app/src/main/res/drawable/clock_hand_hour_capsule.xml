@@ -7,14 +7,14 @@
 
     <!-- Stem from Center (100, 100) -->
     <path
-        android:pathData="M100,100 L100,88"
+        android:pathData="M100,100 L100,86"
         android:strokeColor="#FFFFFF"
         android:strokeWidth="2.8"
         android:strokeLineCap="round" />
 
-    <!-- Hollow Capsule Hour Body (~60% of 84-unit dial radius) -->
+    <!-- Hollow Capsule Hour Body (Extends near numerals at R ~ 71) -->
     <path
-        android:pathData="M96.8,54 C96.8,52 98.2,50.5 100,50.5 C101.8,50.5 103.2,52 103.2,54 L103.2,85 C103.2,87 101.8,88.5 100,88.5 C98.2,88.5 96.8,87 96.8,85 Z"
+        android:pathData="M96.8,44.5 C96.8,42.5 98.2,41.5 100,41.5 C101.8,41.5 103.2,42.5 103.2,44.5 L103.2,83.5 C103.2,85.5 101.8,86.5 100,86.5 C98.2,86.5 96.8,85.5 96.8,83.5 Z"
         android:fillColor="#000000"
         android:strokeColor="#FFFFFF"
         android:strokeWidth="2.2" />
