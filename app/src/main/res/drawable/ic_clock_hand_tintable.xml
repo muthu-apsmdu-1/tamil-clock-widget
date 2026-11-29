@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200"
+    android:tint="?attr/colorOnSurface">
+
+    <!-- Straight bar with circular base and center hole -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="
+            M 97.2,92
+            L 97.2,48
+            L 102.8,48
+            L 102.8,92
+            A 8.5,8.5 0 1,1 97.2,92 Z
+            M 100,97.4
+            A 2.6,2.6 0 1,0 100.01,97.4 Z" />
+
+</vector>
