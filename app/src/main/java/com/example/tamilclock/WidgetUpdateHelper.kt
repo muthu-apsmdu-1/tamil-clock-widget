@@ -275,7 +275,7 @@ object WidgetUpdateHelper {
     }
 
     // -------------------------------------------------------------
-    // CLOCK HAND & DIAL FITTING HELPERS
+    // CLOCK HAND & DIAL FITTING HELPERS (CONTRAST HANDS + OPPOSITE CENTER BASE)
     // -------------------------------------------------------------
 
     private fun createScaledDrawableBitmap(
@@ -306,108 +306,164 @@ object WidgetUpdateHelper {
         return bitmap
     }
 
-    // -------------------------------------------------------------
-    // PROPORTIONALLY SCALED CLOCK HAND
-    // Original vector viewport: 200 x 200
-    // Original pivot: 100 x 100
-    // -------------------------------------------------------------
-
-    private fun createScaledHandBitmap(
+    /**
+     * Draws a rotated hand from ic_clock_hand_tintable with distinct reach & thickness,
+     * keeping the hand bar in [handColor] and the circular base/pivot in [centerBaseColor].
+     */
+    private fun drawRotatedCommonHand(
         context: Context,
-        drawableResId: Int,
-        targetPx: Int,
-        tintColor: Int? = null
-    ): Bitmap? {
-        val drawable = ContextCompat.getDrawable(
-            context,
-            drawableResId
-        )?.mutate() ?: return null
+        canvas: Canvas,
+        handResId: Int,
+        dialSizePx: Int,
+        angleDeg: Float,
+        reachFactor: Float,
+        strokeScale: Float,
+        handColor: Int,
+        centerBaseColor: Int,
+        drawCenterCap: Boolean = true
+    ) {
+        val drawable = ContextCompat.getDrawable(context, handResId)?.mutate() ?: return
+        DrawableCompat.setTint(drawable, handColor)
+        DrawableCompat.setTintMode(drawable, PorterDuff.Mode.SRC_IN)
 
-        if (tintColor != null) {
-            DrawableCompat.setTint(drawable, tintColor)
-            DrawableCompat.setTintMode(drawable, PorterDuff.Mode.SRC_IN)
-        }
+        val cx = dialSizePx / 2f
+        val cy = dialSizePx / 2f
 
-        val size = targetPx.coerceAtLeast(48)
-        val bitmap = Bitmap.createBitmap(
-            size,
-            size,
-            Bitmap.Config.ARGB_8888
-        )
-        val canvas = Canvas(bitmap)
+        val baseReachIn200 = 52f / 100f // 0.52 of radius in 200x200 vector
+        val radialScale = (reachFactor * 0.92f) / baseReachIn200
+        val thicknessScale = (strokeScale * 0.85f).coerceAtLeast(0.45f)
 
         val sourceSize = 200f
-        val scale = size / sourceSize
+        val baseCanvasScale = dialSizePx / sourceSize
 
         canvas.save()
-        canvas.scale(scale, scale)
+        canvas.translate(cx, cy)
+        canvas.rotate(angleDeg)
+        canvas.scale(baseCanvasScale * thicknessScale, baseCanvasScale * radialScale)
+        canvas.translate(-sourceSize / 2f, -sourceSize / 2f)
+
         drawable.setBounds(0, 0, sourceSize.toInt(), sourceSize.toInt())
         drawable.draw(canvas)
         canvas.restore()
 
-        return bitmap
+        if (drawCenterCap) {
+            val baseRadius = (dialSizePx * 0.042f * strokeScale).coerceIn(4f, 16f)
+            val pinRadius = (baseRadius * 0.34f).coerceAtLeast(1.5f)
+
+            val outerCapPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = centerBaseColor
+                style = Paint.Style.FILL
+            }
+            val rimPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = handColor
+                style = Paint.Style.STROKE
+                strokeWidth = (dialSizePx * 0.006f).coerceAtLeast(1f)
+            }
+            val pinHolePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = handColor
+                style = Paint.Style.FILL
+            }
+
+            canvas.drawCircle(cx, cy, baseRadius, outerCapPaint)
+            canvas.drawCircle(cx, cy, baseRadius, rimPaint)
+            canvas.drawCircle(cx, cy, pinRadius, pinHolePaint)
+        }
     }
 
-    // -------------------------------------------------------------
-    // APPLY SCALED DIAL & HANDS TO NATIVE ANALOG CLOCK
-    // -------------------------------------------------------------
-
-    private fun applyHandsToAnalogView(
+    private fun createCompositeAnalogDialBitmap(
         context: Context,
-        views: RemoteViews,
-        analogId: Int,
-        dialRes: Int?,
-        hourRes: Int?,
-        minuteRes: Int?,
-        secondRes: Int?,
-        targetPx: Int,
-        handTintColor: Int? = null
-    ) {
-        if (analogId == 0 || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        dialResId: Int,
+        sizePx: Int,
+        cal: Calendar,
+        isLightWidget: Boolean,
+        dialTintColor: Int?,
+        secondHandColor: Int? = Color.parseColor("#FF5252"),
+        showSecondHand: Boolean = true
+    ): Bitmap? {
+        val size = sizePx.coerceAtLeast(96)
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
 
-        val size = targetPx.coerceAtLeast(48)
+        val dialDrawable = ContextCompat.getDrawable(context, dialResId)?.mutate() ?: return null
+        if (dialTintColor != null) {
+            DrawableCompat.setTint(dialDrawable, dialTintColor)
+            DrawableCompat.setTintMode(dialDrawable, PorterDuff.Mode.SRC_IN)
+        }
+        dialDrawable.setBounds(0, 0, size, size)
+        dialDrawable.draw(canvas)
 
-        val dialBitmap = dialRes?.let {
-            createScaledDrawableBitmap(
+        val handColor = if (isLightWidget) Color.BLACK else Color.WHITE
+        val centerBaseColor = if (isLightWidget) Color.WHITE else Color.BLACK
+
+        val sec = cal.get(Calendar.SECOND) + cal.get(Calendar.MILLISECOND) / 1000f
+        val min = cal.get(Calendar.MINUTE) + sec / 60f
+        val hr = (cal.get(Calendar.HOUR) % 12) + min / 60f
+
+        val hourAngle = hr * 30f
+        val minuteAngle = min * 6f
+        val secondAngle = sec * 6f
+
+        val commonHandRes = R.drawable.ic_clock_hand_tintable
+
+        // 1. Hour hand
+        drawRotatedCommonHand(
+            context = context,
+            canvas = canvas,
+            handResId = commonHandRes,
+            dialSizePx = size,
+            angleDeg = hourAngle,
+            reachFactor = 0.58f,
+            strokeScale = 1.15f,
+            handColor = handColor,
+            centerBaseColor = centerBaseColor,
+            drawCenterCap = false
+        )
+
+        // 2. Minute hand
+        drawRotatedCommonHand(
+            context = context,
+            canvas = canvas,
+            handResId = commonHandRes,
+            dialSizePx = size,
+            angleDeg = minuteAngle,
+            reachFactor = 0.84f,
+            strokeScale = 0.90f,
+            handColor = handColor,
+            centerBaseColor = centerBaseColor,
+            drawCenterCap = false
+        )
+
+        // 3. Optional second hand
+        if (showSecondHand && secondHandColor != null) {
+            drawRotatedCommonHand(
                 context = context,
-                drawableResId = it,
-                targetPx = size
-            )
-        } ?: Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-
-        val hourBitmap = hourRes?.let {
-            createScaledHandBitmap(
-                context = context,
-                drawableResId = it,
-                targetPx = size,
-                tintColor = handTintColor
+                canvas = canvas,
+                handResId = commonHandRes,
+                dialSizePx = size,
+                angleDeg = secondAngle,
+                reachFactor = 0.94f,
+                strokeScale = 0.55f,
+                handColor = secondHandColor,
+                centerBaseColor = centerBaseColor,
+                drawCenterCap = false
             )
         }
-        val minuteBitmap = minuteRes?.let {
-            createScaledHandBitmap(
-                context = context,
-                drawableResId = it,
-                targetPx = size,
-                tintColor = handTintColor
-            )
-        }
-        val secondBitmap = secondRes?.let {
-            createScaledHandBitmap(
-                context = context,
-                drawableResId = it,
-                targetPx = size,
-                tintColor = null
-            )
-        }
 
-        try {
-            views.setIcon(analogId, "setDial", Icon.createWithBitmap(dialBitmap))
-            views.setIcon(analogId, "setHourHand", hourBitmap?.let { Icon.createWithBitmap(it) })
-            views.setIcon(analogId, "setMinuteHand", minuteBitmap?.let { Icon.createWithBitmap(it) })
-            views.setIcon(analogId, "setSecondHand", secondBitmap?.let { Icon.createWithBitmap(it) })
-        } catch (e: Exception) {
-            Log.w(TAG, "Unable to set AnalogClock icons", e)
-        }
+        // 4. Final top center round base matching theme with contrast rim & pin
+        drawRotatedCommonHand(
+            context = context,
+            canvas = canvas,
+            handResId = commonHandRes,
+            dialSizePx = size,
+            angleDeg = 0f,
+            reachFactor = 0.0f,
+            strokeScale = 1.15f,
+            handColor = handColor,
+            centerBaseColor = centerBaseColor,
+            drawCenterCap = true
+        )
+
+        return bitmap
     }
 
     // -------------------------------------------------------------
@@ -435,17 +491,14 @@ object WidgetUpdateHelper {
             .coerceAtMost(minBoxPx)
 
         val highResDialPx = (targetDialPx * 2).coerceAtLeast(360)
-        val handFitPx = highResDialPx
-
-        val analogId = views.findId(context, "analog_clock_view")
 
         views.safeSetVisibility(context, "analog_clock_view", View.GONE)
         views.safeSetVisibility(context, "iv_hybrid_dial_bg", View.GONE)
         views.safeSetVisibility(context, "tc_hybrid_top_digital", View.GONE)
         views.safeSetVisibility(context, "iv_digital_clock_bg", View.GONE)
         views.safeSetVisibility(context, "container_digital_clock", View.GONE)
-        views.safeSetVisibility(context, "tv_digital_clock", View.VISIBLE)
-        views.safeSetVisibility(context, "tv_digital_clock_ampm", amPmVisibility)
+        views.safeSetVisibility(context, "tv_digital_clock", View.GONE)
+        views.safeSetVisibility(context, "tv_digital_clock_ampm", View.GONE)
 
         when (clockFace) {
             ThemeManager.CLOCK_DIGITAL_AMOLED_NEON -> {
@@ -453,80 +506,72 @@ object WidgetUpdateHelper {
                 views.safeSetImageBitmap(context, "iv_digital_clock_bg", pill)
                 views.safeSetVisibility(context, "iv_digital_clock_bg", View.VISIBLE)
                 views.safeSetVisibility(context, "container_digital_clock", View.VISIBLE)
+                views.safeSetVisibility(context, "tv_digital_clock", View.VISIBLE)
                 views.safeSetVisibility(context, "tv_digital_clock_ampm", amPmVisibility)
                 views.safeSetTextColor(context, "tv_digital_clock", NEON_GREEN)
                 views.safeSetTextColor(context, "tv_digital_clock_ampm", NEON_GREEN)
             }
 
             ThemeManager.CLOCK_ANALOG_CLASSIC -> {
-                views.safeSetVisibility(context, "analog_clock_view", View.VISIBLE)
-                applyHandsToAnalogView(
+                val classicComposite = createCompositeAnalogDialBitmap(
                     context = context,
-                    views = views,
-                    analogId = analogId,
-                    dialRes = R.drawable.classic_clock_dial,
-                    hourRes = R.drawable.classic_clock_hour,
-                    minuteRes = R.drawable.classic_clock_minute,
-                    secondRes = null,
-                    targetPx = handFitPx
+                    dialResId = R.drawable.classic_clock_dial,
+                    sizePx = highResDialPx,
+                    cal = cal,
+                    isLightWidget = colors.isLightWidget,
+                    dialTintColor = null,
+                    secondHandColor = Color.parseColor("#FF5252"),
+                    showSecondHand = true
                 )
-            }
-
-            ThemeManager.CLOCK_ANALOG_AMOLED_WHITE -> {
-                val amoledDialBitmap = createScaledDrawableBitmap(
-                    context = context,
-                    drawableResId = R.drawable.clock_face_arabic,
-                    targetPx = highResDialPx,
-                    tintColor = colors.primaryText
-                )
-                views.safeSetImageBitmap(
-                    context,
-                    "iv_hybrid_dial_bg",
-                    amoledDialBitmap ?: ClockFaceRenderer.createAmoledWhiteDialBitmap(
-                        context,
-                        targetDialPx
-                    )
-                )
-                views.safeSetVisibility(context, "iv_hybrid_dial_bg", View.VISIBLE)
-
-                if (analogId != 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    views.safeSetVisibility(context, "container_digital_clock", View.GONE)
-                    views.safeSetVisibility(context, "tv_digital_clock", View.GONE)
-                    views.safeSetVisibility(context, "tv_digital_clock_ampm", View.GONE)
-                    views.safeSetVisibility(context, "tc_hybrid_top_digital", View.GONE)
-                    views.safeSetVisibility(context, "analog_clock_view", View.VISIBLE)
-
-                    applyHandsToAnalogView(
-                        context = context,
-                        views = views,
-                        analogId = analogId,
-                        dialRes = null,
-                        hourRes = R.drawable.ic_clock_hand_tintable,
-                        minuteRes = R.drawable.ic_clock_hand_minute,
-                        secondRes = R.drawable.ic_clock_hand_second,
-                        targetPx = handFitPx
-                    )
+                if (classicComposite != null) {
+                    views.safeSetImageBitmap(context, "iv_hybrid_dial_bg", classicComposite)
+                    views.safeSetVisibility(context, "iv_hybrid_dial_bg", View.VISIBLE)
                 } else {
-                    views.safeSetVisibility(context, "analog_clock_view", View.GONE)
-                    views.safeSetVisibility(context, "tc_hybrid_top_digital", View.GONE)
                     views.safeSetVisibility(context, "container_digital_clock", View.VISIBLE)
+                    views.safeSetVisibility(context, "tv_digital_clock", View.VISIBLE)
                     views.safeSetVisibility(context, "tv_digital_clock_ampm", amPmVisibility)
                     views.safeSetTextColor(context, "tv_digital_clock", colors.primaryText)
                     views.safeSetTextColor(context, "tv_digital_clock_ampm", colors.primaryText)
                 }
             }
 
-            ThemeManager.CLOCK_ANALOG_AMOLED_HYBRID -> {
-                val hybridDialBitmap = createScaledDrawableBitmap(
+            ThemeManager.CLOCK_ANALOG_AMOLED_WHITE -> {
+                val amoledComposite = createCompositeAnalogDialBitmap(
                     context = context,
-                    drawableResId = R.drawable.clock_face_hybrid,
-                    targetPx = highResDialPx,
-                    tintColor = null
+                    dialResId = R.drawable.clock_face_arabic,
+                    sizePx = highResDialPx,
+                    cal = cal,
+                    isLightWidget = colors.isLightWidget,
+                    dialTintColor = colors.primaryText,
+                    secondHandColor = Color.parseColor("#FF5252"),
+                    showSecondHand = true
                 )
                 views.safeSetImageBitmap(
                     context,
                     "iv_hybrid_dial_bg",
-                    hybridDialBitmap ?: ClockFaceRenderer.createAmoledHybridDialBitmap(
+                    amoledComposite ?: ClockFaceRenderer.createAmoledWhiteDialBitmap(
+                        context,
+                        targetDialPx
+                    )
+                )
+                views.safeSetVisibility(context, "iv_hybrid_dial_bg", View.VISIBLE)
+            }
+
+            ThemeManager.CLOCK_ANALOG_AMOLED_HYBRID -> {
+                val hybridComposite = createCompositeAnalogDialBitmap(
+                    context = context,
+                    dialResId = R.drawable.clock_face_hybrid,
+                    sizePx = highResDialPx,
+                    cal = cal,
+                    isLightWidget = colors.isLightWidget,
+                    dialTintColor = null,
+                    secondHandColor = Color.parseColor("#FF5252"),
+                    showSecondHand = true
+                )
+                views.safeSetImageBitmap(
+                    context,
+                    "iv_hybrid_dial_bg",
+                    hybridComposite ?: ClockFaceRenderer.createAmoledHybridDialBitmap(
                         context,
                         cal,
                         targetDialPx
@@ -534,47 +579,25 @@ object WidgetUpdateHelper {
                 )
                 views.safeSetVisibility(context, "iv_hybrid_dial_bg", View.VISIBLE)
 
-                if (analogId != 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    val showHybridSubClock = minBoxPx >= 180
-                    views.safeSetVisibility(context, "container_digital_clock", View.GONE)
-                    views.safeSetVisibility(context, "tv_digital_clock", View.GONE)
-                    views.safeSetVisibility(context, "tv_digital_clock_ampm", View.GONE)
-                    views.safeSetTextColor(context, "tc_hybrid_top_digital", TEAL_NEON)
-                    views.safeSetVisibility(
-                        context,
-                        "tc_hybrid_top_digital",
-                        if (showHybridSubClock) View.VISIBLE else View.GONE
-                    )
-                    views.safeSetVisibility(context, "analog_clock_view", View.VISIBLE)
-
-                    applyHandsToAnalogView(
-                        context = context,
-                        views = views,
-                        analogId = analogId,
-                        dialRes = null,
-                        hourRes = R.drawable.clock_hand_hour_capsule,
-                        minuteRes = R.drawable.clock_hand_minute_capsule,
-                        secondRes = R.drawable.clock_hand_second_red,
-                        targetPx = handFitPx
-                    )
-                } else {
-                    views.safeSetVisibility(context, "analog_clock_view", View.GONE)
-                    views.safeSetVisibility(context, "tc_hybrid_top_digital", View.GONE)
-                    views.safeSetVisibility(context, "container_digital_clock", View.VISIBLE)
-                    views.safeSetVisibility(context, "tv_digital_clock_ampm", amPmVisibility)
-                    views.safeSetTextColor(context, "tv_digital_clock", TEAL_NEON)
-                    views.safeSetTextColor(context, "tv_digital_clock_ampm", TEAL_NEON)
-                }
+                val showHybridSubClock = minBoxPx >= 180
+                views.safeSetTextColor(context, "tc_hybrid_top_digital", TEAL_NEON)
+                views.safeSetVisibility(
+                    context,
+                    "tc_hybrid_top_digital",
+                    if (showHybridSubClock) View.VISIBLE else View.GONE
+                )
             }
 
             else -> {
                 views.safeSetVisibility(context, "container_digital_clock", View.VISIBLE)
+                views.safeSetVisibility(context, "tv_digital_clock", View.VISIBLE)
                 views.safeSetVisibility(context, "tv_digital_clock_ampm", amPmVisibility)
                 views.safeSetTextColor(context, "tv_digital_clock", colors.primaryText)
                 views.safeSetTextColor(context, "tv_digital_clock_ampm", colors.primaryText)
             }
         }
     }
+
 
     // -------------------------------------------------------------
     // PAKSHAM CONVERSION
