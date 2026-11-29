@@ -146,7 +146,6 @@ object WidgetUpdateHelper {
     private fun resolveWidgetColors(
         themeConfig: ThemeManager.ThemeConfig
     ): WidgetColorPalette {
-
         val isWhiteCanvas =
             themeConfig.preset == ThemeManager.Preset.PORCELAIN_BLUE ||
             themeConfig.preset == ThemeManager.Preset.PORCELAIN_RED
