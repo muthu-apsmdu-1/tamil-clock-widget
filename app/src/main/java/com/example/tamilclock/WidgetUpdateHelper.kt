@@ -273,6 +273,7 @@ object WidgetUpdateHelper {
     }
 
     // -------------------------------------------------------------
+    // -------------------------------------------------------------
     // CLOCK HAND & DIAL FITTING HELPERS
     // -------------------------------------------------------------
 
@@ -358,7 +359,8 @@ object WidgetUpdateHelper {
         hourRes: Int?,
         minuteRes: Int?,
         secondRes: Int?,
-        targetPx: Int
+        targetPx: Int,
+        handTintColor: Int? = null
     ) {
         if (analogId == 0 || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
 
@@ -373,13 +375,28 @@ object WidgetUpdateHelper {
         } ?: Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
 
         val hourBitmap = hourRes?.let {
-            createScaledHandBitmap(context = context, drawableResId = it, targetPx = size)
+            createScaledHandBitmap(
+                context = context,
+                drawableResId = it,
+                targetPx = size,
+                tintColor = handTintColor
+            )
         }
         val minuteBitmap = minuteRes?.let {
-            createScaledHandBitmap(context = context, drawableResId = it, targetPx = size)
+            createScaledHandBitmap(
+                context = context,
+                drawableResId = it,
+                targetPx = size,
+                tintColor = handTintColor
+            )
         }
         val secondBitmap = secondRes?.let {
-            createScaledHandBitmap(context = context, drawableResId = it, targetPx = size)
+            createScaledHandBitmap(
+                context = context,
+                drawableResId = it,
+                targetPx = size,
+                tintColor = null
+            )
         }
 
         try {
