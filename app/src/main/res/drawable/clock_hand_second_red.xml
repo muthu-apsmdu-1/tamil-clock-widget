@@ -5,9 +5,9 @@
     android:viewportWidth="200"
     android:viewportHeight="200">
 
-    <!-- Red Seconds Needle + Short Counterweight -->
+    <!-- Red Seconds Needle (Flows over triangles and reaches minute dots at R=90 / y=11) -->
     <path
-        android:pathData="M100,116 L100,26"
+        android:pathData="M100,116 L100,11"
         android:strokeColor="#FF1744"
         android:strokeWidth="1.8"
         android:strokeLineCap="round" />
