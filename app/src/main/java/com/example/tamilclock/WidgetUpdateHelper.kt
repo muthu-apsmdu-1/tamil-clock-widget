@@ -1210,6 +1210,33 @@ object WidgetUpdateHelper {
     }
 
 
+    private fun formatTamilMonthDay(
+        solarDate: SolarDayHelper.SolarTamilDateResult,
+        data: WidgetPanchangData
+    ): String {
+        val month = solarDate.tamilMonth.ifBlank { data.tamilMonth.ifBlank { "---" } }
+        val day = when {
+            solarDate.tamilDate > 0 -> solarDate.tamilDate.toString()
+            data.tamilDate > 0 -> data.tamilDate.toString()
+            else -> "---"
+        }
+        return "$month $day"
+    }
+
+    private fun resolveTamilWeekday(
+        solarDate: SolarDayHelper.SolarTamilDateResult,
+        data: WidgetPanchangData,
+        fallbackDate: String? = null
+    ): String {
+        val direct = solarDate.weekdayTa.ifBlank { data.weekdayTa }
+        if (direct.isNotBlank()) return direct
+        if (!fallbackDate.isNullOrBlank()) {
+            val calculated = getWeekdayFromDate(fallbackDate)
+            if (calculated.isNotBlank()) return calculated
+        }
+        return "---"
+    }
+
     // -------------------------------------------------------------
     // 2x1 CAPSULE
     // -------------------------------------------------------------
@@ -1235,15 +1262,7 @@ object WidgetUpdateHelper {
             views.safeSetText(context, "tv_widget_greg_date", ThemeManager.formatDateByPattern(cal, dateFormat))
             views.safeSetTextColor(context, "tv_widget_greg_date", colors.primaryText)
 
-            val month = solarDate.tamilMonth.ifBlank { data.tamilMonth.ifBlank { "---" } }
-            val day = if (solarDate.tamilDate > 0) {
-                solarDate.tamilDate.toString()
-            } else if (data.tamilDate > 0) {
-                data.tamilDate.toString()
-            } else {
-                "---"
-            }
-            views.safeSetText(context, "tv_widget_tamil_month_day", "$month $day")
+            views.safeSetText(context, "tv_widget_tamil_month_day", formatTamilMonthDay(solarDate, data))
             views.safeSetTextColor(context, "tv_widget_tamil_month_day", colors.accentColor)
         }
     }
@@ -1273,19 +1292,10 @@ object WidgetUpdateHelper {
             views.safeSetText(context, "tv_widget_greg_date", ThemeManager.formatDateByPattern(cal, dateFormat))
             views.safeSetTextColor(context, "tv_widget_greg_date", colors.primaryText)
 
-            val weekday = solarDate.weekdayTa.ifBlank { data.weekdayTa.ifBlank { "---" } }
-            views.safeSetText(context, "tv_widget_weekday", weekday)
+            views.safeSetText(context, "tv_widget_weekday", resolveTamilWeekday(solarDate, data))
             views.safeSetTextColor(context, "tv_widget_weekday", colors.accentColor)
 
-            val month = solarDate.tamilMonth.ifBlank { data.tamilMonth.ifBlank { "---" } }
-            val day = if (solarDate.tamilDate > 0) {
-                solarDate.tamilDate.toString()
-            } else if (data.tamilDate > 0) {
-                data.tamilDate.toString()
-            } else {
-                "---"
-            }
-            views.safeSetText(context, "tv_widget_tamil_date", "$month $day")
+            views.safeSetText(context, "tv_widget_tamil_date", formatTamilMonthDay(solarDate, data))
             views.safeSetTextColor(context, "tv_widget_tamil_date", colors.accentColor)
 
             val paksham = convertPakshamName(data.paksham)
@@ -1320,19 +1330,10 @@ object WidgetUpdateHelper {
             views.safeSetText(context, "tv_widget_greg_date", ThemeManager.formatDateByPattern(cal, dateFormat))
             views.safeSetTextColor(context, "tv_widget_greg_date", colors.primaryText)
 
-            val weekday = solarDate.weekdayTa.ifBlank { data.weekdayTa.ifBlank { "---" } }
-            views.safeSetText(context, "tv_widget_weekday", weekday)
+            views.safeSetText(context, "tv_widget_weekday", resolveTamilWeekday(solarDate, data))
             views.safeSetTextColor(context, "tv_widget_weekday", colors.accentColor)
 
-            val month = solarDate.tamilMonth.ifBlank { data.tamilMonth.ifBlank { "---" } }
-            val day = if (solarDate.tamilDate > 0) {
-                solarDate.tamilDate.toString()
-            } else if (data.tamilDate > 0) {
-                data.tamilDate.toString()
-            } else {
-                "---"
-            }
-            views.safeSetText(context, "tv_widget_tamil_date", "$month $day")
+            views.safeSetText(context, "tv_widget_tamil_date", formatTamilMonthDay(solarDate, data))
             views.safeSetTextColor(context, "tv_widget_tamil_date", colors.accentColor)
 
             val selectedKeys = ThemeManager.getElements4x2(context).toList()
@@ -1374,19 +1375,18 @@ object WidgetUpdateHelper {
             clockHeight = 240
         ) { views, dbHelper, _, solarDate, data, cal, colors ->
 
+            val sdfDb = SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH)
+            val todayKey = solarDate.effectiveGregorianDate.ifBlank { sdfDb.format(cal.time) }
+            val resolvedWeekday = resolveTamilWeekday(solarDate, data, todayKey)
+
             val liveEnabled = ThemeManager.isLiveHoraiGowriEnabled(context)
 
             if (liveEnabled) {
-                val sdfDb = SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH)
-                val todayKey = solarDate.effectiveGregorianDate.ifBlank { sdfDb.format(cal.time) }
                 val tomorrowCal = (cal.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, 1) }
                 val tomorrowKey = sdfDb.format(tomorrowCal.time)
-                val weekdayTa = solarDate.weekdayTa.ifBlank {
-                    data.weekdayTa.ifBlank { getWeekdayFromDate(todayKey) }
-                }
 
-                val horaiSchedule = dbHelper.getDynamicHoraiData(todayKey, tomorrowKey, weekdayTa)
-                val gowriSchedule = dbHelper.getDynamicGowriData(todayKey, tomorrowKey, weekdayTa)
+                val horaiSchedule = dbHelper.getDynamicHoraiData(todayKey, tomorrowKey, resolvedWeekday)
+                val gowriSchedule = dbHelper.getDynamicGowriData(todayKey, tomorrowKey, resolvedWeekday)
                 val isDark = !colors.isLightWidget
 
                 val horaiLive = resolveLiveSlotFromSlots(
@@ -1442,16 +1442,8 @@ object WidgetUpdateHelper {
 
             val dateFormat = ThemeManager.getWidgetDateFormat(context)
             val gregDateText = ThemeManager.formatDateByPattern(cal, dateFormat)
-            val tamilMonth = solarDate.tamilMonth.ifBlank { data.tamilMonth.ifBlank { "---" } }
-            val tamilDay = if (solarDate.tamilDate > 0) {
-                solarDate.tamilDate.toString()
-            } else if (data.tamilDate > 0) {
-                data.tamilDate.toString()
-            } else {
-                "---"
-            }
-            val weekday = solarDate.weekdayTa.ifBlank { data.weekdayTa.ifBlank { "---" } }
-            val dateRowText = "$gregDateText • $tamilMonth $tamilDay • $weekday"
+            val tamilMonthDay = formatTamilMonthDay(solarDate, data)
+            val dateRowText = "$gregDateText • $tamilMonthDay • $resolvedWeekday"
 
             val chosen3 = ThemeManager.getSelectedOptions4x4(context)
                 .distinct()
