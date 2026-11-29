@@ -884,9 +884,14 @@ object WidgetUpdateHelper {
         val riseToday = daySlots.firstOrNull()?.startEpochMins ?: 360
         val activeMinute = if (rawNow < riseToday) rawNow + 1440 else rawNow
 
-        val activeIdx = allSlots.indexOfFirst {
+        val matchedIdx = allSlots.indexOfFirst {
             activeMinute in it.startEpochMins until it.endEpochMins
-        }.coerceAtLeast(0)
+        }
+        val activeIdx = if (matchedIdx >= 0) {
+            matchedIdx
+        } else {
+            allSlots.indexOfLast { it.startEpochMins <= activeMinute }.coerceAtLeast(0)
+        }
 
         val currentSlot = allSlots[activeIdx]
         val nextSlot = allSlots.getOrElse(activeIdx + 1) { allSlots.first() }
@@ -918,53 +923,61 @@ object WidgetUpdateHelper {
         val gName = nextGowriName.trim()
         val tRight = rightTime.trim()
 
-        val fullText = "$tLeft  $hName  $symbol  $gName  $tRight"
+        val sep = "  "
+        val leftStart = 0
+        val leftEnd = tLeft.length
+
+        val hStart = leftEnd + sep.length
+        val hEnd = hStart + hName.length
+
+        val symStart = hEnd + sep.length
+        val symEnd = symStart + symbol.length
+
+        val gStart = symEnd + sep.length
+        val gEnd = gStart + gName.length
+
+        val rStart = gEnd + sep.length
+        val rEnd = rStart + tRight.length
+
+        val fullText = "$tLeft$sep$hName$sep$symbol$sep$gName$sep$tRight"
         val spannable = SpannableString(fullText)
 
         if (tLeft.isNotEmpty()) {
             spannable.setSpan(
                 RelativeSizeSpan(0.85f),
-                0,
-                tLeft.length,
+                leftStart,
+                leftEnd,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
+        if (hName.isNotEmpty()) {
+            spannable.setSpan(
+                RelativeSizeSpan(1.15f),
+                hStart,
+                hEnd,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
+        if (gName.isNotEmpty()) {
+            spannable.setSpan(
+                RelativeSizeSpan(1.15f),
+                gStart,
+                gEnd,
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
             )
         }
         if (tRight.isNotEmpty()) {
-            val rStart = fullText.lastIndexOf(tRight)
-            if (rStart >= 0) {
-                spannable.setSpan(
-                    RelativeSizeSpan(0.85f),
-                    rStart,
-                    rStart + tRight.length,
-                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-                )
-            }
-        }
-        if (hName.isNotEmpty()) {
-            val hStart = fullText.indexOf(hName, tLeft.length)
-            if (hStart >= 0) {
-                spannable.setSpan(
-                    RelativeSizeSpan(1.15f),
-                    hStart,
-                    hStart + hName.length,
-                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-                )
-            }
-        }
-        if (gName.isNotEmpty()) {
-            val gStart = fullText.indexOf(gName)
-            if (gStart >= 0) {
-                spannable.setSpan(
-                    RelativeSizeSpan(1.15f),
-                    gStart,
-                    gStart + gName.length,
-                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-                )
-            }
+            spannable.setSpan(
+                RelativeSizeSpan(0.85f),
+                rStart,
+                rEnd,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
         }
 
         return spannable
     }
+
 
     // -------------------------------------------------------------
     // FORMAT 10 SINGLE-ROW OPTIONS FOR 4x4 WIDGET
