@@ -39,10 +39,16 @@ object WidgetUpdateHelper {
     private val SLOT_CAUTION_DARK = Color.parseColor("#FF5252")
     private val SLOT_CAUTION_LIGHT = Color.parseColor("#B71C1C")
 
-    // Single shared 3-hand set across all analog faces
-    private val COMMON_HOUR_HAND_RES = R.drawable.ic_clock_hand_tintable
-    private val COMMON_MINUTE_HAND_RES = R.drawable.ic_clock_hand_minute
-    private val COMMON_SECOND_HAND_RES = R.drawable.ic_clock_hand_second
+    // Single shared 3-hand drawable set across all analog faces
+    private val UNIFIED_HOUR_HAND_RES = R.drawable.ic_clock_hand_tintable
+    private val UNIFIED_MINUTE_HAND_RES = R.drawable.ic_clock_hand_minute
+    private val UNIFIED_SECOND_HAND_RES = R.drawable.ic_clock_hand_second
+
+    private data class UnifiedClockHands(
+        val hourHand: Icon,
+        val minuteHand: Icon,
+        val secondHand: Icon?
+    )
 
     // -------------------------------------------------------------
     // COMMON HELPERS
@@ -280,7 +286,7 @@ object WidgetUpdateHelper {
     }
 
     // -------------------------------------------------------------
-    // CLOCK HAND & DIAL FITTING HELPERS
+    // CLOCK DIAL & UNIFIED HAND BUILDERS
     // -------------------------------------------------------------
 
     private fun createScaledDrawableBitmap(
@@ -311,37 +317,57 @@ object WidgetUpdateHelper {
         return bitmap
     }
 
-    // -------------------------------------------------------------
-    // SINGLE SHARED 3-HAND SET OVER NATIVE ANALOG CLOCK
-    // -------------------------------------------------------------
-
-    private fun applySingleHandSetToAnalogView(
+    private fun createUnifiedClockHands(
         context: Context,
+        handTintColor: Int? = null,
+        includeSecondHand: Boolean = true,
+        secondHandTintColor: Int? = null
+    ): UnifiedClockHands {
+        // Create hour hand
+        val hourHand = Icon.createWithResource(context, UNIFIED_HOUR_HAND_RES).apply {
+            if (handTintColor != null) setTint(handTintColor)
+        }
+
+        // Create minute hand
+        val minuteHand = Icon.createWithResource(context, UNIFIED_MINUTE_HAND_RES).apply {
+            if (handTintColor != null) setTint(handTintColor)
+        }
+
+        // Create second hand
+        val secondHand = if (includeSecondHand) {
+            Icon.createWithResource(context, UNIFIED_SECOND_HAND_RES).apply {
+                if (secondHandTintColor != null) setTint(secondHandTintColor)
+            }
+        } else {
+            null
+        }
+
+        return UnifiedClockHands(
+            hourHand = hourHand,
+            minuteHand = minuteHand,
+            secondHand = secondHand
+        )
+    }
+
+    private fun applyNativeClockHands(
         views: RemoteViews,
         analogId: Int,
-        showSecondHand: Boolean,
-        handTintColor: Int? = null
+        dialIcon: Icon?,
+        hands: UnifiedClockHands
     ) {
         if (analogId == 0 || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
 
         try {
-            val hourIcon = Icon.createWithResource(context, COMMON_HOUR_HAND_RES).apply {
-                if (handTintColor != null) setTint(handTintColor)
-            }
-            val minuteIcon = Icon.createWithResource(context, COMMON_MINUTE_HAND_RES).apply {
-                if (handTintColor != null) setTint(handTintColor)
-            }
-            val secondIcon = if (showSecondHand) {
-                Icon.createWithResource(context, COMMON_SECOND_HAND_RES)
-            } else {
-                null
-            }
-
-            views.setIcon(analogId, "setHourHand", hourIcon)
-            views.setIcon(analogId, "setMinuteHand", minuteIcon)
-            views.setIcon(analogId, "setSecondHand", secondIcon)
+            // Set native dial
+            views.setIcon(analogId, "setDial", dialIcon)
+            // Set hour hand
+            views.setIcon(analogId, "setHourHand", hands.hourHand)
+            // Set minute hand
+            views.setIcon(analogId, "setMinuteHand", hands.minuteHand)
+            // Set second hand
+            views.setIcon(analogId, "setSecondHand", hands.secondHand)
         } catch (e: Exception) {
-            Log.w(TAG, "Unable to apply shared 3-hand set to AnalogClock", e)
+            Log.w(TAG, "Unable to apply native clock hands", e)
         }
     }
 
@@ -377,28 +403,24 @@ object WidgetUpdateHelper {
         views.safeSetVisibility(context, "tv_digital_clock_ampm", amPmVisibility)
 
         when (clockFace) {
-            ThemeManager.CLOCK_DIGITAL_AMOLED_NEON -> {
-                val pill = createAmoledPillBitmap(targetDialPx, targetDialPx)
-                views.safeSetImageBitmap(context, "iv_digital_clock_bg", pill)
-                views.safeSetVisibility(context, "iv_digital_clock_bg", View.VISIBLE)
-                views.safeSetVisibility(context, "container_digital_clock", View.VISIBLE)
-                views.safeSetVisibility(context, "tv_digital_clock_ampm", amPmVisibility)
-                views.safeSetTextColor(context, "tv_digital_clock", NEON_GREEN)
-                views.safeSetTextColor(context, "tv_digital_clock_ampm", NEON_GREEN)
-            }
-
+            // Classic
             ThemeManager.CLOCK_ANALOG_CLASSIC -> {
                 if (analogId != 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     views.safeSetVisibility(context, "container_digital_clock", View.GONE)
                     views.safeSetVisibility(context, "tv_digital_clock", View.GONE)
                     views.safeSetVisibility(context, "tv_digital_clock_ampm", View.GONE)
                     views.safeSetVisibility(context, "analog_clock_view", View.VISIBLE)
-                    applySingleHandSetToAnalogView(
+
+                    val hands = createUnifiedClockHands(
                         context = context,
+                        handTintColor = colors.primaryText,
+                        includeSecondHand = false
+                    )
+                    applyNativeClockHands(
                         views = views,
                         analogId = analogId,
-                        showSecondHand = false,
-                        handTintColor = colors.primaryText
+                        dialIcon = null,
+                        hands = hands
                     )
                 } else {
                     views.safeSetVisibility(context, "container_digital_clock", View.VISIBLE)
@@ -408,6 +430,7 @@ object WidgetUpdateHelper {
                 }
             }
 
+            // AMOLED White
             ThemeManager.CLOCK_ANALOG_AMOLED_WHITE -> {
                 val amoledDialBitmap = createScaledDrawableBitmap(
                     context = context,
@@ -427,12 +450,16 @@ object WidgetUpdateHelper {
                     views.safeSetVisibility(context, "tc_hybrid_top_digital", View.GONE)
                     views.safeSetVisibility(context, "analog_clock_view", View.VISIBLE)
 
-                    applySingleHandSetToAnalogView(
+                    val hands = createUnifiedClockHands(
                         context = context,
+                        handTintColor = colors.primaryText,
+                        includeSecondHand = true
+                    )
+                    applyNativeClockHands(
                         views = views,
                         analogId = analogId,
-                        showSecondHand = true,
-                        handTintColor = colors.primaryText
+                        dialIcon = null,
+                        hands = hands
                     )
                 } else {
                     views.safeSetVisibility(context, "analog_clock_view", View.GONE)
@@ -444,6 +471,7 @@ object WidgetUpdateHelper {
                 }
             }
 
+            // Hybrid
             ThemeManager.CLOCK_ANALOG_AMOLED_HYBRID -> {
                 val hybridDialBitmap = createScaledDrawableBitmap(
                     context = context,
@@ -469,12 +497,16 @@ object WidgetUpdateHelper {
                     )
                     views.safeSetVisibility(context, "analog_clock_view", View.VISIBLE)
 
-                    applySingleHandSetToAnalogView(
+                    val hands = createUnifiedClockHands(
                         context = context,
+                        handTintColor = TEAL_NEON,
+                        includeSecondHand = true
+                    )
+                    applyNativeClockHands(
                         views = views,
                         analogId = analogId,
-                        showSecondHand = true,
-                        handTintColor = TEAL_NEON
+                        dialIcon = null,
+                        hands = hands
                     )
                 } else {
                     views.safeSetVisibility(context, "analog_clock_view", View.GONE)
@@ -484,6 +516,17 @@ object WidgetUpdateHelper {
                     views.safeSetTextColor(context, "tv_digital_clock", TEAL_NEON)
                     views.safeSetTextColor(context, "tv_digital_clock_ampm", TEAL_NEON)
                 }
+            }
+
+            // Digital
+            ThemeManager.CLOCK_DIGITAL_AMOLED_NEON -> {
+                val pill = createAmoledPillBitmap(targetDialPx, targetDialPx)
+                views.safeSetImageBitmap(context, "iv_digital_clock_bg", pill)
+                views.safeSetVisibility(context, "iv_digital_clock_bg", View.VISIBLE)
+                views.safeSetVisibility(context, "container_digital_clock", View.VISIBLE)
+                views.safeSetVisibility(context, "tv_digital_clock_ampm", amPmVisibility)
+                views.safeSetTextColor(context, "tv_digital_clock", NEON_GREEN)
+                views.safeSetTextColor(context, "tv_digital_clock_ampm", NEON_GREEN)
             }
 
             else -> {
