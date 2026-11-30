@@ -317,6 +317,11 @@ object WidgetUpdateHelper {
         return bitmap
     }
 
+    private fun createTransparentDialIcon(): Icon {
+        val emptyBitmap = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+        return Icon.createWithBitmap(emptyBitmap)
+    }
+
     private fun createUnifiedClockHands(
         context: Context,
         handTintColor: Int? = null,
@@ -357,17 +362,34 @@ object WidgetUpdateHelper {
     ) {
         if (analogId == 0 || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
 
+        // Set native dial (non-null required by AnalogClock.setDial)
+        if (dialIcon != null) {
+            try {
+                views.setIcon(analogId, "setDial", dialIcon)
+            } catch (e: Exception) {
+                Log.w(TAG, "Unable to set native dial icon", e)
+            }
+        }
+
+        // Set hour hand
         try {
-            // Set native dial
-            views.setIcon(analogId, "setDial", dialIcon)
-            // Set hour hand
             views.setIcon(analogId, "setHourHand", hands.hourHand)
-            // Set minute hand
+        } catch (e: Exception) {
+            Log.w(TAG, "Unable to set native hour hand icon", e)
+        }
+
+        // Set minute hand
+        try {
             views.setIcon(analogId, "setMinuteHand", hands.minuteHand)
-            // Set second hand
+        } catch (e: Exception) {
+            Log.w(TAG, "Unable to set native minute hand icon", e)
+        }
+
+        // Set second hand (null supported to hide second hand)
+        try {
             views.setIcon(analogId, "setSecondHand", hands.secondHand)
         } catch (e: Exception) {
-            Log.w(TAG, "Unable to apply native clock hands", e)
+            Log.w(TAG, "Unable to set native second hand icon", e)
         }
     }
 
@@ -419,7 +441,7 @@ object WidgetUpdateHelper {
                     applyNativeClockHands(
                         views = views,
                         analogId = analogId,
-                        dialIcon = null,
+                        dialIcon = createTransparentDialIcon(),
                         hands = hands
                     )
                 } else {
@@ -458,7 +480,7 @@ object WidgetUpdateHelper {
                     applyNativeClockHands(
                         views = views,
                         analogId = analogId,
-                        dialIcon = null,
+                        dialIcon = createTransparentDialIcon(),
                         hands = hands
                     )
                 } else {
@@ -505,7 +527,7 @@ object WidgetUpdateHelper {
                     applyNativeClockHands(
                         views = views,
                         analogId = analogId,
-                        dialIcon = null,
+                        dialIcon = createTransparentDialIcon(),
                         hands = hands
                     )
                 } else {
