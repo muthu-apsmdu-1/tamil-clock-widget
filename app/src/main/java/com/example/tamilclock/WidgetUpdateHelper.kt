@@ -426,7 +426,7 @@ object WidgetUpdateHelper {
             ThemeManager.CLOCK_ANALOG_CLASSIC -> {
                 val classicDialBitmap = createScaledDrawableBitmap(
                     context = context,
-                    drawableResId = R.drawable.clock_face_classic,
+                    drawableResId = R.drawable.classic_clock_dial,
                     targetPx = highResDialPx,
                     tintColor = colors.primaryText
                 )
