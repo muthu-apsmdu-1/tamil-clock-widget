@@ -287,7 +287,6 @@ object WidgetUpdateHelper {
     // -------------------------------------------------------------
 
 private fun createScaledDrawableBitmap(
-private fun createScaledDrawableBitmap(
     context: Context,
     drawableResId: Int,
     targetPx: Int,
