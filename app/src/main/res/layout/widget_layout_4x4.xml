@@ -27,7 +27,7 @@
             android:layout_height="0dp"
             android:layout_weight="7">
 
-            <!-- Clock Area (Center, Uniformly Bounded in Available Space) -->
+            <!-- Clock Area -->
             <FrameLayout
                 android:id="@+id/container_clock_top"
                 android:layout_width="match_parent"
@@ -47,16 +47,18 @@
                     android:visibility="gone"
                     android:contentDescription="Analog Dial" />
 
+                <!-- Native Analog Clock with Transparent Dial -->
                 <AnalogClock
                     android:id="@+id/analog_clock_view"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:layout_gravity="center"
-                    android:dial="@drawable/classic_clock_dial"
+                    android:dial="@android:color/transparent"
                     android:hand_hour="@drawable/classic_clock_hour"
                     android:hand_minute="@drawable/classic_clock_minute"
                     android:visibility="gone" />
 
+                <!-- Hybrid Digital Time -->
                 <TextClock
                     android:id="@+id/tc_hybrid_top_digital"
                     android:layout_width="wrap_content"
@@ -71,6 +73,7 @@
                     android:includeFontPadding="false"
                     android:visibility="gone" />
 
+                <!-- AMOLED Neon Digital Background -->
                 <ImageView
                     android:id="@+id/iv_digital_clock_bg"
                     android:layout_width="match_parent"
@@ -83,6 +86,7 @@
                     android:visibility="gone"
                     android:contentDescription="Neon Digital Pill" />
 
+                <!-- Digital Clock -->
                 <LinearLayout
                     android:id="@+id/container_digital_clock"
                     android:layout_width="match_parent"
@@ -117,7 +121,7 @@
 
             </FrameLayout>
 
-            <!-- Live Horai (Left Flank: Small Timing + Big Name, Anchored Above Next Horai/Gowri Row) -->
+            <!-- Live Horai: Left Flank -->
             <LinearLayout
                 android:id="@+id/container_top_left"
                 android:layout_width="wrap_content"
@@ -148,7 +152,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="1dp"
                     android:gravity="start"
-                    android:textSize="20sp"
+                    android:textSize="18sp"
                     android:textStyle="bold"
                     android:maxLines="2"
                     android:ellipsize="end"
@@ -156,7 +160,7 @@
                     android:visibility="gone" />
             </LinearLayout>
 
-            <!-- Live Gowri (Right Flank: Small Timing + Big Name, Anchored Above Next Horai/Gowri Row) -->
+            <!-- Live Gowri: Right Flank -->
             <LinearLayout
                 android:id="@+id/container_top_right"
                 android:layout_width="wrap_content"
@@ -187,7 +191,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="1dp"
                     android:gravity="end"
-                    android:textSize="20sp"
+                    android:textSize="18sp"
                     android:textStyle="bold"
                     android:maxLines="2"
                     android:ellipsize="end"
@@ -195,16 +199,17 @@
                     android:visibility="gone" />
             </LinearLayout>
 
-            <!-- Next Horai/Gowri Row (Bottom of Upper Frame, Full Width) -->
+            <!-- Next Horai/Gowri Row -->
             <TextView
                 android:id="@+id/tv_widget_horai_gowri_next"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom|center_horizontal"
+                android:layout_marginTop="4dp"
                 android:gravity="center"
                 android:paddingHorizontal="2dp"
                 android:paddingVertical="2dp"
-                android:textSize="16sp"
+                android:textSize="14sp"
                 android:textStyle="normal"
                 android:maxLines="1"
                 android:ellipsize="end"
