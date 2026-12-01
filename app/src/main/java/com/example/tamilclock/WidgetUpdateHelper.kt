@@ -485,7 +485,8 @@ private fun createScaledDrawableBitmap(
                     views.safeSetVisibility(context, "container_digital_clock", View.GONE)
                     views.safeSetVisibility(context, "tv_digital_clock", View.GONE)
                     views.safeSetVisibility(context, "tv_digital_clock_ampm", View.GONE)
-                    views.safeSetTextColor(context,"tc_hybrid_top_digital",colors.primaryText)
+                    views.safeSetTextColor(context, "tc_hybrid_top_digital", colors.primaryText)
+                    views.safeSetVisibility(
                         context,
                         "tc_hybrid_top_digital",
                         if (showHybridSubClock) View.VISIBLE else View.GONE
@@ -517,6 +518,7 @@ private fun createScaledDrawableBitmap(
             }
         }
     }
+
 
     // -------------------------------------------------------------
     // PAKSHAM CONVERSION
