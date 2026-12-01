@@ -231,7 +231,7 @@
             android:orientation="vertical"
             android:layout_marginBottom="16dp">
 
-            <!-- Row 1: Midnight Gold & Heritage Maroon -->
+            <!-- Row 1: Light Green - Maroon & Heritage Maroon -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -253,8 +253,10 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:gravity="center"
-                        android:text="Midnight Gold"
-                        android:textSize="13sp"
+                        android:paddingHorizontal="4dp"
+                        android:maxLines="1"
+                        android:text="Light Green - Maroon"
+                        android:textSize="12sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -284,6 +286,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:gravity="center"
+                        android:paddingHorizontal="4dp"
+                        android:maxLines="1"
                         android:text="Heritage Maroon"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -301,7 +305,7 @@
                 </FrameLayout>
             </LinearLayout>
 
-            <!-- Row 2: Classic Mono & Neon Night -->
+            <!-- Row 2: Violet - White & Neon Night -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -323,8 +327,10 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:gravity="center"
-                        android:text="Classic Mono"
-                        android:textSize="13sp"
+                        android:paddingHorizontal="4dp"
+                        android:maxLines="1"
+                        android:text="Violet - White"
+                        android:textSize="12.5sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -354,6 +360,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:gravity="center"
+                        android:paddingHorizontal="4dp"
+                        android:maxLines="1"
                         android:text="Neon Night"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -371,7 +379,7 @@
                 </FrameLayout>
             </LinearLayout>
 
-            <!-- Row 3: Porcelain Blue & Porcelain Red -->
+            <!-- Row 3: Porcelain Blue & Ivory Parchment - Red -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -392,6 +400,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:gravity="center"
+                        android:paddingHorizontal="4dp"
+                        android:maxLines="1"
                         android:text="Porcelain Blue"
                         android:textSize="13sp"
                         android:textStyle="bold" />
@@ -423,8 +433,10 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:gravity="center"
-                        android:text="Porcelain Red"
-                        android:textSize="13sp"
+                        android:paddingHorizontal="4dp"
+                        android:maxLines="1"
+                        android:text="Ivory Parchment - Red"
+                        android:textSize="12sp"
                         android:textStyle="bold" />
 
                     <TextView
