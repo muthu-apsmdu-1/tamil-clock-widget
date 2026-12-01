@@ -5,30 +5,99 @@
     android:viewportWidth="200"
     android:viewportHeight="200">
 
-    <!-- Outer Bezel Frame (Centered at 100,100 with radius 94) -->
+    <!-- Thin Outer Perimeter Border (Centered at 100,100 with radius 94) -->
     <path
-        android:strokeColor="#33FFFFFF"
-        android:strokeWidth="1.6"
+        android:strokeColor="#AAFFFFFF"
+        android:strokeWidth="1.4"
         android:pathData="M 6,100 A 94,94 0 1,1 194,100 A 94,94 0 1,1 6,100" />
 
-    <!-- 12 O'CLOCK: Twin-bar pin (split vertical bars) -->
+    <!-- 1 DIAL PIN (12 O'CLOCK): Twin-bar pin -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M95.2,14 h3.6 v18 h-3.6 z M101.2,14 h3.6 v18 h-3.6 z" />
+        android:pathData="M95.4,14 h3.2 v18 h-3.2 z M101.4,14 h3.2 v18 h-3.2 z" />
 
-    <!-- 3 O'CLOCK: Twin-bar pin (split horizontal bars) -->
+    <!-- 3 BOLD PINS (3, 6, 9 O'CLOCK) -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M168,95.2 h18 v3.6 h-18 z M168,101.2 h18 v3.6 h-18 z" />
+        android:pathData="M166,97.6 h19 v4.8 h-19 z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M97.6,166 h4.8 v19 h-4.8 z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M15,97.6 h19 v4.8 h-19 z" />
 
-    <!-- 6 O'CLOCK: Twin-bar pin (split vertical bars) -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M95.2,168 h3.6 v18 h-3.6 z M101.2,168 h3.6 v18 h-3.6 z" />
+    <!-- 8 LEAN PINS (1, 2, 4, 5, 7, 8, 10, 11 O'CLOCK) -->
+    <group
+        android:pivotX="100"
+        android:pivotY="100"
+        android:rotation="30">
+        <path
+            android:fillColor="#E6FFFFFF"
+            android:pathData="M98.8,15 h2.4 v15 h-2.4 z" />
+    </group>
 
-    <!-- 9 O'CLOCK: Twin-bar pin (split horizontal bars) -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M14,95.2 h18 v3.6 h-18 z M14,101.2 h18 v3.6 h-18 z" />
+    <group
+        android:pivotX="100"
+        android:pivotY="100"
+        android:rotation="60">
+        <path
+            android:fillColor="#E6FFFFFF"
+            android:pathData="M98.8,15 h2.4 v15 h-2.4 z" />
+    </group>
+
+    <group
+        android:pivotX="100"
+        android:pivotY="100"
+        android:rotation="120">
+        <path
+            android:fillColor="#E6FFFFFF"
+            android:pathData="M98.8,15 h2.4 v15 h-2.4 z" />
+    </group>
+
+    <group
+        android:pivotX="100"
+        android:pivotY="100"
+        android:rotation="150">
+        <path
+            android:fillColor="#E6FFFFFF"
+            android:pathData="M98.8,15 h2.4 v15 h-2.4 z" />
+    </group>
+
+    <group
+        android:pivotX="100"
+        android:pivotY="100"
+        android:rotation="210">
+        <path
+            android:fillColor="#E6FFFFFF"
+            android:pathData="M98.8,15 h2.4 v15 h-2.4 z" />
+    </group>
+
+    <group
+        android:pivotX="100"
+        android:pivotY="100"
+        android:rotation="240">
+        <path
+            android:fillColor="#E6FFFFFF"
+            android:pathData="M98.8,15 h2.4 v15 h-2.4 z" />
+    </group>
+
+    <group
+        android:pivotX="100"
+        android:pivotY="100"
+        android:rotation="300">
+        <path
+            android:fillColor="#E6FFFFFF"
+            android:pathData="M98.8,15 h2.4 v15 h-2.4 z" />
+    </group>
+
+    <group
+        android:pivotX="100"
+        android:pivotY="100"
+        android:rotation="330">
+        <path
+            android:fillColor="#E6FFFFFF"
+            android:pathData="M98.8,15 h2.4 v15 h-2.4 z" />
+    </group>
 
 </vector>
