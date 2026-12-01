@@ -53,9 +53,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:layout_gravity="center"
-                    android:dial="@drawable/classic_clock_dial"
-                    android:hand_hour="@drawable/classic_clock_hour"
-                    android:hand_minute="@drawable/classic_clock_minute"
+                    android:dial="@android:color/transparent"
                     android:visibility="gone" />
 
             </FrameLayout>
@@ -66,11 +64,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal|top"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="4dp"
                 android:format12Hour="h:mm"
                 android:format24Hour="HH:mm"
                 android:textColor="#00F5D4"
-                android:textSize="9sp"
+                android:textSize="8.5sp"
                 android:textStyle="bold"
                 android:includeFontPadding="false"
                 android:visibility="gone" />
@@ -132,7 +130,7 @@
             android:layout_weight="1"
             android:orientation="vertical"
             android:gravity="center"
-            android:paddingHorizontal="4dp"
+            android:paddingHorizontal="2dp"
             android:weightSum="2">
 
             <!-- Gregorian Date -->
@@ -146,7 +144,7 @@
                     android:id="@+id/tv_widget_greg_date"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textSize="10.5sp"
+                    android:textSize="10sp"
                     android:textStyle="normal"
                     android:maxLines="1"
                     android:ellipsize="end"
@@ -166,7 +164,7 @@
                     android:id="@+id/tv_widget_tamil_month_day"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textSize="10.5sp"
+                    android:textSize="10sp"
                     android:textStyle="normal"
                     android:maxLines="1"
                     android:ellipsize="end"
