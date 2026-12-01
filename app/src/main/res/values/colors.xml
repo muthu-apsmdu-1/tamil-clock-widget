@@ -1,17 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- ==================== WIDGET 3 BACKGROUND CANVASES ==================== -->
+    <!-- ==================== WIDGET BACKGROUND CANVASES ==================== -->
     <color name="widget_canvas_black">#000000</color>
     <color name="widget_canvas_white">#FFFFFF</color>
     <color name="widget_canvas_maroon">#4A000A</color>
     <color name="widget_dark_maroon">#3D0C11</color>
+    <color name="widget_canvas_ivory_parchment">#F8F1E0</color>
+    <color name="widget_canvas_violet">#261447</color>
+    <color name="widget_canvas_light_green">#DFF2E6</color>
 
-    <!-- ==================== WIDGET 5 TEXT / ACCENT COLORS ==================== -->
+    <!-- ==================== WIDGET TEXT / ACCENT COLORS ==================== -->
     <color name="widget_accent_white">#FFFFFF</color>
     <color name="widget_accent_gold">#FFDF00</color>
     <color name="widget_accent_neon_green">#00FF00</color>
     <color name="widget_accent_crimson">#D00000</color>
     <color name="widget_accent_royal_blue">#081E7D</color>
+    <color name="widget_accent_maroon">#5C0F1B</color>
 
     <!-- ==================== SETTINGS UI PALETTE ==================== -->
     <color name="settings_bg_dark">#121214</color>
