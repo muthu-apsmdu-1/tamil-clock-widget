@@ -237,48 +237,51 @@ object WidgetUpdateHelper {
     // -------------------------------------------------------------
 
     private fun createAmoledPillBitmap(
-        widthPx: Int,
-        heightPx: Int
+    widthPx: Int,
+    heightPx: Int,
+    fillColor: Int = Color.TRANSPARENT
     ): Bitmap {
-        val w = widthPx.coerceAtLeast(10)
-        val h = heightPx.coerceAtLeast(10)
+    val w = widthPx.coerceAtLeast(10)
+    val h = heightPx.coerceAtLeast(10)
 
-        val bitmap = Bitmap.createBitmap(
-            w,
-            h,
-            Bitmap.Config.ARGB_8888
-        )
+    val bitmap = Bitmap.createBitmap(
+        w,
+        h,
+        Bitmap.Config.ARGB_8888
+    )
 
-        val canvas = Canvas(bitmap)
+    val canvas = Canvas(bitmap)
 
-        val strokeWidth = 2f
-        val inset = 4f
-        val cornerRadius = minOf(24f, minOf(w, h) * 0.25f)
+    val strokeWidth = 2f
+    val inset = 4f
+    val cornerRadius = minOf(24f, minOf(w, h) * 0.25f)
 
-        val rect = RectF(
-            inset,
-            inset,
-            w - inset,
-            h - inset
-        )
+    val rect = RectF(
+        inset,
+        inset,
+        w - inset,
+        h - inset
+    )
 
-        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.BLACK
-            style = Paint.Style.FILL
-        }
-
-        val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#4439FF14")
-            style = Paint.Style.STROKE
-            this.strokeWidth = strokeWidth
-        }
-
-        canvas.drawRoundRect(rect, cornerRadius, cornerRadius, fill)
-        canvas.drawRoundRect(rect, cornerRadius, cornerRadius, stroke)
-
-        return bitmap
+    val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = fillColor
+        style = Paint.Style.FILL
     }
 
+    val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#4439FF14")
+        style = Paint.Style.STROKE
+        this.strokeWidth = strokeWidth
+    }
+
+    if (Color.alpha(fillColor) > 0) {
+        canvas.drawRoundRect(rect, cornerRadius, cornerRadius, fill)
+    }
+
+    canvas.drawRoundRect(rect, cornerRadius, cornerRadius, stroke)
+
+    return bitmap
+}
     // -------------------------------------------------------------
     // CLOCK HAND & DIAL FITTING HELPERS
     // -------------------------------------------------------------
