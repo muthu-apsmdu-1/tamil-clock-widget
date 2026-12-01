@@ -141,10 +141,6 @@ object WidgetUpdateHelper {
     // WIDGET COLOURS
     // -------------------------------------------------------------
 
-    // -------------------------------------------------------------
-    // WIDGET COLOURS
-    // -------------------------------------------------------------
-
     data class WidgetColorPalette(
         val isLightWidget: Boolean,
         val primaryText: Int,
@@ -242,137 +238,137 @@ object WidgetUpdateHelper {
     // -------------------------------------------------------------
 
     private fun createAmoledPillBitmap(
-    widthPx: Int,
-    heightPx: Int,
-    fillColor: Int = Color.TRANSPARENT
-): Bitmap {
-    val w = widthPx.coerceAtLeast(10)
-    val h = heightPx.coerceAtLeast(10)
+        widthPx: Int,
+        heightPx: Int,
+        fillColor: Int = Color.TRANSPARENT
+    ): Bitmap {
+        val w = widthPx.coerceAtLeast(10)
+        val h = heightPx.coerceAtLeast(10)
 
-    val bitmap = Bitmap.createBitmap(
-        w,
-        h,
-        Bitmap.Config.ARGB_8888
-    )
+        val bitmap = Bitmap.createBitmap(
+            w,
+            h,
+            Bitmap.Config.ARGB_8888
+        )
 
-    val canvas = Canvas(bitmap)
+        val canvas = Canvas(bitmap)
 
-    val strokeWidth = 2f
-    val inset = 4f
-    val cornerRadius = minOf(24f, minOf(w, h) * 0.25f)
+        val strokeWidth = 2f
+        val inset = 4f
+        val cornerRadius = minOf(24f, minOf(w, h) * 0.25f)
 
-    val rect = RectF(
-        inset,
-        inset,
-        w - inset,
-        h - inset
-    )
+        val rect = RectF(
+            inset,
+            inset,
+            w - inset,
+            h - inset
+        )
 
-    val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = fillColor
-        style = Paint.Style.FILL
+        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = fillColor
+            style = Paint.Style.FILL
+        }
+
+        val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.parseColor("#4439FF14")
+            style = Paint.Style.STROKE
+            this.strokeWidth = strokeWidth
+        }
+
+        if (Color.alpha(fillColor) > 0) {
+            canvas.drawRoundRect(rect, cornerRadius, cornerRadius, fill)
+        }
+
+        canvas.drawRoundRect(rect, cornerRadius, cornerRadius, stroke)
+
+        return bitmap
     }
 
-    val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#4439FF14")
-        style = Paint.Style.STROKE
-        this.strokeWidth = strokeWidth
-    }
-
-    if (Color.alpha(fillColor) > 0) {
-        canvas.drawRoundRect(rect, cornerRadius, cornerRadius, fill)
-    }
-
-    canvas.drawRoundRect(rect, cornerRadius, cornerRadius, stroke)
-
-    return bitmap
-}
     // -------------------------------------------------------------
     // CLOCK HAND & DIAL FITTING HELPERS
     // -------------------------------------------------------------
 
-private fun createScaledDrawableBitmap(
-    context: Context,
-    drawableResId: Int,
-    targetPx: Int,
-    tintColor: Int? = null,
-    tintMode: PorterDuff.Mode = PorterDuff.Mode.SRC_IN,
-    backgroundColor: Int = Color.TRANSPARENT
-): Bitmap? {
-    val drawable = ContextCompat.getDrawable(
-        context,
-        drawableResId
-    )?.mutate() ?: return null
+    private fun createScaledDrawableBitmap(
+        context: Context,
+        drawableResId: Int,
+        targetPx: Int,
+        tintColor: Int? = null,
+        tintMode: PorterDuff.Mode = PorterDuff.Mode.SRC_IN,
+        backgroundColor: Int = Color.TRANSPARENT
+    ): Bitmap? {
+        val drawable = ContextCompat.getDrawable(
+            context,
+            drawableResId
+        )?.mutate() ?: return null
 
-    if (tintColor != null) {
-        DrawableCompat.setTint(drawable, tintColor)
-        DrawableCompat.setTintMode(drawable, tintMode)
+        if (tintColor != null) {
+            DrawableCompat.setTint(drawable, tintColor)
+            DrawableCompat.setTintMode(drawable, tintMode)
+        }
+
+        val size = targetPx.coerceAtLeast(48)
+
+        val bitmap = Bitmap.createBitmap(
+            size,
+            size,
+            Bitmap.Config.ARGB_8888
+        )
+
+        val canvas = Canvas(bitmap)
+
+        if (Color.alpha(backgroundColor) > 0) {
+            canvas.drawColor(backgroundColor)
+        }
+
+        drawable.setBounds(0, 0, size, size)
+        drawable.draw(canvas)
+
+        return bitmap
     }
-
-    val size = targetPx.coerceAtLeast(48)
-
-    val bitmap = Bitmap.createBitmap(
-        size,
-        size,
-        Bitmap.Config.ARGB_8888
-    )
-
-    val canvas = Canvas(bitmap)
-
-    if (Color.alpha(backgroundColor) > 0) {
-        canvas.drawColor(backgroundColor)
-    }
-
-    drawable.setBounds(0, 0, size, size)
-    drawable.draw(canvas)
-
-    return bitmap
-}
 
     // -------------------------------------------------------------
     // SINGLE SHARED 3-HAND SET OVER NATIVE ANALOG CLOCK
     // -------------------------------------------------------------
 
     private fun applySingleHandSetToAnalogView(
-    context: Context,
-    views: RemoteViews,
-    analogId: Int,
-    showSecondHand: Boolean,
-    handTintColor: Int? = null
-) {
-    if (analogId == 0 || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        context: Context,
+        views: RemoteViews,
+        analogId: Int,
+        showSecondHand: Boolean,
+        handTintColor: Int? = null
+    ) {
+        if (analogId == 0 || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
 
-    try {
-        val hourIcon = Icon.createWithResource(
-            context, COMMON_HOUR_HAND_RES
-        ).apply {
-            if (handTintColor != null) setTint(handTintColor)
-        }
-
-        val minuteIcon = Icon.createWithResource(
-            context, COMMON_MINUTE_HAND_RES
-        ).apply {
-            if (handTintColor != null) setTint(handTintColor)
-        }
-
-        val secondIcon = if (showSecondHand) {
-            Icon.createWithResource(
-                context, COMMON_SECOND_HAND_RES
+        try {
+            val hourIcon = Icon.createWithResource(
+                context, COMMON_HOUR_HAND_RES
             ).apply {
                 if (handTintColor != null) setTint(handTintColor)
             }
-        } else {
-            null
+
+            val minuteIcon = Icon.createWithResource(
+                context, COMMON_MINUTE_HAND_RES
+            ).apply {
+                if (handTintColor != null) setTint(handTintColor)
+            }
+
+            val secondIcon = if (showSecondHand) {
+                Icon.createWithResource(
+                    context, COMMON_SECOND_HAND_RES
+                ).apply {
+                    if (handTintColor != null) setTint(handTintColor)
+                }
+            } else {
+                null
+            }
+
+            views.setIcon(analogId, "setHourHand", hourIcon)
+            views.setIcon(analogId, "setMinuteHand", minuteIcon)
+            views.setIcon(analogId, "setSecondHand", secondIcon)
+        } catch (e: Exception) {
+            Log.w(TAG, "Unable to apply shared 3-hand set to AnalogClock", e)
         }
-
-        views.setIcon(analogId, "setHourHand", hourIcon)
-        views.setIcon(analogId, "setMinuteHand", minuteIcon)
-        views.setIcon(analogId, "setSecondHand", secondIcon)
-
-    } catch (e: Exception) {
-        Log.w(TAG, "Unable to apply shared 3-hand set to AnalogClock", e)
     }
-}
 
     private fun applyClockFaceToViews(
         context: Context,
@@ -380,9 +376,20 @@ private fun createScaledDrawableBitmap(
         colors: WidgetColorPalette,
         cal: Calendar,
         clockBoxW: Int,
-        clockBoxH: Int
+        clockBoxH: Int,
+        allowAnalog: Boolean = true
     ) {
-        val clockFace = ThemeManager.getClockFace(context)
+        val rawClockFace = ThemeManager.getClockFace(context)
+        val isAnalogFace = rawClockFace == ThemeManager.CLOCK_ANALOG_CLASSIC ||
+                rawClockFace == ThemeManager.CLOCK_ANALOG_AMOLED_WHITE ||
+                rawClockFace == ThemeManager.CLOCK_ANALOG_AMOLED_HYBRID
+
+        val clockFace = if (!allowAnalog && isAnalogFace) {
+            ThemeManager.CLOCK_DIGITAL_CLASSIC
+        } else {
+            rawClockFace
+        }
+
         val is24Hr = DateFormat.is24HourFormat(context)
         val amPmVisibility = if (is24Hr) View.GONE else View.VISIBLE
 
@@ -417,6 +424,17 @@ private fun createScaledDrawableBitmap(
             }
 
             ThemeManager.CLOCK_ANALOG_CLASSIC -> {
+                val classicDialBitmap = createScaledDrawableBitmap(
+                    context = context,
+                    drawableResId = R.drawable.clock_face_classic,
+                    targetPx = highResDialPx,
+                    tintColor = colors.primaryText
+                )
+                if (classicDialBitmap != null) {
+                    views.safeSetImageBitmap(context, "iv_hybrid_dial_bg", classicDialBitmap)
+                    views.safeSetVisibility(context, "iv_hybrid_dial_bg", View.VISIBLE)
+                }
+
                 if (analogId != 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     views.safeSetVisibility(context, "container_digital_clock", View.GONE)
                     views.safeSetVisibility(context, "tv_digital_clock", View.GONE)
@@ -523,7 +541,6 @@ private fun createScaledDrawableBitmap(
             }
         }
     }
-
 
     // -------------------------------------------------------------
     // PAKSHAM CONVERSION
@@ -954,6 +971,7 @@ private fun createScaledDrawableBitmap(
         backgroundHeight: Int,
         clockWidth: Int,
         clockHeight: Int,
+        allowAnalog: Boolean = true,
         configure: (
             RemoteViews,
             TamilDatabaseHelper,
@@ -1000,12 +1018,13 @@ private fun createScaledDrawableBitmap(
             views.safeSetImageBitmap(context, "widget_bg_image", background)
 
             applyClockFaceToViews(
-                context,
-                views,
-                colors,
-                cal,
-                clockWidth,
-                clockHeight
+                context = context,
+                views = views,
+                colors = colors,
+                cal = cal,
+                clockBoxW = clockWidth,
+                clockBoxH = clockHeight,
+                allowAnalog = allowAnalog
             )
 
             val rootId = views.findId(context, "widget_root")
@@ -1057,7 +1076,7 @@ private fun createScaledDrawableBitmap(
     }
 
     // -------------------------------------------------------------
-    // 2x1 CAPSULE
+    // 2x1 CAPSULE (DIGITAL ONLY)
     // -------------------------------------------------------------
 
     @JvmOverloads
@@ -1075,7 +1094,8 @@ private fun createScaledDrawableBitmap(
             backgroundWidth = 320,
             backgroundHeight = 160,
             clockWidth = 145,
-            clockHeight = 145
+            clockHeight = 145,
+            allowAnalog = false
         ) { views, _, _, solarDate, data, cal, colors ->
             val dateFormat = ThemeManager.getWidgetDateFormat(context)
             views.safeSetText(context, "tv_widget_greg_date", ThemeManager.formatDateByPattern(cal, dateFormat))
@@ -1087,7 +1107,7 @@ private fun createScaledDrawableBitmap(
     }
 
     // -------------------------------------------------------------
-    // 4x1 RIBBON
+    // 4x1 RIBBON (DIGITAL ONLY)
     // -------------------------------------------------------------
 
     @JvmOverloads
@@ -1105,7 +1125,8 @@ private fun createScaledDrawableBitmap(
             backgroundWidth = 580,
             backgroundHeight = 140,
             clockWidth = 130,
-            clockHeight = 130
+            clockHeight = 130,
+            allowAnalog = false
         ) { views, _, _, solarDate, data, cal, colors ->
             val dateFormat = ThemeManager.getWidgetDateFormat(context)
             views.safeSetText(context, "tv_widget_greg_date", ThemeManager.formatDateByPattern(cal, dateFormat))
@@ -1143,7 +1164,8 @@ private fun createScaledDrawableBitmap(
             backgroundWidth = 580,
             backgroundHeight = 280,
             clockWidth = 260,
-            clockHeight = 260
+            clockHeight = 260,
+            allowAnalog = true
         ) { views, _, _, solarDate, data, cal, colors ->
             val dateFormat = ThemeManager.getWidgetDateFormat(context)
             views.safeSetText(context, "tv_widget_greg_date", ThemeManager.formatDateByPattern(cal, dateFormat))
@@ -1191,7 +1213,8 @@ private fun createScaledDrawableBitmap(
             backgroundWidth = 580,
             backgroundHeight = 580,
             clockWidth = 240,
-            clockHeight = 240
+            clockHeight = 240,
+            allowAnalog = true
         ) { views, dbHelper, _, solarDate, data, cal, colors ->
 
             val sdfDb = SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH)
