@@ -445,15 +445,26 @@ object WidgetUpdateHelper {
             }
 
             ThemeManager.CLOCK_ANALOG_AMOLED_HYBRID -> {
+                val activeThemeTint = if (colors.isLightWidget) {
+                    colors.accentColor
+                } else {
+                    colors.accentColor
+                }
+
+                // Hide classic/digital-only layers before applying hybrid dial
+                views.safeSetVisibility(context, "iv_digital_clock_bg", View.GONE)
+
                 val hybridDialBitmap = createScaledDrawableBitmap(
                     context = context,
                     drawableResId = R.drawable.clock_face_hybrid,
                     targetPx = highResDialPx,
-                    tintColor = null
+                    tintColor = if (colors.isLightWidget) colors.accentColor else null
                 )
                 if (hybridDialBitmap != null) {
                     views.safeSetImageBitmap(context, "iv_hybrid_dial_bg", hybridDialBitmap)
                     views.safeSetVisibility(context, "iv_hybrid_dial_bg", View.VISIBLE)
+                } else {
+                    views.safeSetVisibility(context, "iv_hybrid_dial_bg", View.GONE)
                 }
 
                 if (analogId != 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -461,7 +472,7 @@ object WidgetUpdateHelper {
                     views.safeSetVisibility(context, "container_digital_clock", View.GONE)
                     views.safeSetVisibility(context, "tv_digital_clock", View.GONE)
                     views.safeSetVisibility(context, "tv_digital_clock_ampm", View.GONE)
-                    views.safeSetTextColor(context, "tc_hybrid_top_digital", TEAL_NEON)
+                    views.safeSetTextColor(context, "tc_hybrid_top_digital", activeThemeTint)
                     views.safeSetVisibility(
                         context,
                         "tc_hybrid_top_digital",
@@ -474,26 +485,28 @@ object WidgetUpdateHelper {
                         views = views,
                         analogId = analogId,
                         showSecondHand = true,
-                        handTintColor = TEAL_NEON
+                        handTintColor = activeThemeTint
                     )
                 } else {
                     views.safeSetVisibility(context, "analog_clock_view", View.GONE)
                     views.safeSetVisibility(context, "tc_hybrid_top_digital", View.GONE)
                     views.safeSetVisibility(context, "container_digital_clock", View.VISIBLE)
                     views.safeSetVisibility(context, "tv_digital_clock_ampm", amPmVisibility)
-                    views.safeSetTextColor(context, "tv_digital_clock", TEAL_NEON)
-                    views.safeSetTextColor(context, "tv_digital_clock_ampm", TEAL_NEON)
+                    views.safeSetTextColor(context, "tv_digital_clock", activeThemeTint)
+                    views.safeSetTextColor(context, "tv_digital_clock_ampm", activeThemeTint)
                 }
             }
 
             else -> {
+                views.safeSetVisibility(context, "analog_clock_view", View.GONE)
+                views.safeSetVisibility(context, "iv_hybrid_dial_bg", View.GONE)
+                views.safeSetVisibility(context, "tc_hybrid_top_digital", View.GONE)
                 views.safeSetVisibility(context, "container_digital_clock", View.VISIBLE)
                 views.safeSetVisibility(context, "tv_digital_clock_ampm", amPmVisibility)
                 views.safeSetTextColor(context, "tv_digital_clock", colors.primaryText)
                 views.safeSetTextColor(context, "tv_digital_clock_ampm", colors.primaryText)
             }
-        }
-    }
+
 
     // -------------------------------------------------------------
     // PAKSHAM CONVERSION
