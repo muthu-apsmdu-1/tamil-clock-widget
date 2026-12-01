@@ -287,10 +287,12 @@ object WidgetUpdateHelper {
     // -------------------------------------------------------------
 
 private fun createScaledDrawableBitmap(
+private fun createScaledDrawableBitmap(
     context: Context,
     drawableResId: Int,
     targetPx: Int,
     tintColor: Int? = null,
+    tintMode: PorterDuff.Mode = PorterDuff.Mode.SRC_IN,
     backgroundColor: Int = Color.TRANSPARENT
 ): Bitmap? {
     val drawable = ContextCompat.getDrawable(
@@ -300,7 +302,7 @@ private fun createScaledDrawableBitmap(
 
     if (tintColor != null) {
         DrawableCompat.setTint(drawable, tintColor)
-        DrawableCompat.setTintMode(drawable, PorterDuff.Mode.SRC_IN)
+        DrawableCompat.setTintMode(drawable, tintMode)
     }
 
     val size = targetPx.coerceAtLeast(48)
@@ -313,7 +315,6 @@ private fun createScaledDrawableBitmap(
 
     val canvas = Canvas(bitmap)
 
-    // Optional background fill
     if (Color.alpha(backgroundColor) > 0) {
         canvas.drawColor(backgroundColor)
     }
@@ -473,7 +474,7 @@ private fun createScaledDrawableBitmap(
                     context = context,
                     drawableResId = R.drawable.clock_face_hybrid,
                     targetPx = highResDialPx,
-                    tintColor = colors.primaryText
+                    tintColor = TEAL_NEON
                 )
                 if (hybridDialBitmap != null) {
                     views.safeSetImageBitmap(context, "iv_hybrid_dial_bg", hybridDialBitmap)
@@ -498,7 +499,7 @@ private fun createScaledDrawableBitmap(
                         views = views,
                         analogId = analogId,
                         showSecondHand = true,
-                        handTintColor = colors.primaryText
+                        handTintColor = TEAL_NEON
                     )
                 } else {
                     views.safeSetVisibility(context, "analog_clock_view", View.GONE)
