@@ -937,13 +937,13 @@ class FragmentSettings : Fragment() {
         val bgBitmap = WidgetUpdateHelper.createWidgetBackgroundBitmap(context, 480, 140, themeConfig)
         ivPreviewWidgetBg?.setImageBitmap(bgBitmap)
 
-        val isWhiteCanvas = themeConfig.preset == ThemeManager.Preset.PORCELAIN_BLUE ||
-                themeConfig.preset == ThemeManager.Preset.PORCELAIN_RED
+        val isLightCanvas = themeConfig.preset == ThemeManager.Preset.PORCELAIN_BLUE ||
+                themeConfig.preset == ThemeManager.Preset.PORCELAIN_RED ||
+                themeConfig.preset == ThemeManager.Preset.MIDNIGHT_GOLD
 
-        val previewTextColor = if (isWhiteCanvas) themeConfig.accentColor else Color.WHITE
-        val previewSubColor = if (isWhiteCanvas) Color.parseColor("#424242") else themeConfig.accentColor
+        val previewTextColor = if (isLightCanvas) themeConfig.accentColor else Color.WHITE
+        val previewSubColor = if (isLightCanvas) Color.parseColor("#424242") else themeConfig.accentColor
 
         tvPreviewTitle?.setTextColor(previewTextColor)
         tvPreviewSub?.setTextColor(previewSubColor)
     }
-}
