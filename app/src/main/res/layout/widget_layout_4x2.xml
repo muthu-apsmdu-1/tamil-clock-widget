@@ -44,9 +44,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:layout_gravity="center"
-                android:dial="@drawable/classic_clock_dial"
-                android:hand_hour="@drawable/classic_clock_hour"
-                android:hand_minute="@drawable/classic_clock_minute"
+                android:dial="@android:color/transparent"
                 android:visibility="gone" />
 
             <TextClock
@@ -54,7 +52,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="top|center_horizontal"
-                android:layout_marginTop="22dp"
+                android:layout_marginTop="16dp"
                 android:format12Hour="h:mm"
                 android:format24Hour="HH:mm"
                 android:textColor="#00F5D4"
@@ -87,7 +85,7 @@
                     android:layout_height="wrap_content"
                     android:format12Hour="h:mm"
                     android:format24Hour="HH:mm"
-                    android:textSize="56sp"
+                    android:textSize="52sp"
                     android:textStyle="bold"
                     android:maxLines="1"
                     android:includeFontPadding="false" />
@@ -99,52 +97,42 @@
                     android:layout_marginTop="2dp"
                     android:format12Hour="a"
                     android:format24Hour=""
-                    android:textSize="20sp"
+                    android:textSize="18sp"
                     android:textStyle="bold"
                     android:maxLines="1"
                     android:includeFontPadding="false" />
             </LinearLayout>
         </FrameLayout>
 
-        <!-- RIGHT HALF: 5 Rows of Info -->
+        <!-- RIGHT HALF: 6 Rows of Info -->
         <LinearLayout
             android:id="@+id/container_elements_half"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:orientation="vertical"
-            android:gravity="center_vertical"
+            android:gravity="center"
             android:paddingStart="6dp"
             android:paddingEnd="6dp"
-            android:weightSum="5">
+            android:weightSum="6">
 
-            <!-- Row 1: Gregorian Date + Tamil Weekday -->
+            <!-- Row 1: Gregorian Date -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
                 android:orientation="horizontal"
-                android:gravity="center_vertical">
+                android:gravity="center">
 
                 <TextView
                     android:id="@+id/tv_widget_greg_date"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textSize="13sp"
+                    android:textSize="12.5sp"
                     android:textStyle="bold"
                     android:maxLines="1"
                     android:ellipsize="end"
-                    android:includeFontPadding="false" />
-
-                <TextView
-                    android:id="@+id/tv_widget_weekday"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:textSize="13sp"
-                    android:textStyle="bold"
-                    android:maxLines="1"
-                    android:ellipsize="end"
+                    android:gravity="center"
                     android:includeFontPadding="false" />
             </LinearLayout>
 
@@ -154,34 +142,56 @@
                 android:layout_height="0dp"
                 android:layout_weight="1"
                 android:orientation="horizontal"
-                android:gravity="center_vertical">
+                android:gravity="center">
 
                 <TextView
                     android:id="@+id/tv_widget_tamil_date"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textSize="13sp"
+                    android:textSize="12.5sp"
                     android:textStyle="bold"
                     android:maxLines="1"
                     android:ellipsize="end"
+                    android:gravity="center"
                     android:includeFontPadding="false" />
             </LinearLayout>
 
-            <!-- Row 3: Option 1 -->
+            <!-- Row 3: Tamil Weekday -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
                 android:orientation="horizontal"
-                android:gravity="center_vertical">
+                android:gravity="center">
+
+                <TextView
+                    android:id="@+id/tv_widget_weekday"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:gravity="center"
+                    android:includeFontPadding="false" />
+            </LinearLayout>
+
+            <!-- Row 4: Option 1 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal"
+                android:gravity="center">
 
                 <TextView
                     android:id="@+id/tv_widget_elem1_label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textSize="12sp"
+                    android:textSize="11.5sp"
                     android:textStyle="normal"
                     android:maxLines="1"
+                    android:gravity="center"
                     android:includeFontPadding="false" />
 
                 <TextView
@@ -189,28 +199,30 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
-                    android:textSize="12sp"
+                    android:textSize="11.5sp"
                     android:textStyle="normal"
                     android:maxLines="1"
                     android:ellipsize="end"
+                    android:gravity="center"
                     android:includeFontPadding="false" />
             </LinearLayout>
 
-            <!-- Row 4: Option 2 -->
+            <!-- Row 5: Option 2 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
                 android:orientation="horizontal"
-                android:gravity="center_vertical">
+                android:gravity="center">
 
                 <TextView
                     android:id="@+id/tv_widget_elem2_label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textSize="12sp"
+                    android:textSize="11.5sp"
                     android:textStyle="normal"
                     android:maxLines="1"
+                    android:gravity="center"
                     android:includeFontPadding="false" />
 
                 <TextView
@@ -218,28 +230,30 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
-                    android:textSize="12sp"
+                    android:textSize="11.5sp"
                     android:textStyle="normal"
                     android:maxLines="1"
                     android:ellipsize="end"
+                    android:gravity="center"
                     android:includeFontPadding="false" />
             </LinearLayout>
 
-            <!-- Row 5: Option 3 -->
+            <!-- Row 6: Option 3 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
                 android:orientation="horizontal"
-                android:gravity="center_vertical">
+                android:gravity="center">
 
                 <TextView
                     android:id="@+id/tv_widget_elem3_label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textSize="12sp"
+                    android:textSize="11.5sp"
                     android:textStyle="normal"
                     android:maxLines="1"
+                    android:gravity="center"
                     android:includeFontPadding="false" />
 
                 <TextView
@@ -247,10 +261,11 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
-                    android:textSize="12sp"
+                    android:textSize="11.5sp"
                     android:textStyle="normal"
                     android:maxLines="1"
                     android:ellipsize="end"
+                    android:gravity="center"
                     android:includeFontPadding="false" />
             </LinearLayout>
 
