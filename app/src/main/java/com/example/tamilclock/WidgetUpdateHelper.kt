@@ -141,6 +141,10 @@ object WidgetUpdateHelper {
     // WIDGET COLOURS
     // -------------------------------------------------------------
 
+    // -------------------------------------------------------------
+    // WIDGET COLOURS
+    // -------------------------------------------------------------
+
     data class WidgetColorPalette(
         val isLightWidget: Boolean,
         val primaryText: Int,
@@ -151,11 +155,12 @@ object WidgetUpdateHelper {
     private fun resolveWidgetColors(
         themeConfig: ThemeManager.ThemeConfig
     ): WidgetColorPalette {
-        val isWhiteCanvas =
+        val isLightCanvas =
             themeConfig.preset == ThemeManager.Preset.PORCELAIN_BLUE ||
-            themeConfig.preset == ThemeManager.Preset.PORCELAIN_RED
+            themeConfig.preset == ThemeManager.Preset.PORCELAIN_RED ||
+            themeConfig.preset == ThemeManager.Preset.MIDNIGHT_GOLD
 
-        return if (isWhiteCanvas) {
+        return if (isLightCanvas) {
             WidgetColorPalette(
                 isLightWidget = true,
                 primaryText = themeConfig.accentColor,
