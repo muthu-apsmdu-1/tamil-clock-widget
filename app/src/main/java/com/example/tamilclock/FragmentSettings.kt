@@ -947,3 +947,4 @@ class FragmentSettings : Fragment() {
         tvPreviewTitle?.setTextColor(previewTextColor)
         tvPreviewSub?.setTextColor(previewSubColor)
     }
+}
