@@ -240,7 +240,7 @@ object WidgetUpdateHelper {
     widthPx: Int,
     heightPx: Int,
     fillColor: Int = Color.TRANSPARENT
-    ): Bitmap {
+): Bitmap {
     val w = widthPx.coerceAtLeast(10)
     val h = heightPx.coerceAtLeast(10)
 
@@ -286,67 +286,88 @@ object WidgetUpdateHelper {
     // CLOCK HAND & DIAL FITTING HELPERS
     // -------------------------------------------------------------
 
-    private fun createScaledDrawableBitmap(
-        context: Context,
-        drawableResId: Int,
-        targetPx: Int,
-        tintColor: Int? = null
-    ): Bitmap? {
-        val drawable = ContextCompat.getDrawable(
-            context,
-            drawableResId
-        )?.mutate() ?: return null
+private fun createScaledDrawableBitmap(
+    context: Context,
+    drawableResId: Int,
+    targetPx: Int,
+    tintColor: Int? = null,
+    backgroundColor: Int = Color.TRANSPARENT
+): Bitmap? {
+    val drawable = ContextCompat.getDrawable(
+        context,
+        drawableResId
+    )?.mutate() ?: return null
 
-        if (tintColor != null) {
-            DrawableCompat.setTint(drawable, tintColor)
-            DrawableCompat.setTintMode(drawable, PorterDuff.Mode.SRC_IN)
-        }
-
-        val size = targetPx.coerceAtLeast(48)
-        val bitmap = Bitmap.createBitmap(
-            size,
-            size,
-            Bitmap.Config.ARGB_8888
-        )
-        val canvas = Canvas(bitmap)
-        drawable.setBounds(0, 0, size, size)
-        drawable.draw(canvas)
-        return bitmap
+    if (tintColor != null) {
+        DrawableCompat.setTint(drawable, tintColor)
+        DrawableCompat.setTintMode(drawable, PorterDuff.Mode.SRC_IN)
     }
+
+    val size = targetPx.coerceAtLeast(48)
+
+    val bitmap = Bitmap.createBitmap(
+        size,
+        size,
+        Bitmap.Config.ARGB_8888
+    )
+
+    val canvas = Canvas(bitmap)
+
+    // Optional background fill
+    if (Color.alpha(backgroundColor) > 0) {
+        canvas.drawColor(backgroundColor)
+    }
+
+    drawable.setBounds(0, 0, size, size)
+    drawable.draw(canvas)
+
+    return bitmap
+}
 
     // -------------------------------------------------------------
     // SINGLE SHARED 3-HAND SET OVER NATIVE ANALOG CLOCK
     // -------------------------------------------------------------
 
     private fun applySingleHandSetToAnalogView(
-        context: Context,
-        views: RemoteViews,
-        analogId: Int,
-        showSecondHand: Boolean,
-        handTintColor: Int? = null
-    ) {
-        if (analogId == 0 || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+    context: Context,
+    views: RemoteViews,
+    analogId: Int,
+    showSecondHand: Boolean,
+    handTintColor: Int? = null
+) {
+    if (analogId == 0 || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
 
-        try {
-            val hourIcon = Icon.createWithResource(context, COMMON_HOUR_HAND_RES).apply {
-                if (handTintColor != null) setTint(handTintColor)
-            }
-            val minuteIcon = Icon.createWithResource(context, COMMON_MINUTE_HAND_RES).apply {
-                if (handTintColor != null) setTint(handTintColor)
-            }
-            val secondIcon = if (showSecondHand) {
-                Icon.createWithResource(context, COMMON_SECOND_HAND_RES)
-            } else {
-                null
-            }
-
-            views.setIcon(analogId, "setHourHand", hourIcon)
-            views.setIcon(analogId, "setMinuteHand", minuteIcon)
-            views.setIcon(analogId, "setSecondHand", secondIcon)
-        } catch (e: Exception) {
-            Log.w(TAG, "Unable to apply shared 3-hand set to AnalogClock", e)
+    try {
+        val hourIcon = Icon.createWithResource(
+            context, COMMON_HOUR_HAND_RES
+        ).apply {
+            if (handTintColor != null) setTint(handTintColor)
         }
+
+        val minuteIcon = Icon.createWithResource(
+            context, COMMON_MINUTE_HAND_RES
+        ).apply {
+            if (handTintColor != null) setTint(handTintColor)
+        }
+
+        val secondIcon = if (showSecondHand) {
+            Icon.createWithResource(
+                context, COMMON_SECOND_HAND_RES
+            ).apply {
+                if (handTintColor != null) setTint(handTintColor)
+            }
+        } else {
+            null
+        }
+
+        views.setIcon(analogId, "setHourHand", hourIcon)
+        views.setIcon(analogId, "setMinuteHand", minuteIcon)
+        views.setIcon(analogId, "setSecondHand", secondIcon)
+
+    } catch (e: Exception) {
+        Log.w(TAG, "Unable to apply shared 3-hand set to AnalogClock", e)
     }
+}
 
     private fun applyClockFaceToViews(
         context: Context,
@@ -448,26 +469,15 @@ object WidgetUpdateHelper {
             }
 
             ThemeManager.CLOCK_ANALOG_AMOLED_HYBRID -> {
-                val activeThemeTint = if (colors.isLightWidget) {
-                    colors.accentColor
-                } else {
-                    colors.accentColor
-                }
-
-                // Hide classic/digital-only layers before applying hybrid dial
-                views.safeSetVisibility(context, "iv_digital_clock_bg", View.GONE)
-
                 val hybridDialBitmap = createScaledDrawableBitmap(
                     context = context,
                     drawableResId = R.drawable.clock_face_hybrid,
                     targetPx = highResDialPx,
-                    tintColor = if (colors.isLightWidget) colors.accentColor else null
+                    tintColor = colors.primaryText
                 )
                 if (hybridDialBitmap != null) {
                     views.safeSetImageBitmap(context, "iv_hybrid_dial_bg", hybridDialBitmap)
                     views.safeSetVisibility(context, "iv_hybrid_dial_bg", View.VISIBLE)
-                } else {
-                    views.safeSetVisibility(context, "iv_hybrid_dial_bg", View.GONE)
                 }
 
                 if (analogId != 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -475,8 +485,7 @@ object WidgetUpdateHelper {
                     views.safeSetVisibility(context, "container_digital_clock", View.GONE)
                     views.safeSetVisibility(context, "tv_digital_clock", View.GONE)
                     views.safeSetVisibility(context, "tv_digital_clock_ampm", View.GONE)
-                    views.safeSetTextColor(context, "tc_hybrid_top_digital", activeThemeTint)
-                    views.safeSetVisibility(
+                    views.safeSetTextColor(context,"tc_hybrid_top_digital",colors.primaryText)
                         context,
                         "tc_hybrid_top_digital",
                         if (showHybridSubClock) View.VISIBLE else View.GONE
@@ -488,28 +497,26 @@ object WidgetUpdateHelper {
                         views = views,
                         analogId = analogId,
                         showSecondHand = true,
-                        handTintColor = activeThemeTint
+                        handTintColor = colors.primaryText
                     )
                 } else {
                     views.safeSetVisibility(context, "analog_clock_view", View.GONE)
                     views.safeSetVisibility(context, "tc_hybrid_top_digital", View.GONE)
                     views.safeSetVisibility(context, "container_digital_clock", View.VISIBLE)
                     views.safeSetVisibility(context, "tv_digital_clock_ampm", amPmVisibility)
-                    views.safeSetTextColor(context, "tv_digital_clock", activeThemeTint)
-                    views.safeSetTextColor(context, "tv_digital_clock_ampm", activeThemeTint)
+                    views.safeSetTextColor(context, "tv_digital_clock", TEAL_NEON)
+                    views.safeSetTextColor(context, "tv_digital_clock_ampm", TEAL_NEON)
                 }
             }
 
             else -> {
-                views.safeSetVisibility(context, "analog_clock_view", View.GONE)
-                views.safeSetVisibility(context, "iv_hybrid_dial_bg", View.GONE)
-                views.safeSetVisibility(context, "tc_hybrid_top_digital", View.GONE)
                 views.safeSetVisibility(context, "container_digital_clock", View.VISIBLE)
                 views.safeSetVisibility(context, "tv_digital_clock_ampm", amPmVisibility)
                 views.safeSetTextColor(context, "tv_digital_clock", colors.primaryText)
                 views.safeSetTextColor(context, "tv_digital_clock_ampm", colors.primaryText)
             }
-
+        }
+    }
 
     // -------------------------------------------------------------
     // PAKSHAM CONVERSION
