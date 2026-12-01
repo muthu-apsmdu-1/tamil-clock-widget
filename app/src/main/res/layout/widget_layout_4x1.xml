@@ -21,57 +21,13 @@
         android:padding="3dp"
         android:weightSum="4">
 
-        <!-- LEFT AREA: Clock (1/4) -->
+        <!-- LEFT AREA: Digital Clock (1/4) -->
         <FrameLayout
             android:id="@+id/container_clock_quarter"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:layout_margin="2dp">
-
-            <!-- Shared square area for Hybrid dial and analog hands -->
-            <FrameLayout
-                android:id="@+id/container_hybrid_clock_square_4x1"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_gravity="center">
-
-                <!-- Hybrid / AMOLED White Dial -->
-                <ImageView
-                    android:id="@+id/iv_hybrid_dial_bg"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_gravity="center"
-                    android:adjustViewBounds="true"
-                    android:scaleType="fitCenter"
-                    android:visibility="gone"
-                    android:contentDescription="Analog Dial" />
-
-                <!-- Native Analog Clock Hands -->
-                <AnalogClock
-                    android:id="@+id/analog_clock_view"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_gravity="center"
-                    android:dial="@android:color/transparent"
-                    android:visibility="gone" />
-
-            </FrameLayout>
-
-            <!-- Hybrid Digital Time -->
-            <TextClock
-                android:id="@+id/tc_hybrid_top_digital"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal|top"
-                android:layout_marginTop="4dp"
-                android:format12Hour="h:mm"
-                android:format24Hour="HH:mm"
-                android:textColor="#00F5D4"
-                android:textSize="8sp"
-                android:textStyle="bold"
-                android:includeFontPadding="false"
-                android:visibility="gone" />
 
             <!-- AMOLED Neon Digital Background -->
             <ImageView
