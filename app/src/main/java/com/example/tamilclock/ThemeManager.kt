@@ -182,6 +182,10 @@ object ThemeManager {
     // WIDGET PRESETS
     // -------------------------------------------------------------
     enum class Preset(
+    // -------------------------------------------------------------
+    // WIDGET PRESETS
+    // -------------------------------------------------------------
+    enum class Preset(
         val id: String,
         val displayName: String,
         @ColorRes val bgResId: Int,
@@ -189,9 +193,9 @@ object ThemeManager {
     ) {
         MIDNIGHT_GOLD(
             "midnight_gold",
-            "Midnight Gold",
-            R.color.widget_canvas_black,
-            R.color.widget_accent_gold
+            "Light Green - Maroon",
+            R.color.widget_canvas_light_green,
+            R.color.widget_accent_maroon
         ),
 
         HERITAGE_MAROON(
@@ -203,8 +207,8 @@ object ThemeManager {
 
         CLASSIC_MONO(
             "classic_mono",
-            "Classic Mono",
-            R.color.widget_canvas_black,
+            "Violet - White",
+            R.color.widget_canvas_violet,
             R.color.widget_accent_white
         ),
 
@@ -224,8 +228,8 @@ object ThemeManager {
 
         PORCELAIN_RED(
             "porcelain_red",
-            "Porcelain Red",
-            R.color.widget_canvas_white,
+            "Ivory Parchment - Red",
+            R.color.widget_canvas_ivory_parchment,
             R.color.widget_accent_crimson
         );
 
