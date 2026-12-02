@@ -14,7 +14,6 @@ import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextClock
 import android.widget.TextView
-import androidx.cardview.widget.CardView
 import androidx.core.graphics.ColorUtils
 import androidx.fragment.app.Fragment
 import java.text.SimpleDateFormat
@@ -24,6 +23,7 @@ import java.util.Locale
 class FragmentGowriHorai : Fragment() {
 
     private lateinit var dbHelper: TamilDatabaseHelper
+    private lateinit var solarHelper: SolarDayHelper
     private var currentCalendar: Calendar = Calendar.getInstance()
     private var isHoraiSelected: Boolean = true
 
@@ -31,14 +31,24 @@ class FragmentGowriHorai : Fragment() {
     private var lastTrackedSystemYear: Int = -1
     private var lastTrackedSystemDayOfYear: Int = -1
 
+    // Cached schedule slots & theme state for lightweight active-slot ticks
+    private var cachedDaySlots: List<TamilDatabaseHelper.SolarSlotItem> = emptyList()
+    private var cachedNightSlots: List<TamilDatabaseHelper.SolarSlotItem> = emptyList()
+    private var cachedRiseTodayMins: Int = 360
+    private var cachedIsDark: Boolean = false
+    private var lastAppliedActiveMinute: Int = Int.MIN_VALUE
+    private var isRefreshLoopActive: Boolean = false
+
     private var vh: GowriHoraiViewHolder? = null
 
     private val refreshHandler = Handler(Looper.getMainLooper())
     private val refreshRunnable = object : Runnable {
         override fun run() {
-            if (!isAdded || vh == null) return
-            checkMidnightRolloverAndRefresh()
-            refreshHandler.postDelayed(this, 15_000L)
+            if (!isRefreshLoopActive || !isAdded || vh == null) return
+            checkMidnightRolloverOrLightTick()
+            if (isRefreshLoopActive && isAdded && vh != null) {
+                refreshHandler.postDelayed(this, 15_000L)
+            }
         }
     }
 
@@ -46,7 +56,9 @@ class FragmentGowriHorai : Fragment() {
         private const val KEY_IS_HORAI = "key_is_horai_tab"
         private const val ARG_IS_HORAI = "arg_is_horai"
         private val NEON_GREEN = Color.parseColor("#39FF14")
+        private val TODAY_GREEN_LIGHT = Color.parseColor("#1B5E20")
         private val INACTIVE_GREY = Color.parseColor("#B0B0B0")
+        private val INACTIVE_DARK = Color.parseColor("#555555")
 
         fun newInstance(initialTabIsHorai: Boolean): FragmentGowriHorai {
             return FragmentGowriHorai().apply {
@@ -58,7 +70,6 @@ class FragmentGowriHorai : Fragment() {
     }
 
     private class GowriHoraiViewHolder(view: View) {
-        val cardHeader: CardView = view.findViewById(R.id.card_gh_header)
         val btnPrevDay: ImageButton = view.findViewById(R.id.btn_gh_prev_day)
         val btnNextDay: ImageButton = view.findViewById(R.id.btn_gh_next_day)
         val tvGregorianDate: TextView = view.findViewById(R.id.tv_gh_gregorian_date)
@@ -92,7 +103,9 @@ class FragmentGowriHorai : Fragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        dbHelper = TamilDatabaseHelper(requireContext())
+        val ctx = requireContext()
+        dbHelper = TamilDatabaseHelper(ctx)
+        solarHelper = SolarDayHelper(ctx)
         if (savedInstanceState != null) {
             isHoraiSelected = savedInstanceState.getBoolean(KEY_IS_HORAI, true)
         } else {
@@ -132,20 +145,23 @@ class FragmentGowriHorai : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        isRefreshLoopActive = true
         if (vh != null) {
-            checkMidnightRolloverAndRefresh(forceRender = true)
+            checkMidnightRolloverOrLightTick(forceFullRender = true)
         }
-        refreshHandler.removeCallbacks(refreshRunnable)
-        refreshHandler.postDelayed(refreshRunnable, 15_000L)
+        startRefreshLoop()
     }
 
     override fun onPause() {
-        refreshHandler.removeCallbacks(refreshRunnable)
+        stopRefreshLoop()
         super.onPause()
     }
 
     override fun onDestroyView() {
-        refreshHandler.removeCallbacksAndMessages(null)
+        stopRefreshLoop()
+        cachedDaySlots = emptyList()
+        cachedNightSlots = emptyList()
+        lastAppliedActiveMinute = Int.MIN_VALUE
         vh = null
         super.onDestroyView()
     }
@@ -157,9 +173,28 @@ class FragmentGowriHorai : Fragment() {
         super.onDestroy()
     }
 
+    private fun startRefreshLoop() {
+        refreshHandler.removeCallbacks(refreshRunnable)
+        if (isRefreshLoopActive && isAdded && vh != null) {
+            refreshHandler.postDelayed(refreshRunnable, 15_000L)
+        }
+    }
+
+    private fun stopRefreshLoop() {
+        isRefreshLoopActive = false
+        refreshHandler.removeCallbacks(refreshRunnable)
+    }
+
     fun updateDate(cal: Calendar) {
         currentCalendar = cal.clone() as Calendar
         recordCurrentSystemDate()
+        if (isAdded && vh != null) {
+            renderAll()
+        }
+    }
+
+    fun onThemeChanged() {
+        lastAppliedActiveMinute = Int.MIN_VALUE
         if (isAdded && vh != null) {
             renderAll()
         }
@@ -171,7 +206,14 @@ class FragmentGowriHorai : Fragment() {
         lastTrackedSystemDayOfYear = now.get(Calendar.DAY_OF_YEAR)
     }
 
-    private fun checkMidnightRolloverAndRefresh(forceRender: Boolean = false) {
+    private fun computeActiveMinute(riseTodayMins: Int): Int {
+        if (!isToday(currentCalendar)) return -1
+        val nowCal = Calendar.getInstance()
+        val rawNow = nowCal.get(Calendar.HOUR_OF_DAY) * 60 + nowCal.get(Calendar.MINUTE)
+        return if (rawNow < riseTodayMins) rawNow + 1440 else rawNow
+    }
+
+    private fun checkMidnightRolloverOrLightTick(forceFullRender: Boolean = false) {
         val now = Calendar.getInstance()
         val nowYear = now.get(Calendar.YEAR)
         val nowDayOfYear = now.get(Calendar.DAY_OF_YEAR)
@@ -180,7 +222,6 @@ class FragmentGowriHorai : Fragment() {
             (nowYear != lastTrackedSystemYear || nowDayOfYear != lastTrackedSystemDayOfYear)
 
         if (dateRolledOver) {
-            // Check if the user was viewing the previous "Today"
             val wasViewingPreviousToday =
                 currentCalendar.get(Calendar.YEAR) == lastTrackedSystemYear &&
                 currentCalendar.get(Calendar.DAY_OF_YEAR) == lastTrackedSystemDayOfYear
@@ -192,9 +233,21 @@ class FragmentGowriHorai : Fragment() {
                 (activity as? MainActivity)?.syncSelectedDate(currentCalendar.clone() as Calendar)
             }
             renderAll()
-        } else if (forceRender || isToday(currentCalendar)) {
+        } else if (forceFullRender) {
             renderAll()
+        } else if (isToday(currentCalendar)) {
+            refreshActiveSlotHighlight()
         }
+    }
+
+    private fun refreshActiveSlotHighlight() {
+        val h = vh ?: return
+        val activeMinute = computeActiveMinute(cachedRiseTodayMins)
+        if (activeMinute == lastAppliedActiveMinute) return
+        lastAppliedActiveMinute = activeMinute
+
+        applyRowHighlights(h.containerDayRows, cachedDaySlots, cachedIsDark, activeMinute)
+        applyRowHighlights(h.containerNightRows, cachedNightSlots, cachedIsDark, activeMinute)
     }
 
     private fun setupListeners(h: GowriHoraiViewHolder) {
@@ -241,14 +294,16 @@ class FragmentGowriHorai : Fragment() {
 
         rootView.setBackgroundColor(palette.pageBackground)
 
-        // 1. Header Today (Fluorescent Neon Green + Live Clock) vs Non-Today (Grey, Clock Hidden)
+        // 1. Header Today vs Non-Today
         val viewingToday = isToday(currentCalendar)
+        val todayHighlightColor = if (isDark) NEON_GREEN else TODAY_GREEN_LIGHT
+        val inactiveColor = if (isDark) INACTIVE_GREY else INACTIVE_DARK
         if (viewingToday) {
-            h.tvGregorianDate.setTextColor(NEON_GREEN)
+            h.tvGregorianDate.setTextColor(todayHighlightColor)
             h.liveClockGroup.visibility = View.VISIBLE
-            h.tcLiveClock.setTextColor(NEON_GREEN)
+            h.tcLiveClock.setTextColor(todayHighlightColor)
         } else {
-            h.tvGregorianDate.setTextColor(INACTIVE_GREY)
+            h.tvGregorianDate.setTextColor(inactiveColor)
             h.liveClockGroup.visibility = View.GONE
         }
 
@@ -304,14 +359,21 @@ class FragmentGowriHorai : Fragment() {
         h.tvNightBanner.background = nightBannerBg
         h.tvNightBanner.setTextColor(palette.accentGold)
 
-        // 4. Query Dates & Populate Data
+        // 4. Resolve Solar Tamil Date & Query Schedule Data
         val sdfDb = SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH)
         val sdfDisplay = SimpleDateFormat("dd - MM - yyyy", Locale.ENGLISH)
 
-        val todayKey = sdfDb.format(currentCalendar.time)
+        val solarDate = solarHelper.resolveTamilDate(dbHelper, currentCalendar)
+        val todayKey = solarDate.effectiveGregorianDate.ifBlank {
+            sdfDb.format(currentCalendar.time)
+        }
         h.tvGregorianDate.text = sdfDisplay.format(currentCalendar.time)
 
-        val tomorrowCal = (currentCalendar.clone() as Calendar).apply {
+        val baseForNextDay = sdfDb.parse(todayKey)?.let { parsed ->
+            Calendar.getInstance().apply { time = parsed }
+        } ?: (currentCalendar.clone() as Calendar)
+
+        val tomorrowCal = (baseForNextDay.clone() as Calendar).apply {
             add(Calendar.DAY_OF_MONTH, 1)
         }
         val tomorrowKey = sdfDb.format(tomorrowCal.time)
@@ -319,9 +381,17 @@ class FragmentGowriHorai : Fragment() {
         val todayDetails = dbHelper.getDayDetails(todayKey)
         val tomorrowDetails = dbHelper.getDayDetails(tomorrowKey)
 
-        val tamilMonth = todayDetails?.tamilMonth ?: "---"
-        val tamilDate = if ((todayDetails?.tamilDate ?: 0) > 0) todayDetails!!.tamilDate.toString() else "---"
-        val weekdayTa = todayDetails?.weekdayTa ?: getTamilDayName(currentCalendar.get(Calendar.DAY_OF_WEEK))
+        val tamilMonth = solarDate.tamilMonth.ifBlank {
+            todayDetails?.tamilMonth ?: "---"
+        }
+        val tamilDate = when {
+            solarDate.tamilDate > 0 -> solarDate.tamilDate.toString()
+            (todayDetails?.tamilDate ?: 0) > 0 -> todayDetails!!.tamilDate.toString()
+            else -> "---"
+        }
+        val weekdayTa = solarDate.weekdayTa.ifBlank {
+            todayDetails?.weekdayTa ?: getTamilDayName(currentCalendar.get(Calendar.DAY_OF_WEEK))
+        }
         h.tvTamilDateDay.text = "$tamilMonth $tamilDate, $weekdayTa"
 
         val dynamicData = if (isHoraiSelected) {
@@ -333,14 +403,14 @@ class FragmentGowriHorai : Fragment() {
         h.tvSunrise.text = "☀️ ↑ ${dynamicData.sunriseToday}"
         h.tvSunset.text = "↓ ${dynamicData.sunsetToday}"
 
-        val nowCal = Calendar.getInstance()
-        val currentMinsFromMidnight = if (viewingToday) {
-            val rawNow = nowCal.get(Calendar.HOUR_OF_DAY) * 60 + nowCal.get(Calendar.MINUTE)
-            val riseToday = dynamicData.daySlots.firstOrNull()?.startEpochMins ?: 360
-            if (rawNow < riseToday) rawNow + 1440 else rawNow
-        } else {
-            -1
-        }
+        val riseTodayMins = dynamicData.daySlots.firstOrNull()?.startEpochMins ?: 360
+        val currentMinsFromMidnight = computeActiveMinute(riseTodayMins)
+
+        cachedDaySlots = dynamicData.daySlots
+        cachedNightSlots = dynamicData.nightSlots
+        cachedRiseTodayMins = riseTodayMins
+        cachedIsDark = isDark
+        lastAppliedActiveMinute = currentMinsFromMidnight
 
         populateTableRows(
             container = h.containerDayRows,
@@ -369,6 +439,42 @@ class FragmentGowriHorai : Fragment() {
         h.tvFooter.text = "$tomorrowDisplay - $tomorrowWeekday - சூரிய உதயம்: காலை ${dynamicData.sunriseTomorrow}"
     }
 
+    private fun buildRowBackground(
+        density: Float,
+        index: Int,
+        isCurrentSlot: Boolean,
+        isDark: Boolean
+    ): GradientDrawable {
+        return GradientDrawable().apply {
+            setStroke(maxOf(1, (0.6f * density).toInt()), Color.parseColor("#44888888"))
+            when {
+                isCurrentSlot -> setColor(if (isDark) Color.parseColor("#1B4D2E") else Color.parseColor("#C8E6C9"))
+                index % 2 == 1 -> setColor(if (isDark) Color.parseColor("#14FFFFFF") else Color.parseColor("#0D000000"))
+                else -> setColor(Color.TRANSPARENT)
+            }
+        }
+    }
+
+    private fun applyRowHighlights(
+        container: LinearLayout,
+        slots: List<TamilDatabaseHelper.SolarSlotItem>,
+        isDark: Boolean,
+        activeMinute: Int
+    ) {
+        val density = resources.displayMetrics.density
+        val count = minOf(container.childCount, slots.size)
+        for (index in 0 until count) {
+            val item = slots[index]
+            val isCurrentSlot = activeMinute in item.startEpochMins until item.endEpochMins
+            container.getChildAt(index)?.background = buildRowBackground(
+                density = density,
+                index = index,
+                isCurrentSlot = isCurrentSlot,
+                isDark = isDark
+            )
+        }
+    }
+
     private fun populateTableRows(
         container: LinearLayout,
         slots: List<TamilDatabaseHelper.SolarSlotItem>,
@@ -394,16 +500,12 @@ class FragmentGowriHorai : Fragment() {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 weightSum = 3f
-
-                val rowBg = GradientDrawable().apply {
-                    setStroke((0.6f * density).toInt(), Color.parseColor("#44888888"))
-                    when {
-                        isCurrentSlot -> setColor(if (isDark) Color.parseColor("#1B4D2E") else Color.parseColor("#C8E6C9"))
-                        index % 2 == 1 -> setColor(if (isDark) Color.parseColor("#14FFFFFF") else Color.parseColor("#0D000000"))
-                        else -> setColor(Color.TRANSPARENT)
-                    }
-                }
-                background = rowBg
+                background = buildRowBackground(
+                    density = density,
+                    index = index,
+                    isCurrentSlot = isCurrentSlot,
+                    isDark = isDark
+                )
             }
 
             val tvPhase = TextView(ctx).apply {
