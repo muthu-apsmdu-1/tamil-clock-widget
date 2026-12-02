@@ -1,5 +1,6 @@
 package com.example.tamilclock
 
+import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -31,6 +32,10 @@ object WidgetUpdateHelper {
 
     private const val TAG = "WidgetUpdateHelper"
 
+    const val ACTION_WIDGET_TRANSITION_TICK =
+        "com.example.tamilclock.action.WIDGET_TRANSITION_TICK"
+    private const val REQ_CODE_TRANSITION_ALARM = 4041
+
     private val NEON_GREEN = Color.parseColor("#39FF14")
     private val TEAL_NEON = Color.parseColor("#00F5D4")
 
@@ -57,6 +62,19 @@ object WidgetUpdateHelper {
         return PendingIntent.getActivity(
             context,
             0,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or
+                    PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
+    private fun getTransitionPendingIntent(context: Context): PendingIntent {
+        val intent = Intent(context, WidgetProvider4x4::class.java).apply {
+            action = ACTION_WIDGET_TRANSITION_TICK
+        }
+        return PendingIntent.getBroadcast(
+            context,
+            REQ_CODE_TRANSITION_ALARM,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or
                     PendingIntent.FLAG_IMMUTABLE
@@ -1325,6 +1343,71 @@ object WidgetUpdateHelper {
     }
 
     // -------------------------------------------------------------
+    // NEXT SLOT / SOLAR TRANSITION ALARM SCHEDULER
+    // -------------------------------------------------------------
+
+    fun scheduleNextTransitionAlarm(context: Context) {
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
+        val now = Calendar.getInstance()
+        val nowMinsOfDay = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE)
+
+        val dbHelper = TamilDatabaseHelper(context)
+        val solarHelper = SolarDayHelper(context)
+        var nextTriggerMillis: Long? = null
+
+        try {
+            val solarDate = solarHelper.resolveTamilDate(dbHelper, now)
+            val sdfDb = SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH)
+            val todayKey = solarDate.effectiveGregorianDate.ifBlank { sdfDb.format(now.time) }
+            val tomorrowCal = (now.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, 1) }
+            val tomorrowKey = sdfDb.format(tomorrowCal.time)
+            val weekdayTa = resolveTamilWeekday(solarDate, WidgetPanchangData(), todayKey)
+
+            val horai = dbHelper.getDynamicHoraiData(todayKey, tomorrowKey, weekdayTa)
+            val gowri = dbHelper.getDynamicGowriData(todayKey, tomorrowKey, weekdayTa)
+
+            val candidateEpochMins = (horai.daySlots + horai.nightSlots + gowri.daySlots + gowri.nightSlots)
+                .flatMap { listOf(it.startEpochMins, it.endEpochMins) }
+                .filter { it > 0 }
+                .distinct()
+
+            val riseTodayMins = horai.daySlots.firstOrNull()?.startEpochMins ?: 360
+            val activeEpochNow = if (nowMinsOfDay < riseTodayMins) nowMinsOfDay + 1440 else nowMinsOfDay
+
+            val nextEpochTarget = candidateEpochMins
+                .filter { it > activeEpochNow }
+                .minOrNull()
+
+            if (nextEpochTarget != null) {
+                val deltaMins = (nextEpochTarget - activeEpochNow).coerceAtLeast(1)
+                nextTriggerMillis = now.timeInMillis + deltaMins * 60_000L
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed calculating next slot transition alarm", e)
+        } finally {
+            dbHelper.close()
+        }
+
+        val triggerAt = nextTriggerMillis ?: (now.timeInMillis + 30 * 60_000L)
+        val pendingIntent = getTransitionPendingIntent(context)
+
+        try {
+            alarmManager.cancel(pendingIntent)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                alarmManager.setAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP,
+                    triggerAt,
+                    pendingIntent
+                )
+            } else {
+                alarmManager.set(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent)
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Unable to schedule next widget transition alarm", e)
+        }
+    }
+
+    // -------------------------------------------------------------
     // UPDATE ALL WIDGETS
     // -------------------------------------------------------------
 
@@ -1334,5 +1417,6 @@ object WidgetUpdateHelper {
         update4x1(context, manager)
         update4x2(context, manager)
         update4x4(context, manager)
+        scheduleNextTransitionAlarm(context)
     }
 }
