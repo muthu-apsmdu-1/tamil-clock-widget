@@ -3,12 +3,11 @@
     android:width="200dp"
     android:height="200dp"
     android:viewportWidth="200"
-    android:viewportHeight="200"
-    android:tint="?attr/colorOnSurface">
+    android:viewportHeight="200">
 
-    <!-- Thin straight bar with smaller circular base and center hole -->
+    <!-- Thin straight red bar with smaller circular base and center hole -->
     <path
-        android:fillColor="#FFFFFF"
+        android:fillColor="#FF2D2D"
         android:fillType="evenOdd"
         android:pathData="
             M 99.1,94.5
