@@ -28,7 +28,7 @@ object ThemeManager {
     // ITEM 1: APP BACKGROUND COLORS
     // -------------------------------------------------------------
     const val APP_COLOR_ANTIQUE_SANDAL = "#E8D5B5"
-    const val APP_COLOR_BRIGHT_LEMON = "#FFEF00"
+    const val APP_COLOR_BRIGHT_LEMON = "#FFF9C4"
     const val APP_COLOR_MIDNIGHT_VIOLET = "#24113D"
     const val APP_COLOR_OFF_WHITE = "#FAFAFA"
     const val APP_COLOR_AMOLED_BLACK = "#000000"
@@ -748,17 +748,18 @@ object ThemeManager {
         return when (hex) {
 
             APP_COLOR_BRIGHT_LEMON -> AppThemePalette(
-                pageBackground = Color.parseColor("#FFEF00"),
-                cardBackground = Color.parseColor("#FFFDE7"),
-                primaryHeader = Color.parseColor("#827717"),
-                secondaryHeader = Color.parseColor("#558B2F"),
-                primaryText = Color.parseColor("#212121"),
-                secondaryText = Color.parseColor("#424242"),
-                accentGold = Color.parseColor("#F57F17"),
-                emptyCellBackground = Color.parseColor("#FFF9C4"),
-                sundayHighlight = Color.parseColor("#FFCDD2"),
-                cardBorderColor = Color.parseColor("#FBC02D")
+                pageBackground = Color.parseColor("#FFF59D"),      // Soft warm lemon page (easier on eyes than harsh #FFEF00)
+                cardBackground = Color.parseColor("#FFFDE7"),      // Crisp pale cream card surface
+                primaryHeader = Color.parseColor("#1B1B1B"),       // Sharp near-black main header
+                secondaryHeader = Color.parseColor("#3E2723"),     // Deep espresso subheader
+                primaryText = Color.parseColor("#111111"),         // High-contrast dark body text
+                secondaryText = Color.parseColor("#37474F"),       // Clean dark slate for secondary/count text
+                accentGold = Color.parseColor("#BF360C"),          // Deep rust/burnt-orange accent & highlights
+                emptyCellBackground = Color.parseColor("#FFF9C4"), // Gentle butter-yellow cell tint
+                sundayHighlight = Color.parseColor("#FFCDD2"),     // Soft rose Sunday highlight
+                cardBorderColor = Color.parseColor("#C59B00")      // Distinct warm gold card border
             )
+
 
             APP_COLOR_MIDNIGHT_VIOLET -> AppThemePalette(
                 pageBackground = Color.parseColor("#24113D"),
