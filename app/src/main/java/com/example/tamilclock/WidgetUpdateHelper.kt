@@ -564,7 +564,7 @@ object WidgetUpdateHelper {
             }
         }
     }
-    
+
     // -------------------------------------------------------------
     // PAKSHAM CONVERSION
     // -------------------------------------------------------------
@@ -995,6 +995,7 @@ object WidgetUpdateHelper {
         clockWidth: Int,
         clockHeight: Int,
         allowAnalog: Boolean = true,
+        allowNeonPill: Boolean = true,
         configure: (
             RemoteViews,
             TamilDatabaseHelper,
@@ -1047,7 +1048,8 @@ object WidgetUpdateHelper {
                 cal = cal,
                 clockBoxW = clockWidth,
                 clockBoxH = clockHeight,
-                allowAnalog = allowAnalog
+                allowAnalog = allowAnalog,
+                allowNeonPill = allowNeonPill
             )
 
             val rootId = views.findId(context, "widget_root")
@@ -1118,7 +1120,8 @@ object WidgetUpdateHelper {
             backgroundHeight = 160,
             clockWidth = 145,
             clockHeight = 145,
-            allowAnalog = false
+            allowAnalog = false,
+            allowNeonPill = true
         ) { views, _, _, solarDate, data, cal, colors ->
             val dateFormat = ThemeManager.getWidgetDateFormat(context)
             views.safeSetText(context, "tv_widget_greg_date", ThemeManager.formatDateByPattern(cal, dateFormat))
@@ -1149,7 +1152,8 @@ object WidgetUpdateHelper {
             backgroundHeight = 140,
             clockWidth = 130,
             clockHeight = 130,
-            allowAnalog = false
+            allowAnalog = false,
+            allowNeonPill = true
         ) { views, _, _, solarDate, data, cal, colors ->
             val dateFormat = ThemeManager.getWidgetDateFormat(context)
             views.safeSetText(context, "tv_widget_greg_date", ThemeManager.formatDateByPattern(cal, dateFormat))
@@ -1218,7 +1222,6 @@ object WidgetUpdateHelper {
         }
     }
 
-)
     // -------------------------------------------------------------
     // 4x4 HERITAGE (UPPER 60% FRAME + LOWER 40% FRAME)
     // -------------------------------------------------------------
