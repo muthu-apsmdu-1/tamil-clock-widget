@@ -395,7 +395,8 @@ object WidgetUpdateHelper {
         cal: Calendar,
         clockBoxW: Int,
         clockBoxH: Int,
-        allowAnalog: Boolean = true
+        allowAnalog: Boolean = true,
+        allowNeonPill: Boolean = true
     ) {
         val rawClockFace = ThemeManager.getClockFace(context)
         val isAnalogFace = rawClockFace == ThemeManager.CLOCK_ANALOG_CLASSIC ||
@@ -432,9 +433,13 @@ object WidgetUpdateHelper {
 
         when (clockFace) {
             ThemeManager.CLOCK_DIGITAL_AMOLED_NEON -> {
-                val pill = createAmoledPillBitmap(targetDialPx, targetDialPx)
-                views.safeSetImageBitmap(context, "iv_digital_clock_bg", pill)
-                views.safeSetVisibility(context, "iv_digital_clock_bg", View.VISIBLE)
+                if (allowNeonPill) {
+                    val pill = createAmoledPillBitmap(targetDialPx, targetDialPx)
+                    views.safeSetImageBitmap(context, "iv_digital_clock_bg", pill)
+                    views.safeSetVisibility(context, "iv_digital_clock_bg", View.VISIBLE)
+                } else {
+                    views.safeSetVisibility(context, "iv_digital_clock_bg", View.GONE)
+                }
                 views.safeSetVisibility(context, "container_digital_clock", View.VISIBLE)
                 views.safeSetVisibility(context, "tv_digital_clock_ampm", amPmVisibility)
                 views.safeSetTextColor(context, "tv_digital_clock", NEON_GREEN)
@@ -559,7 +564,7 @@ object WidgetUpdateHelper {
             }
         }
     }
-
+    
     // -------------------------------------------------------------
     // PAKSHAM CONVERSION
     // -------------------------------------------------------------
