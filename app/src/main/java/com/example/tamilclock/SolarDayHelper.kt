@@ -58,6 +58,17 @@ class SolarDayHelper(context: Context) {
         val gowri: PeriodSnapshot
     )
 
+    private data class ActiveSolarTimeline(
+        val activeSnap: DayWindowSnapshot,
+        val followingSnap: DayWindowSnapshot,
+        val beforeCurSunrise: Boolean,
+        val nowMins: Int,
+        val shiftedNowMins: Int,
+        val dayStartMins: Int,
+        val dayEndMins: Int,
+        val nightEndMins: Int
+    )
+
     // ---------------------------------------------------------
     // 2. RESOLVE EFFECTIVE TAMIL DATE
     // ---------------------------------------------------------
@@ -111,65 +122,17 @@ class SolarDayHelper(context: Context) {
         cal: Calendar = Calendar.getInstance()
     ): SolarHoraiGowriResult {
 
-        val snapshots = loadThreeDaySnapshots(dbHelper, cal)
-
-        val prevSnap = snapshots.prev
-        val curSnap = snapshots.current
-        val nextSnap = snapshots.next
-
-        val nowMins =
-            cal.get(Calendar.HOUR_OF_DAY) * 60 +
-                cal.get(Calendar.MINUTE)
-
-        val beforeCurSunrise = nowMins < curSnap.sunriseMins
-
-        val activeSnap = if (beforeCurSunrise) {
-            prevSnap
-        } else {
-            curSnap
-        }
-
-        val followingSnap = if (beforeCurSunrise) {
-            curSnap
-        } else {
-            nextSnap
-        }
-
-        // Pre-sunrise time belongs to the previous day's
-        // continuous minute timeline.
-        val shiftedNow = if (beforeCurSunrise) {
-            nowMins + MINUTES_PER_DAY
-        } else {
-            nowMins
-        }
-
-        // -----------------------------------------------------
-        // ACTIVE DAY / NIGHT BOUNDARIES
-        // -----------------------------------------------------
-
-        val dayStart = activeSnap.sunriseMins
-
-        val dayEnd = if (
-            activeSnap.sunsetMins <= activeSnap.sunriseMins
-        ) {
-            Log.w(TAG, "Invalid sunset for ${activeSnap.gregorianDate}; using 12-hour daytime fallback")
-            activeSnap.sunriseMins + 720
-        } else {
-            activeSnap.sunsetMins
-        }
-
-        // Following date is one calendar day after active date.
-        val followingSunriseAbs =
-            followingSnap.sunriseMins + MINUTES_PER_DAY
-
-        val nightEnd = followingSunriseAbs
+        val timeline = buildActiveTimeline(dbHelper, cal)
+        val activeSnap = timeline.activeSnap
+        val followingSnap = timeline.followingSnap
+        val shiftedNow = timeline.shiftedNowMins
+        val dayStart = timeline.dayStartMins
+        val dayEnd = timeline.dayEndMins
+        val nightEnd = timeline.nightEndMins
+        val followingSunriseAbs = nightEnd
 
         val isDayKaalam =
             shiftedNow >= dayStart && shiftedNow < dayEnd
-
-        // -----------------------------------------------------
-        // DATABASE SLOT DATA
-        // -----------------------------------------------------
 
         val horaiDay = dbHelper
             .getHoraiDetails(activeSnap.weekdayTa, "பகல்")
@@ -201,9 +164,109 @@ class SolarDayHelper(context: Context) {
             ?.slots
             .orEmpty()
 
-        // -----------------------------------------------------
-        // BUILD ACTIVE DAY + NIGHT SLICES
-        // -----------------------------------------------------
+        val horaiSlots = buildCombinedSlices(
+            dayStart = dayStart,
+            dayEnd = dayEnd,
+            nightEnd = nightEnd,
+            dayValues = horaiDay,
+            nightValues = horaiNight,
+            expectedDayCount = 12,
+            expectedNightCount = 12,
+            isHorai = true,
+            label = "Horai"
+        )
+
+        val gowriSlots = buildCombinedSlices(
+            dayStart = dayStart,
+            dayEnd = dayEnd,
+            nightEnd = nightEnd,
+            dayValues = gowriDay,
+            nightValues = gowriNight,
+            expectedDayCount = 8,
+            expectedNightCount = 8,
+            isHorai = false,
+            label = "Gowri"
+        )
+
+        val followingDayEnd = if (
+            followingSnap.sunsetMins <= followingSnap.sunriseMins
+        ) {
+            followingSnap.sunriseMins + 720
+        } else {
+            followingSnap.sunsetMins
+        }
+
+        val followingDaySpan =
+            (followingDayEnd - followingSnap.sunriseMins)
+                .coerceAtLeast(1)
+
+        val horaiFirstMorningEnd =
+            followingSunriseAbs +
+                Math.round(followingDaySpan.toDouble() / 12).toInt()
+
+        val gowriFirstMorningEnd =
+            followingSunriseAbs +
+                Math.round(followingDaySpan.toDouble() / 8).toInt()
+
+        val horaiSnapshot = pickPeriodSnapshot(
+            slots = horaiSlots,
+            shiftedNowMins = shiftedNow,
+            fallbackNextName = horaiNextMorning.firstOrNull(),
+            fallbackNextEndMins = horaiFirstMorningEnd,
+            isHorai = true
+        )
+
+        val gowriSnapshot = pickPeriodSnapshot(
+            slots = gowriSlots,
+            shiftedNowMins = shiftedNow,
+            fallbackNextName = gowriNextMorning.firstOrNull(),
+            fallbackNextEndMins = gowriFirstMorningEnd,
+            isHorai = false
+        )
+
+        return SolarHoraiGowriResult(
+            effectiveGregorianDate = activeSnap.gregorianDate,
+            weekdayTa = activeSnap.weekdayTa,
+            isDayKaalam = isDayKaalam,
+            horai = horaiSnapshot,
+            gowri = gowriSnapshot
+        )
+    }
+
+    // ---------------------------------------------------------
+    // 3B. RESOLVE NEXT SLOT OR SUNRISE TRANSITION TIMESTAMP
+    // ---------------------------------------------------------
+
+    fun resolveNextTransitionMillis(
+        dbHelper: TamilDatabaseHelper,
+        cal: Calendar = Calendar.getInstance()
+    ): Long? {
+        val timeline = buildActiveTimeline(dbHelper, cal)
+        val activeSnap = timeline.activeSnap
+        val shiftedNow = timeline.shiftedNowMins
+        val dayStart = timeline.dayStartMins
+        val dayEnd = timeline.dayEndMins
+        val nightEnd = timeline.nightEndMins
+
+        val horaiDay = dbHelper
+            .getHoraiDetails(activeSnap.weekdayTa, "பகல்")
+            ?.slots
+            .orEmpty()
+
+        val horaiNight = dbHelper
+            .getHoraiDetails(activeSnap.weekdayTa, "இரவு")
+            ?.slots
+            .orEmpty()
+
+        val gowriDay = dbHelper
+            .getGowriDetails(activeSnap.weekdayTa, "பகல்")
+            ?.slots
+            .orEmpty()
+
+        val gowriNight = dbHelper
+            .getGowriDetails(activeSnap.weekdayTa, "இரவு")
+            ?.slots
+            .orEmpty()
 
         val horaiSlots = buildCombinedSlices(
             dayStart = dayStart,
@@ -229,61 +292,14 @@ class SolarDayHelper(context: Context) {
             label = "Gowri"
         )
 
-        // -----------------------------------------------------
-        // NEXT MORNING FIRST SLOT END TIMES
-        // -----------------------------------------------------
+        val candidateShiftedMins = (horaiSlots + gowriSlots)
+            .flatMap { listOf(it.startMins, it.endMins) }
+            .plus(listOf(dayStart, dayEnd, nightEnd))
+            .filter { it > shiftedNow }
 
-        val followingDayEnd = if (
-            followingSnap.sunsetMins <= followingSnap.sunriseMins
-        ) {
-            followingSnap.sunriseMins + 720
-        } else {
-            followingSnap.sunsetMins
-        }
-
-        val followingDaySpan =
-            (followingDayEnd - followingSnap.sunriseMins)
-                .coerceAtLeast(1)
-
-        val horaiFirstMorningEnd =
-            followingSunriseAbs +
-                Math.round(followingDaySpan.toDouble() / 12).toInt()
-
-        val gowriFirstMorningEnd =
-            followingSunriseAbs +
-                Math.round(followingDaySpan.toDouble() / 8).toInt()
-
-        // -----------------------------------------------------
-        // PICK CURRENT + NEXT HORAI
-        // -----------------------------------------------------
-
-        val horaiSnapshot = pickPeriodSnapshot(
-            slots = horaiSlots,
-            shiftedNowMins = shiftedNow,
-            fallbackNextName = horaiNextMorning.firstOrNull(),
-            fallbackNextEndMins = horaiFirstMorningEnd,
-            isHorai = true
-        )
-
-        // -----------------------------------------------------
-        // PICK CURRENT + NEXT GOWRI
-        // -----------------------------------------------------
-
-        val gowriSnapshot = pickPeriodSnapshot(
-            slots = gowriSlots,
-            shiftedNowMins = shiftedNow,
-            fallbackNextName = gowriNextMorning.firstOrNull(),
-            fallbackNextEndMins = gowriFirstMorningEnd,
-            isHorai = false
-        )
-
-        return SolarHoraiGowriResult(
-            effectiveGregorianDate = activeSnap.gregorianDate,
-            weekdayTa = activeSnap.weekdayTa,
-            isDayKaalam = isDayKaalam,
-            horai = horaiSnapshot,
-            gowri = gowriSnapshot
-        )
+        val nextBoundaryShiftedMins = candidateShiftedMins.minOrNull() ?: return null
+        val deltaMins = (nextBoundaryShiftedMins - shiftedNow).coerceAtLeast(1)
+        return cal.timeInMillis + deltaMins * 60_000L
     }
 
     // ---------------------------------------------------------
@@ -317,8 +333,67 @@ class SolarDayHelper(context: Context) {
     }
 
     // ---------------------------------------------------------
-    // 5. THREE-DAY SNAPSHOT LOADER
+    // 5. TIMELINE & THREE-DAY SNAPSHOT LOADER
     // ---------------------------------------------------------
+
+    private fun buildActiveTimeline(
+        dbHelper: TamilDatabaseHelper,
+        cal: Calendar
+    ): ActiveSolarTimeline {
+        val snapshots = loadThreeDaySnapshots(dbHelper, cal)
+
+        val prevSnap = snapshots.prev
+        val curSnap = snapshots.current
+        val nextSnap = snapshots.next
+
+        val nowMins =
+            cal.get(Calendar.HOUR_OF_DAY) * 60 +
+                cal.get(Calendar.MINUTE)
+
+        val beforeCurSunrise = nowMins < curSnap.sunriseMins
+
+        val activeSnap = if (beforeCurSunrise) {
+            prevSnap
+        } else {
+            curSnap
+        }
+
+        val followingSnap = if (beforeCurSunrise) {
+            curSnap
+        } else {
+            nextSnap
+        }
+
+        val shiftedNow = if (beforeCurSunrise) {
+            nowMins + MINUTES_PER_DAY
+        } else {
+            nowMins
+        }
+
+        val dayStart = activeSnap.sunriseMins
+
+        val dayEnd = if (
+            activeSnap.sunsetMins <= activeSnap.sunriseMins
+        ) {
+            Log.w(TAG, "Invalid sunset for ${activeSnap.gregorianDate}; using 12-hour daytime fallback")
+            activeSnap.sunriseMins + 720
+        } else {
+            activeSnap.sunsetMins
+        }
+
+        val nightEnd = followingSnap.sunriseMins + MINUTES_PER_DAY
+
+        return ActiveSolarTimeline(
+            activeSnap = activeSnap,
+            followingSnap = followingSnap,
+            beforeCurSunrise = beforeCurSunrise,
+            nowMins = nowMins,
+            shiftedNowMins = shiftedNow,
+            dayStartMins = dayStart,
+            dayEndMins = dayEnd,
+            nightEndMins = nightEnd
+        )
+    }
 
     private data class ThreeDaySnapshots(
         val prev: DayWindowSnapshot,
