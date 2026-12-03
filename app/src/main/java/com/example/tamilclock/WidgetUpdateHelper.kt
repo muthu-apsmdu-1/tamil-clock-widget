@@ -1188,7 +1188,8 @@ object WidgetUpdateHelper {
             backgroundHeight = 280,
             clockWidth = 260,
             clockHeight = 260,
-            allowAnalog = true
+            allowAnalog = true,
+            allowNeonPill = false
         ) { views, _, _, solarDate, data, cal, colors ->
             val dateFormat = ThemeManager.getWidgetDateFormat(context)
             views.safeSetText(context, "tv_widget_greg_date", ThemeManager.formatDateByPattern(cal, dateFormat))
@@ -1217,6 +1218,7 @@ object WidgetUpdateHelper {
         }
     }
 
+)
     // -------------------------------------------------------------
     // 4x4 HERITAGE (UPPER 60% FRAME + LOWER 40% FRAME)
     // -------------------------------------------------------------
@@ -1237,7 +1239,8 @@ object WidgetUpdateHelper {
             backgroundHeight = 580,
             clockWidth = 240,
             clockHeight = 240,
-            allowAnalog = true
+            allowAnalog = true,
+            allowNeonPill = false
         ) { views, dbHelper, _, solarDate, data, cal, colors ->
 
             val sdfDb = SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH)
