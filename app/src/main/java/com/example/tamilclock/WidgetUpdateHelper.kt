@@ -443,27 +443,37 @@ object WidgetUpdateHelper {
         sideTextPaint.color = data.liveHoraiColor
         canvas.drawText(rightHoraiText, rightRect.centerX(), rightRect.centerY() - sideVOffset, sideTextPaint)
 
-        // 3. Lower-left & lower-right branding text directly on clock face (no box/border/fill, rotated 180°)
+        // 3. Lower-left & lower-right slanted branding text directly on clock face
         val lowerTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#FFD54F")
             textAlign = Paint.Align.CENTER
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-            textSize = (targetSize * 0.036f).coerceIn(9f, 15f)
+            textSize = (targetSize * 0.034f).coerceIn(9f, 14f)
         }
         val lowerVOffset = (lowerTextPaint.descent() + lowerTextPaint.ascent()) / 2f
+        val lowerRadius = r * 0.67f
 
-        val lowerRadius = r * 0.64f
-        // Lower-left midpoint angle (~125 deg in screen space)
-        val leftAngleRad = Math.toRadians(125.0)
+        // Lower-left slanted up-left toward 8 o'clock
+        val leftAngleRad = Math.toRadians(132.0)
         val leftBrandX = cx + (lowerRadius * Math.cos(leftAngleRad)).toFloat()
         val leftBrandY = cy + (lowerRadius * Math.sin(leftAngleRad)).toFloat() - lowerVOffset
-        drawTextRotated180(canvas, data.lowerLeftText, leftBrandX, leftBrandY, lowerTextPaint)
+        if (data.lowerLeftText.isNotBlank()) {
+            canvas.save()
+            canvas.rotate(-35f, leftBrandX, leftBrandY)
+            canvas.drawText(data.lowerLeftText, leftBrandX, leftBrandY, lowerTextPaint)
+            canvas.restore()
+        }
 
-        // Lower-right midpoint angle (~55 deg in screen space)
-        val rightAngleRad = Math.toRadians(55.0)
+        // Lower-right slanted up-right toward 4 o'clock
+        val rightAngleRad = Math.toRadians(48.0)
         val rightBrandX = cx + (lowerRadius * Math.cos(rightAngleRad)).toFloat()
         val rightBrandY = cy + (lowerRadius * Math.sin(rightAngleRad)).toFloat() - lowerVOffset
-        drawTextRotated180(canvas, data.lowerRightText, rightBrandX, rightBrandY, lowerTextPaint)
+        if (data.lowerRightText.isNotBlank()) {
+            canvas.save()
+            canvas.rotate(35f, rightBrandX, rightBrandY)
+            canvas.drawText(data.lowerRightText, rightBrandX, rightBrandY, lowerTextPaint)
+            canvas.restore()
+        }
 
         return bitmap
     }
