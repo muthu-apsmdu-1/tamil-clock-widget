@@ -416,12 +416,12 @@ object WidgetUpdateHelper {
         val liveTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             textAlign = Paint.Align.CENTER
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-            textSize = (targetSize * 0.048f).coerceIn(12f, 20f)
+            textSize = (targetSize * 0.056f).coerceIn(14f, 24f)
         }
         val liveVOffset = (liveTextPaint.descent() + liveTextPaint.ascent()) / 2f
         val upperRadius = r * 0.54f
-        val upperItemMaxW = r * 0.36f
-        val upperItemMaxH = r * 0.32f
+        val upperItemMaxW = r * 0.42f
+        val upperItemMaxH = r * 0.34f
 
         // Upper-left live Gowri name
         liveTextPaint.color = data.liveGowriColor
@@ -460,12 +460,12 @@ object WidgetUpdateHelper {
             color = Color.parseColor("#FFD54F")
             textAlign = Paint.Align.CENTER
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-            textSize = (targetSize * 0.036f).coerceIn(9.5f, 15f)
+            textSize = (targetSize * 0.043f).coerceIn(11f, 18f)
         }
         val lowerVOffset = (lowerTextPaint.descent() + lowerTextPaint.ascent()) / 2f
         val lowerRadius = r * 0.57f
-        val lowerItemMaxW = r * 0.27f
-        val lowerItemMaxH = r * 0.27f
+        val lowerItemMaxW = r * 0.30f
+        val lowerItemMaxH = r * 0.30f
 
         // Lower-left pair: timing (144 deg) + next name (121 deg)
         drawClippedRadialPerpendicularItem(
@@ -474,7 +474,7 @@ object WidgetUpdateHelper {
             cx = cx,
             cy = cy,
             radius = lowerRadius,
-            angleDeg = 144f,
+            angleDeg = 150f,
             maxWidth = lowerItemMaxW,
             height = lowerItemMaxH,
             yOffset = lowerVOffset,
@@ -486,7 +486,7 @@ object WidgetUpdateHelper {
             cx = cx,
             cy = cy,
             radius = lowerRadius,
-            angleDeg = 121f,
+            angleDeg = 114f,
             maxWidth = lowerItemMaxW,
             height = lowerItemMaxH,
             yOffset = lowerVOffset,
@@ -500,7 +500,7 @@ object WidgetUpdateHelper {
             cx = cx,
             cy = cy,
             radius = lowerRadius,
-            angleDeg = 59f,
+            angleDeg = 66f,
             maxWidth = lowerItemMaxW,
             height = lowerItemMaxH,
             yOffset = lowerVOffset,
@@ -512,7 +512,7 @@ object WidgetUpdateHelper {
             cx = cx,
             cy = cy,
             radius = lowerRadius,
-            angleDeg = 36f,
+            angleDeg = 30f,
             maxWidth = lowerItemMaxW,
             height = lowerItemMaxH,
             yOffset = lowerVOffset,
