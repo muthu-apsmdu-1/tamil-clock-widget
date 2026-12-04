@@ -431,7 +431,7 @@ object WidgetUpdateHelper {
             cx = cx,
             cy = cy,
             radius = upperRadius,
-            angleDeg = 228f,
+            angleDeg = 220f,
             maxWidth = upperItemMaxW,
             height = upperItemMaxH,
             yOffset = liveVOffset,
@@ -447,7 +447,7 @@ object WidgetUpdateHelper {
             cx = cx,
             cy = cy,
             radius = upperRadius,
-            angleDeg = 312f,
+            angleDeg = 320f,
             maxWidth = upperItemMaxW,
             height = upperItemMaxH,
             yOffset = liveVOffset,
@@ -1470,16 +1470,17 @@ object WidgetUpdateHelper {
                     tintColor = TEAL_NEON
                 )
 
-                val overlayData = DialHoraiGowriOverlayData(
-                    liveGowriName = gowriLive.currentName,
-                    liveGowriColor = gowriLive.currentColor,
-                    liveHoraiName = horaiLive.currentName,
-                    liveHoraiColor = horaiLive.currentColor,
-                    lowerLeftTime = horaiLive.currentTimeLabel,
-                    lowerLeftNextName = gowriLive.nextName,
-                    lowerRightNextName = horaiLive.nextName,
-                    lowerRightTime = gowriLive.currentTimeLabel
-                )
+              val overlayData = DialHoraiGowriOverlayData(
+                  liveGowriName = gowriLive.currentName,
+                  liveGowriColor = gowriLive.currentColor,
+                  liveHoraiName = horaiLive.currentName,
+                  liveHoraiColor = horaiLive.currentColor,
+                  lowerLeftTime = gowriLive.currentTimeLabel,
+                  lowerLeftNextName = gowriLive.nextName,
+                  lowerRightNextName = horaiLive.nextName,
+                  lowerRightTime = horaiLive.currentTimeLabel
+              )
+
 
                 val compositedHybridDial = render4x4HybridDialBitmap(
                     baseDialBitmap = hybridBaseDial,
