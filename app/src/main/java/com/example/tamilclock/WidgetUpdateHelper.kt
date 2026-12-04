@@ -348,24 +348,37 @@ object WidgetUpdateHelper {
     }
 
     // -------------------------------------------------------------
-    // 4x4 HYBRID DIAL OVERLAY (LIVE HORAI/GOWRI, END TIME & NEXT)
+    // 4x4 HYBRID DIAL OVERLAY (GOWRI @ 9, HORAI @ 3, 180° LOWER TEXT)
     // -------------------------------------------------------------
 
     private data class DialHoraiGowriOverlayData(
-        val liveHoraiName: String,
-        val liveHoraiColor: Int,
-        val nextHoraiLabel: String, // current Horai end time + next Horai name
         val liveGowriName: String,
         val liveGowriColor: Int,
-        val nextGowriLabel: String  // next Gowri name + current Gowri end time
+        val liveHoraiName: String,
+        val liveHoraiColor: Int,
+        val lowerLeftText: String,
+        val lowerRightText: String
     )
+
+    private fun drawTextRotated180(
+        canvas: Canvas,
+        text: String,
+        x: Float,
+        y: Float,
+        paint: Paint
+    ) {
+        if (text.isBlank()) return
+        canvas.save()
+        canvas.rotate(180f, x, y)
+        canvas.drawText(text, x, y, paint)
+        canvas.restore()
+    }
 
     private fun render4x4HybridDialBitmap(
         baseDialBitmap: Bitmap?,
         fallbackSizePx: Int,
         data: DialHoraiGowriOverlayData,
-        ringStrokeColor: Int,
-        backdropFillColor: Int
+        ringStrokeColor: Int
     ): Bitmap {
         val targetSize = (baseDialBitmap?.width ?: fallbackSizePx).coerceAtLeast(240)
         val bitmap = Bitmap.createBitmap(targetSize, targetSize, Bitmap.Config.ARGB_8888)
@@ -381,15 +394,11 @@ object WidgetUpdateHelper {
         val cy = targetSize / 2f
         val r = targetSize * 0.44f
 
-        val pillFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = backdropFillColor
-            style = Paint.Style.FILL
-        }
-
-        val pillStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        // Thin transparent pill outline (no fill)
+        val thinPillStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = ringStrokeColor
             style = Paint.Style.STROKE
-            strokeWidth = (targetSize * 0.0065f).coerceIn(1.4f, 2.8f)
+            strokeWidth = (targetSize * 0.0045f).coerceIn(1.0f, 1.8f)
         }
 
         val sideTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -399,89 +408,62 @@ object WidgetUpdateHelper {
         }
 
         val sideVOffset = (sideTextPaint.descent() + sideTextPaint.ascent()) / 2f
-        val sidePadH = (targetSize * 0.024f).coerceAtLeast(5f)
-        val sidePillH = sideTextPaint.textSize + (targetSize * 0.020f).coerceAtLeast(5f)
+        val sidePadH = (targetSize * 0.020f).coerceAtLeast(4f)
+        val sidePillH = sideTextPaint.textSize + (targetSize * 0.016f).coerceAtLeast(4f)
         val sideRadius = sidePillH / 2f
-        val maxSidePillW = r * 0.44f
+        val maxSidePillW = r * 0.42f
 
-        // 1. Left (9 o'clock) pill -> Live Horai
-        val leftHoraiText = data.liveHoraiName.trim().ifEmpty { "---" }
-        val leftMeasuredW = sideTextPaint.measureText(leftHoraiText)
+        // 1. Left (near 9 o'clock) -> Live Gowri (transparent box, thin border, closer to 9)
+        val leftGowriText = data.liveGowriName.trim().ifEmpty { "---" }
+        val leftMeasuredW = sideTextPaint.measureText(leftGowriText)
         val leftPillW = (leftMeasuredW + sidePadH * 2f).coerceAtMost(maxSidePillW)
-        val leftCenterX = cx - r * 0.42f
+        val leftCenterX = cx - r * 0.54f
         val leftRect = RectF(
             leftCenterX - leftPillW / 2f,
             cy - sidePillH / 2f,
             leftCenterX + leftPillW / 2f,
             cy + sidePillH / 2f
         )
-        canvas.drawRoundRect(leftRect, sideRadius, sideRadius, pillFillPaint)
-        canvas.drawRoundRect(leftRect, sideRadius, sideRadius, pillStrokePaint)
-        sideTextPaint.color = data.liveHoraiColor
-        canvas.drawText(leftHoraiText, leftRect.centerX(), leftRect.centerY() - sideVOffset, sideTextPaint)
+        canvas.drawRoundRect(leftRect, sideRadius, sideRadius, thinPillStrokePaint)
+        sideTextPaint.color = data.liveGowriColor
+        canvas.drawText(leftGowriText, leftRect.centerX(), leftRect.centerY() - sideVOffset, sideTextPaint)
 
-        // 2. Right (3 o'clock) pill -> Live Gowri
-        val rightGowriText = data.liveGowriName.trim().ifEmpty { "---" }
-        val rightMeasuredW = sideTextPaint.measureText(rightGowriText)
+        // 2. Right (near 3 o'clock) -> Live Horai (transparent box, thin border, closer to 3)
+        val rightHoraiText = data.liveHoraiName.trim().ifEmpty { "---" }
+        val rightMeasuredW = sideTextPaint.measureText(rightHoraiText)
         val rightPillW = (rightMeasuredW + sidePadH * 2f).coerceAtMost(maxSidePillW)
-        val rightCenterX = cx + r * 0.42f
+        val rightCenterX = cx + r * 0.54f
         val rightRect = RectF(
             rightCenterX - rightPillW / 2f,
             cy - sidePillH / 2f,
             rightCenterX + rightPillW / 2f,
             cy + sidePillH / 2f
         )
-        canvas.drawRoundRect(rightRect, sideRadius, sideRadius, pillFillPaint)
-        canvas.drawRoundRect(rightRect, sideRadius, sideRadius, pillStrokePaint)
-        sideTextPaint.color = data.liveGowriColor
-        canvas.drawText(rightGowriText, rightRect.centerX(), rightRect.centerY() - sideVOffset, sideTextPaint)
+        canvas.drawRoundRect(rightRect, sideRadius, sideRadius, thinPillStrokePaint)
+        sideTextPaint.color = data.liveHoraiColor
+        canvas.drawText(rightHoraiText, rightRect.centerX(), rightRect.centerY() - sideVOffset, sideTextPaint)
 
-        // 3. Lower-left & lower-right curved bands inside lower quadrant
-        val arcTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        // 3. Lower-left & lower-right branding text directly on clock face (no box/border/fill, rotated 180°)
+        val lowerTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#FFD54F")
             textAlign = Paint.Align.CENTER
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
             textSize = (targetSize * 0.036f).coerceIn(9f, 15f)
         }
-        val arcVOffset = (arcTextPaint.descent() + arcTextPaint.ascent()) / 2f
+        val lowerVOffset = (lowerTextPaint.descent() + lowerTextPaint.ascent()) / 2f
 
-        val arcOutlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = ringStrokeColor
-            style = Paint.Style.STROKE
-            strokeWidth = (targetSize * 0.0055f).coerceIn(1.2f, 2.2f)
-            strokeCap = Paint.Cap.ROUND
-        }
+        val lowerRadius = r * 0.64f
+        // Lower-left midpoint angle (~125 deg in screen space)
+        val leftAngleRad = Math.toRadians(125.0)
+        val leftBrandX = cx + (lowerRadius * Math.cos(leftAngleRad)).toFloat()
+        val leftBrandY = cy + (lowerRadius * Math.sin(leftAngleRad)).toFloat() - lowerVOffset
+        drawTextRotated180(canvas, data.lowerLeftText, leftBrandX, leftBrandY, lowerTextPaint)
 
-        val arcBackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = backdropFillColor
-            style = Paint.Style.STROKE
-            strokeWidth = arcTextPaint.textSize + (targetSize * 0.018f).coerceAtLeast(4f)
-            strokeCap = Paint.Cap.ROUND
-        }
-
-        val arcRadius = r * 0.64f
-        val arcOval = RectF(
-            cx - arcRadius,
-            cy - arcRadius,
-            cx + arcRadius,
-            cy + arcRadius
-        )
-
-        // Lower-left arc: current Horai end time + next Horai
-        val leftArcPath = Path().apply {
-            addArc(arcOval, 108f, 34f)
-        }
-        canvas.drawPath(leftArcPath, arcBackPaint)
-        canvas.drawPath(leftArcPath, arcOutlinePaint)
-        canvas.drawTextOnPath(data.nextHoraiLabel, leftArcPath, 0f, -arcVOffset, arcTextPaint)
-
-        // Lower-right arc: next Gowri + current Gowri end time
-        val rightArcPath = Path().apply {
-            addArc(arcOval, 38f, 34f)
-        }
-        canvas.drawPath(rightArcPath, arcBackPaint)
-        canvas.drawPath(rightArcPath, arcOutlinePaint)
-        canvas.drawTextOnPath(data.nextGowriLabel, rightArcPath, 0f, -arcVOffset, arcTextPaint)
+        // Lower-right midpoint angle (~55 deg in screen space)
+        val rightAngleRad = Math.toRadians(55.0)
+        val rightBrandX = cx + (lowerRadius * Math.cos(rightAngleRad)).toFloat()
+        val rightBrandY = cy + (lowerRadius * Math.sin(rightAngleRad)).toFloat() - lowerVOffset
+        drawTextRotated180(canvas, data.lowerRightText, rightBrandX, rightBrandY, lowerTextPaint)
 
         return bitmap
     }
@@ -1433,20 +1415,19 @@ object WidgetUpdateHelper {
                 )
 
                 val overlayData = DialHoraiGowriOverlayData(
-                    liveHoraiName = horaiLive.currentName,
-                    liveHoraiColor = horaiLive.currentColor,
-                    nextHoraiLabel = "${horaiLive.currentTimeLabel} ${horaiLive.nextName}".trim(),
                     liveGowriName = gowriLive.currentName,
                     liveGowriColor = gowriLive.currentColor,
-                    nextGowriLabel = "${gowriLive.nextName} ${gowriLive.currentTimeLabel}".trim()
+                    liveHoraiName = horaiLive.currentName,
+                    liveHoraiColor = horaiLive.currentColor,
+                    lowerLeftText = "${horaiLive.currentTimeLabel} ${horaiLive.nextName}".trim(),
+                    lowerRightText = "${gowriLive.nextName} ${gowriLive.currentTimeLabel}".trim()
                 )
 
                 val compositedHybridDial = render4x4HybridDialBitmap(
                     baseDialBitmap = hybridBaseDial,
                     fallbackSizePx = 360,
                     data = overlayData,
-                    ringStrokeColor = colors.accentColor,
-                    backdropFillColor = Color.parseColor("#C8140508")
+                    ringStrokeColor = colors.accentColor
                 )
 
                 views.safeSetImageBitmap(context, "iv_hybrid_dial_bg", compositedHybridDial)
