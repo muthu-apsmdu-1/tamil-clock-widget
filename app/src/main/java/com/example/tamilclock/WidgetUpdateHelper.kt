@@ -420,8 +420,35 @@ object WidgetUpdateHelper {
         }
         val liveVOffset = (liveTextPaint.descent() + liveTextPaint.ascent()) / 2f
         val upperRadius = r * 0.54f
-        val upperItemMaxW = r * 0.42f
-        val upperItemMaxH = r * 0.34f
+        val upperItemMaxW = r * 0.50f
+        val upperItemMaxH = r * 0.40f
+
+        // Upper-left live Gowri name
+        liveTextPaint.color = data.liveGowriColor
+        drawClippedRadialPerpendicularItem(
+            canvas = canvas,
+            text = data.liveGowriName.trim().ifEmpty { "---" },
+            cx = cx,
+            cy = cy,
+            radius = upperRadius,
+            angleDeg = 228f,
+            maxWidth = upperItemMaxW,
+            height = upperItemMaxH,
+            yOffset = liveVOffset,
+            paint = liveTextPaint,
+            overrideRotateDeg = -42f
+        )
+
+        // 1. Upper zone (Live): slightly larger text, no pill boxes/borders
+        val liveTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            textAlign = Paint.Align.CENTER
+            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+            textSize = (targetSize * 0.056f).coerceIn(14f, 24f)
+        }
+        val liveVOffset = (liveTextPaint.descent() + liveTextPaint.ascent()) / 2f
+        val upperRadius = r * 0.54f
+        val upperItemMaxW = r * 0.50f
+        val upperItemMaxH = r * 0.40f
 
         // Upper-left live Gowri name
         liveTextPaint.color = data.liveGowriColor
@@ -455,7 +482,7 @@ object WidgetUpdateHelper {
             overrideRotateDeg = 42f
         )
 
-        // 2. Lower zone (Next / Upcoming): smaller than live, individually perpendicular to radius
+        // 2. Lower zone (Next / Upcoming): expanded length for names, compact for timings
         val lowerTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#FFD54F")
             textAlign = Paint.Align.CENTER
@@ -464,10 +491,12 @@ object WidgetUpdateHelper {
         }
         val lowerVOffset = (lowerTextPaint.descent() + lowerTextPaint.ascent()) / 2f
         val lowerRadius = r * 0.57f
-        val lowerItemMaxW = r * 0.30f
-        val lowerItemMaxH = r * 0.30f
+        val lowerTimeMaxW = r * 0.28f
+        val lowerTimeMaxH = r * 0.28f
+        val lowerNameMaxW = r * 0.46f
+        val lowerNameMaxH = r * 0.46f
 
-        // Lower-left pair: timing (144 deg) + next name (121 deg)
+        // Lower-left pair: timing (150 deg) + next name (114 deg)
         drawClippedRadialPerpendicularItem(
             canvas = canvas,
             text = data.lowerLeftTime,
@@ -475,8 +504,8 @@ object WidgetUpdateHelper {
             cy = cy,
             radius = lowerRadius,
             angleDeg = 150f,
-            maxWidth = lowerItemMaxW,
-            height = lowerItemMaxH,
+            maxWidth = lowerTimeMaxW,
+            height = lowerTimeMaxH,
             yOffset = lowerVOffset,
             paint = lowerTextPaint
         )
@@ -487,13 +516,13 @@ object WidgetUpdateHelper {
             cy = cy,
             radius = lowerRadius,
             angleDeg = 114f,
-            maxWidth = lowerItemMaxW,
-            height = lowerItemMaxH,
+            maxWidth = lowerNameMaxW,
+            height = lowerNameMaxH,
             yOffset = lowerVOffset,
             paint = lowerTextPaint
         )
 
-        // Lower-right pair: next name (59 deg) + timing (36 deg)
+        // Lower-right pair: next name (66 deg) + timing (30 deg)
         drawClippedRadialPerpendicularItem(
             canvas = canvas,
             text = data.lowerRightNextName,
@@ -501,8 +530,8 @@ object WidgetUpdateHelper {
             cy = cy,
             radius = lowerRadius,
             angleDeg = 66f,
-            maxWidth = lowerItemMaxW,
-            height = lowerItemMaxH,
+            maxWidth = lowerNameMaxW,
+            height = lowerNameMaxH,
             yOffset = lowerVOffset,
             paint = lowerTextPaint
         )
@@ -513,8 +542,8 @@ object WidgetUpdateHelper {
             cy = cy,
             radius = lowerRadius,
             angleDeg = 30f,
-            maxWidth = lowerItemMaxW,
-            height = lowerItemMaxH,
+            maxWidth = lowerTimeMaxW,
+            height = lowerTimeMaxH,
             yOffset = lowerVOffset,
             paint = lowerTextPaint
         )
