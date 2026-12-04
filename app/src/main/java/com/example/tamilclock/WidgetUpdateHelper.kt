@@ -348,7 +348,7 @@ object WidgetUpdateHelper {
     }
 
     // -------------------------------------------------------------
-    // 4x4 HYBRID DIAL OVERLAY (GOWRI @ 9, HORAI @ 3, 180° LOWER TEXT)
+    // 4x4 HYBRID DIAL OVERLAY (GOWRI @ 9, HORAI @ 3, SEPARATE RADIAL ITEMS)
     // -------------------------------------------------------------
 
     private data class DialHoraiGowriOverlayData(
@@ -356,21 +356,30 @@ object WidgetUpdateHelper {
         val liveGowriColor: Int,
         val liveHoraiName: String,
         val liveHoraiColor: Int,
-        val lowerLeftText: String,
-        val lowerRightText: String
+        val lowerLeftTime: String,
+        val lowerLeftName: String,
+        val lowerRightName: String,
+        val lowerRightTime: String
     )
 
-    private fun drawTextRotated180(
+    private fun drawRadialPerpendicularItem(
         canvas: Canvas,
         text: String,
-        x: Float,
-        y: Float,
+        cx: Float,
+        cy: Float,
+        radius: Float,
+        angleDeg: Float,
+        yOffset: Float,
         paint: Paint
     ) {
-        if (text.isBlank()) return
+        val cleaned = text.trim()
+        if (cleaned.isEmpty()) return
+        val rad = Math.toRadians(angleDeg.toDouble())
+        val x = cx + (radius * Math.cos(rad)).toFloat()
+        val y = cy + (radius * Math.sin(rad)).toFloat() - yOffset
         canvas.save()
-        canvas.rotate(180f, x, y)
-        canvas.drawText(text, x, y, paint)
+        canvas.rotate(angleDeg - 90f, x, y)
+        canvas.drawText(cleaned, x, y, paint)
         canvas.restore()
     }
 
@@ -404,20 +413,20 @@ object WidgetUpdateHelper {
         val sideTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             textAlign = Paint.Align.CENTER
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-            textSize = (targetSize * 0.043f).coerceIn(10f, 18f)
+            textSize = (targetSize * 0.042f).coerceIn(10f, 17f)
         }
 
         val sideVOffset = (sideTextPaint.descent() + sideTextPaint.ascent()) / 2f
         val sidePadH = (targetSize * 0.020f).coerceAtLeast(4f)
         val sidePillH = sideTextPaint.textSize + (targetSize * 0.016f).coerceAtLeast(4f)
         val sideRadius = sidePillH / 2f
-        val maxSidePillW = r * 0.42f
+        val maxSidePillW = r * 0.40f
 
-        // 1. Left (near 9 o'clock) -> Live Gowri (transparent box, thin border, closer to 9)
+        // 1. Left (near 9 o'clock) -> Live Gowri (transparent box, thin border, inset for numeral clearance)
         val leftGowriText = data.liveGowriName.trim().ifEmpty { "---" }
         val leftMeasuredW = sideTextPaint.measureText(leftGowriText)
         val leftPillW = (leftMeasuredW + sidePadH * 2f).coerceAtMost(maxSidePillW)
-        val leftCenterX = cx - r * 0.54f
+        val leftCenterX = cx - r * 0.51f
         val leftRect = RectF(
             leftCenterX - leftPillW / 2f,
             cy - sidePillH / 2f,
@@ -428,11 +437,11 @@ object WidgetUpdateHelper {
         sideTextPaint.color = data.liveGowriColor
         canvas.drawText(leftGowriText, leftRect.centerX(), leftRect.centerY() - sideVOffset, sideTextPaint)
 
-        // 2. Right (near 3 o'clock) -> Live Horai (transparent box, thin border, closer to 3)
+        // 2. Right (near 3 o'clock) -> Live Horai (transparent box, thin border, inset for numeral clearance)
         val rightHoraiText = data.liveHoraiName.trim().ifEmpty { "---" }
         val rightMeasuredW = sideTextPaint.measureText(rightHoraiText)
         val rightPillW = (rightMeasuredW + sidePadH * 2f).coerceAtMost(maxSidePillW)
-        val rightCenterX = cx + r * 0.54f
+        val rightCenterX = cx + r * 0.51f
         val rightRect = RectF(
             rightCenterX - rightPillW / 2f,
             cy - sidePillH / 2f,
@@ -443,39 +452,59 @@ object WidgetUpdateHelper {
         sideTextPaint.color = data.liveHoraiColor
         canvas.drawText(rightHoraiText, rightRect.centerX(), rightRect.centerY() - sideVOffset, sideTextPaint)
 
-        // 3. Lower-left & lower-right next Horai/Gowri + timing (swapped & perpendicular to radial fin)
+        // 3. Lower-left & lower-right separate name + timing placed individually perpendicular to radius
         val lowerTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#FFD54F")
             textAlign = Paint.Align.CENTER
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-            textSize = (targetSize * 0.034f).coerceIn(9f, 14f)
+            textSize = (targetSize * 0.032f).coerceIn(8.5f, 13.5f)
         }
         val lowerVOffset = (lowerTextPaint.descent() + lowerTextPaint.ascent()) / 2f
-        val lowerRadius = r * 0.66f
+        val lowerRadius = r * 0.58f
 
-        // Lower-left position (~132 deg): receives lowerRightText, perpendicular to radial fin (132 - 90 = +42 deg)
-        val leftAngleDeg = 132f
-        val leftAngleRad = Math.toRadians(leftAngleDeg.toDouble())
-        val leftPosX = cx + (lowerRadius * Math.cos(leftAngleRad)).toFloat()
-        val leftPosY = cy + (lowerRadius * Math.sin(leftAngleRad)).toFloat() - lowerVOffset
-        if (data.lowerRightText.isNotBlank()) {
-            canvas.save()
-            canvas.rotate(leftAngleDeg - 90f, leftPosX, leftPosY)
-            canvas.drawText(data.lowerRightText, leftPosX, leftPosY, lowerTextPaint)
-            canvas.restore()
-        }
+        // Lower-left pair ("<time> <name>"): time further left (139 deg), name closer to 6 (122 deg)
+        drawRadialPerpendicularItem(
+            canvas = canvas,
+            text = data.lowerLeftTime,
+            cx = cx,
+            cy = cy,
+            radius = lowerRadius,
+            angleDeg = 139f,
+            yOffset = lowerVOffset,
+            paint = lowerTextPaint
+        )
+        drawRadialPerpendicularItem(
+            canvas = canvas,
+            text = data.lowerLeftName,
+            cx = cx,
+            cy = cy,
+            radius = lowerRadius,
+            angleDeg = 122f,
+            yOffset = lowerVOffset,
+            paint = lowerTextPaint
+        )
 
-        // Lower-right position (~48 deg): receives lowerLeftText, perpendicular to radial fin (48 - 90 = -42 deg)
-        val rightAngleDeg = 48f
-        val rightAngleRad = Math.toRadians(rightAngleDeg.toDouble())
-        val rightPosX = cx + (lowerRadius * Math.cos(rightAngleRad)).toFloat()
-        val rightPosY = cy + (lowerRadius * Math.sin(rightAngleRad)).toFloat() - lowerVOffset
-        if (data.lowerLeftText.isNotBlank()) {
-            canvas.save()
-            canvas.rotate(rightAngleDeg - 90f, rightPosX, rightPosY)
-            canvas.drawText(data.lowerLeftText, rightPosX, rightPosY, lowerTextPaint)
-            canvas.restore()
-        }
+        // Lower-right pair ("<name> <time>"): name closer to 6 (58 deg), time further right (41 deg)
+        drawRadialPerpendicularItem(
+            canvas = canvas,
+            text = data.lowerRightName,
+            cx = cx,
+            cy = cy,
+            radius = lowerRadius,
+            angleDeg = 58f,
+            yOffset = lowerVOffset,
+            paint = lowerTextPaint
+        )
+        drawRadialPerpendicularItem(
+            canvas = canvas,
+            text = data.lowerRightTime,
+            cx = cx,
+            cy = cy,
+            radius = lowerRadius,
+            angleDeg = 41f,
+            yOffset = lowerVOffset,
+            paint = lowerTextPaint
+        )
 
         return bitmap
     }
@@ -1431,9 +1460,12 @@ object WidgetUpdateHelper {
                     liveGowriColor = gowriLive.currentColor,
                     liveHoraiName = horaiLive.currentName,
                     liveHoraiColor = horaiLive.currentColor,
-                    lowerLeftText = "${horaiLive.currentTimeLabel} ${horaiLive.nextName}".trim(),
-                    lowerRightText = "${gowriLive.nextName} ${gowriLive.currentTimeLabel}".trim()
+                    lowerLeftTime = horaiLive.currentTimeLabel,
+                    lowerLeftName = horaiLive.nextName,
+                    lowerRightName = gowriLive.nextName,
+                    lowerRightTime = gowriLive.currentTimeLabel
                 )
+
 
                 val compositedHybridDial = render4x4HybridDialBitmap(
                     baseDialBitmap = hybridBaseDial,
