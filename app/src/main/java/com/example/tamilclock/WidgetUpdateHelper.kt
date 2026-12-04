@@ -357,8 +357,8 @@ object WidgetUpdateHelper {
         val liveHoraiName: String,
         val liveHoraiColor: Int,
         val lowerLeftTime: String,
-        val lowerLeftName: String,
-        val lowerRightName: String,
+        val lowerLeftNextName: String,
+        val lowerRightNextName: String,
         val lowerRightTime: String
     )
 
@@ -482,7 +482,7 @@ object WidgetUpdateHelper {
         )
         drawClippedRadialPerpendicularItem(
             canvas = canvas,
-            text = data.lowerLeftName,
+            text = data.lowerLeftNextName,
             cx = cx,
             cy = cy,
             radius = lowerRadius,
@@ -496,7 +496,7 @@ object WidgetUpdateHelper {
         // Lower-right pair: next name (59 deg) + timing (36 deg)
         drawClippedRadialPerpendicularItem(
             canvas = canvas,
-            text = data.lowerRightName,
+            text = data.lowerRightNextName,
             cx = cx,
             cy = cy,
             radius = lowerRadius,
@@ -1478,8 +1478,6 @@ object WidgetUpdateHelper {
                     lowerRightNextName = horaiLive.nextName,
                     lowerRightTime = gowriLive.currentTimeLabel
                 )
-
-
 
                 val compositedHybridDial = render4x4HybridDialBitmap(
                     baseDialBitmap = hybridBaseDial,
