@@ -439,33 +439,6 @@ object WidgetUpdateHelper {
             overrideRotateDeg = -42f
         )
 
-        // 1. Upper zone (Live): slightly larger text, no pill boxes/borders
-        val liveTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            textAlign = Paint.Align.CENTER
-            typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-            textSize = (targetSize * 0.056f).coerceIn(14f, 24f)
-        }
-        val liveVOffset = (liveTextPaint.descent() + liveTextPaint.ascent()) / 2f
-        val upperRadius = r * 0.54f
-        val upperItemMaxW = r * 0.50f
-        val upperItemMaxH = r * 0.40f
-
-        // Upper-left live Gowri name
-        liveTextPaint.color = data.liveGowriColor
-        drawClippedRadialPerpendicularItem(
-            canvas = canvas,
-            text = data.liveGowriName.trim().ifEmpty { "---" },
-            cx = cx,
-            cy = cy,
-            radius = upperRadius,
-            angleDeg = 228f,
-            maxWidth = upperItemMaxW,
-            height = upperItemMaxH,
-            yOffset = liveVOffset,
-            paint = liveTextPaint,
-            overrideRotateDeg = -42f
-        )
-
         // Upper-right live Horai name
         liveTextPaint.color = data.liveHoraiColor
         drawClippedRadialPerpendicularItem(
