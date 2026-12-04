@@ -348,10 +348,10 @@ object WidgetUpdateHelper {
     }
 
     // -------------------------------------------------------------
-    // 4x4 HYBRID DIAL OVERLAY (GOWRI @ 9, HORAI @ 3, SEPARATE RADIAL ITEMS)
+    // 4x4 HYBRID DIAL OVERLAY (6 ITEMS: 4 NAMES + 2 TIMINGS)
     // -------------------------------------------------------------
 
-     private data class DialHoraiGowriOverlayData(
+    private data class DialHoraiGowriOverlayData(
         val liveGowriName: String,
         val liveGowriColor: Int,
         val liveHoraiName: String,
@@ -372,7 +372,8 @@ object WidgetUpdateHelper {
         maxWidth: Float,
         height: Float,
         yOffset: Float,
-        paint: Paint
+        paint: Paint,
+        overrideRotateDeg: Float? = null
     ) {
         val cleaned = text.trim()
         if (cleaned.isEmpty()) return
@@ -386,7 +387,7 @@ object WidgetUpdateHelper {
 
         canvas.save()
         canvas.clipRect(clipRect)
-        canvas.rotate(angleDeg - 90f, x, y)
+        canvas.rotate(overrideRotateDeg ?: (angleDeg - 90f), x, y)
         canvas.drawText(cleaned, x, y - yOffset, paint)
         canvas.restore()
     }
@@ -411,81 +412,69 @@ object WidgetUpdateHelper {
         val cy = targetSize / 2f
         val r = targetSize * 0.44f
 
-        // Thin transparent pill outline (no fill)
-        val thinPillStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = ringStrokeColor
-            style = Paint.Style.STROKE
-            strokeWidth = (targetSize * 0.0045f).coerceIn(1.0f, 1.8f)
-        }
-
-        val sideTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        // 1. Upper zone (Live): slightly larger text, no pill boxes/borders
+        val liveTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             textAlign = Paint.Align.CENTER
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-            textSize = (targetSize * 0.041f).coerceIn(10f, 17f)
+            textSize = (targetSize * 0.048f).coerceIn(12f, 20f)
         }
+        val liveVOffset = (liveTextPaint.descent() + liveTextPaint.ascent()) / 2f
+        val upperRadius = r * 0.54f
+        val upperItemMaxW = r * 0.36f
+        val upperItemMaxH = r * 0.32f
 
-        val sideVOffset = (sideTextPaint.descent() + sideTextPaint.ascent()) / 2f
-        val sidePadH = (targetSize * 0.014f).coerceAtLeast(3f)
-        val sidePillH = sideTextPaint.textSize + (targetSize * 0.015f).coerceAtLeast(4f)
-        val sideRadius = sidePillH / 2f
-        val maxSidePillW = r * 0.36f
-
-        // 1. Left (near 9 o'clock) -> Live Gowri (transparent box, thin border, clipped to pill)
-        val leftGowriText = data.liveGowriName.trim().ifEmpty { "---" }
-        val leftMeasuredW = sideTextPaint.measureText(leftGowriText)
-        val leftPillW = (leftMeasuredW + sidePadH * 2f).coerceIn(sidePillH * 1.4f, maxSidePillW)
-        val leftCenterX = cx - r * 0.51f
-        val leftRect = RectF(
-            leftCenterX - leftPillW / 2f,
-            cy - sidePillH / 2f,
-            leftCenterX + leftPillW / 2f,
-            cy + sidePillH / 2f
+        // Upper-left live Gowri name
+        liveTextPaint.color = data.liveGowriColor
+        drawClippedRadialPerpendicularItem(
+            canvas = canvas,
+            text = data.liveGowriName.trim().ifEmpty { "---" },
+            cx = cx,
+            cy = cy,
+            radius = upperRadius,
+            angleDeg = 228f,
+            maxWidth = upperItemMaxW,
+            height = upperItemMaxH,
+            yOffset = liveVOffset,
+            paint = liveTextPaint,
+            overrideRotateDeg = -42f
         )
-        canvas.drawRoundRect(leftRect, sideRadius, sideRadius, thinPillStrokePaint)
-        sideTextPaint.color = data.liveGowriColor
-        canvas.save()
-        canvas.clipRect(leftRect.left + sidePadH * 0.5f, leftRect.top, leftRect.right - sidePadH * 0.5f, leftRect.bottom)
-        canvas.drawText(leftGowriText, leftRect.centerX(), leftRect.centerY() - sideVOffset, sideTextPaint)
-        canvas.restore()
 
-        // 2. Right (near 3 o'clock) -> Live Horai (transparent box, thin border, clipped to pill)
-        val rightHoraiText = data.liveHoraiName.trim().ifEmpty { "---" }
-        val rightMeasuredW = sideTextPaint.measureText(rightHoraiText)
-        val rightPillW = (rightMeasuredW + sidePadH * 2f).coerceIn(sidePillH * 1.4f, maxSidePillW)
-        val rightCenterX = cx + r * 0.51f
-        val rightRect = RectF(
-            rightCenterX - rightPillW / 2f,
-            cy - sidePillH / 2f,
-            rightCenterX + rightPillW / 2f,
-            cy + sidePillH / 2f
+        // Upper-right live Horai name
+        liveTextPaint.color = data.liveHoraiColor
+        drawClippedRadialPerpendicularItem(
+            canvas = canvas,
+            text = data.liveHoraiName.trim().ifEmpty { "---" },
+            cx = cx,
+            cy = cy,
+            radius = upperRadius,
+            angleDeg = 312f,
+            maxWidth = upperItemMaxW,
+            height = upperItemMaxH,
+            yOffset = liveVOffset,
+            paint = liveTextPaint,
+            overrideRotateDeg = 42f
         )
-        canvas.drawRoundRect(rightRect, sideRadius, sideRadius, thinPillStrokePaint)
-        sideTextPaint.color = data.liveHoraiColor
-        canvas.save()
-        canvas.clipRect(rightRect.left + sidePadH * 0.5f, rightRect.top, rightRect.right - sidePadH * 0.5f, rightRect.bottom)
-        canvas.drawText(rightHoraiText, rightRect.centerX(), rightRect.centerY() - sideVOffset, sideTextPaint)
-        canvas.restore()
 
-        // 3. Lower-left & lower-right separate name + timing clipped individually per item
+        // 2. Lower zone (Next / Upcoming): smaller than live, individually perpendicular to radius
         val lowerTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#FFD54F")
             textAlign = Paint.Align.CENTER
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-            textSize = (targetSize * 0.031f).coerceIn(8.5f, 13f)
+            textSize = (targetSize * 0.036f).coerceIn(9.5f, 15f)
         }
         val lowerVOffset = (lowerTextPaint.descent() + lowerTextPaint.ascent()) / 2f
-        val lowerRadius = r * 0.58f
-        val lowerItemMaxW = r * 0.24f
-        val lowerItemMaxH = r * 0.26f
+        val lowerRadius = r * 0.57f
+        val lowerItemMaxW = r * 0.27f
+        val lowerItemMaxH = r * 0.27f
 
-        // Lower-left pair ("<time>" at 142 deg, "<name>" at 121 deg)
+        // Lower-left pair: timing (144 deg) + next name (121 deg)
         drawClippedRadialPerpendicularItem(
             canvas = canvas,
             text = data.lowerLeftTime,
             cx = cx,
             cy = cy,
             radius = lowerRadius,
-            angleDeg = 142f,
+            angleDeg = 144f,
             maxWidth = lowerItemMaxW,
             height = lowerItemMaxH,
             yOffset = lowerVOffset,
@@ -504,7 +493,7 @@ object WidgetUpdateHelper {
             paint = lowerTextPaint
         )
 
-        // Lower-right pair ("<name>" at 59 deg, "<time>" at 38 deg)
+        // Lower-right pair: next name (59 deg) + timing (36 deg)
         drawClippedRadialPerpendicularItem(
             canvas = canvas,
             text = data.lowerRightName,
@@ -523,7 +512,7 @@ object WidgetUpdateHelper {
             cx = cx,
             cy = cy,
             radius = lowerRadius,
-            angleDeg = 38f,
+            angleDeg = 36f,
             maxWidth = lowerItemMaxW,
             height = lowerItemMaxH,
             yOffset = lowerVOffset,
@@ -1485,10 +1474,11 @@ object WidgetUpdateHelper {
                     liveHoraiName = horaiLive.currentName,
                     liveHoraiColor = horaiLive.currentColor,
                     lowerLeftTime = horaiLive.currentTimeLabel,
-                    lowerLeftName = horaiLive.nextName,
-                    lowerRightName = gowriLive.nextName,
+                    lowerLeftNextName = gowriLive.nextName,
+                    lowerRightNextName = horaiLive.nextName,
                     lowerRightTime = gowriLive.currentTimeLabel
                 )
+
 
 
                 val compositedHybridDial = render4x4HybridDialBitmap(
