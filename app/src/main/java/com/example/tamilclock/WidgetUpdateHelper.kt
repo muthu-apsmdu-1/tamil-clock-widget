@@ -443,7 +443,7 @@ object WidgetUpdateHelper {
         sideTextPaint.color = data.liveHoraiColor
         canvas.drawText(rightHoraiText, rightRect.centerX(), rightRect.centerY() - sideVOffset, sideTextPaint)
 
-        // 3. Lower-left & lower-right slanted branding text directly on clock face
+        // 3. Lower-left & lower-right next Horai/Gowri + timing (swapped & perpendicular to radial fin)
         val lowerTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#FFD54F")
             textAlign = Paint.Align.CENTER
@@ -451,27 +451,29 @@ object WidgetUpdateHelper {
             textSize = (targetSize * 0.034f).coerceIn(9f, 14f)
         }
         val lowerVOffset = (lowerTextPaint.descent() + lowerTextPaint.ascent()) / 2f
-        val lowerRadius = r * 0.67f
+        val lowerRadius = r * 0.66f
 
-        // Lower-left slanted up-left toward 8 o'clock
-        val leftAngleRad = Math.toRadians(132.0)
-        val leftBrandX = cx + (lowerRadius * Math.cos(leftAngleRad)).toFloat()
-        val leftBrandY = cy + (lowerRadius * Math.sin(leftAngleRad)).toFloat() - lowerVOffset
-        if (data.lowerLeftText.isNotBlank()) {
+        // Lower-left position (~132 deg): receives lowerRightText, perpendicular to radial fin (132 - 90 = +42 deg)
+        val leftAngleDeg = 132f
+        val leftAngleRad = Math.toRadians(leftAngleDeg.toDouble())
+        val leftPosX = cx + (lowerRadius * Math.cos(leftAngleRad)).toFloat()
+        val leftPosY = cy + (lowerRadius * Math.sin(leftAngleRad)).toFloat() - lowerVOffset
+        if (data.lowerRightText.isNotBlank()) {
             canvas.save()
-            canvas.rotate(-35f, leftBrandX, leftBrandY)
-            canvas.drawText(data.lowerLeftText, leftBrandX, leftBrandY, lowerTextPaint)
+            canvas.rotate(leftAngleDeg - 90f, leftPosX, leftPosY)
+            canvas.drawText(data.lowerRightText, leftPosX, leftPosY, lowerTextPaint)
             canvas.restore()
         }
 
-        // Lower-right slanted up-right toward 4 o'clock
-        val rightAngleRad = Math.toRadians(48.0)
-        val rightBrandX = cx + (lowerRadius * Math.cos(rightAngleRad)).toFloat()
-        val rightBrandY = cy + (lowerRadius * Math.sin(rightAngleRad)).toFloat() - lowerVOffset
-        if (data.lowerRightText.isNotBlank()) {
+        // Lower-right position (~48 deg): receives lowerLeftText, perpendicular to radial fin (48 - 90 = -42 deg)
+        val rightAngleDeg = 48f
+        val rightAngleRad = Math.toRadians(rightAngleDeg.toDouble())
+        val rightPosX = cx + (lowerRadius * Math.cos(rightAngleRad)).toFloat()
+        val rightPosY = cy + (lowerRadius * Math.sin(rightAngleRad)).toFloat() - lowerVOffset
+        if (data.lowerLeftText.isNotBlank()) {
             canvas.save()
-            canvas.rotate(35f, rightBrandX, rightBrandY)
-            canvas.drawText(data.lowerRightText, rightBrandX, rightBrandY, lowerTextPaint)
+            canvas.rotate(rightAngleDeg - 90f, rightPosX, rightPosY)
+            canvas.drawText(data.lowerLeftText, rightPosX, rightPosY, lowerTextPaint)
             canvas.restore()
         }
 
