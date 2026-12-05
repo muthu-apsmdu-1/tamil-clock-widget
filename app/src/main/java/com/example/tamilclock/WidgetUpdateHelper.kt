@@ -361,38 +361,50 @@ object WidgetUpdateHelper {
         val lowerRightNextName: String,
         val lowerRightTime: String
     )
-     private fun drawCurvedArcItem(
-        canvas: Canvas,
-        text: String,
-        cx: Float,
-        cy: Float,
-        radius: Float,
-        centerAngleDeg: Float,
-        sweepDeg: Float,
-        verticalCenterOffset: Float,
-        paint: Paint,
-        rotate180: Boolean = false
-    ) {
-        val cleaned = text.trim()
-        if (cleaned.isEmpty()) return
+private fun drawCurvedArcItem(
+    canvas: Canvas,
+    text: String,
+    cx: Float,
+    cy: Float,
+    radius: Float,
+    centerAngleDeg: Float,
+    sweepDeg: Float,
+    verticalCenterOffset: Float,
+    paint: Paint,
+    rotate180: Boolean = false
+) {
+    val cleaned = text.trim()
+    if (cleaned.isEmpty()) return
 
-        val arcPath = Path()
-        val oval = RectF(
-            cx - radius,
-            cy - radius,
-            cx + radius,
-            cy + radius
-        )
+    val arcPath = Path()
+    val oval = RectF(
+        cx - radius,
+        cy - radius,
+        cx + radius,
+        cy + radius
+    )
+
+    val prevAlign = paint.textAlign
+    val vOffset = -verticalCenterOffset
+
+    if (!rotate180) {
+        // Standard clockwise arc around centerAngleDeg
         val startDeg = centerAngleDeg - (sweepDeg / 2f)
         arcPath.addArc(oval, startDeg, sweepDeg)
-
-        val vOffset = if (rotate180) verticalCenterOffset else -verticalCenterOffset
-
-        val prevAlign = paint.textAlign
         paint.textAlign = Paint.Align.CENTER
         canvas.drawTextOnPath(cleaned, arcPath, 0f, vOffset, paint)
-        paint.textAlign = prevAlign
+    } else {
+        // Reversed (counter-clockwise) sweep across lower angles (30°..150°)
+        // so character tops point outward/upright instead of toward the center
+        val startDeg = centerAngleDeg + (sweepDeg / 2f)
+        arcPath.addArc(oval, startDeg, -sweepDeg)
+        paint.textAlign = Paint.Align.CENTER
+        canvas.drawTextOnPath(cleaned, arcPath, 0f, vOffset, paint)
     }
+
+    paint.textAlign = prevAlign
+}
+
 
     private fun render4x4HybridDialBitmap(
         baseDialBitmap: Bitmap?,
