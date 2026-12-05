@@ -62,11 +62,11 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="top|center_horizontal"
-                    android:layout_marginTop="54dp"
+                    android:layout_marginTop="58dp"
                     android:format12Hour="h:mm"
                     android:format24Hour="HH:mm"
                     android:textColor="#00F5D4"
-                    android:textSize="10sp"
+                    android:textSize="12sp"
                     android:textStyle="bold"
                     android:includeFontPadding="false"
                     android:visibility="gone" />
