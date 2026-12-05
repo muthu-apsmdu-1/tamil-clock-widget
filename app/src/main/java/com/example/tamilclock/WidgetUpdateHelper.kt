@@ -347,7 +347,7 @@ object WidgetUpdateHelper {
         return bitmap
     }
 
-    // -------------------------------------------------------------
+     // -------------------------------------------------------------
     // 4x4 HYBRID DIAL OVERLAY (6 ITEMS: 4 NAMES + 2 TIMINGS)
     // -------------------------------------------------------------
 
@@ -362,34 +362,34 @@ object WidgetUpdateHelper {
         val lowerRightTime: String
     )
 
-    private fun drawClippedRadialPerpendicularItem(
+    private fun drawCurvedArcItem(
         canvas: Canvas,
         text: String,
         cx: Float,
         cy: Float,
         radius: Float,
-        angleDeg: Float,
-        maxWidth: Float,
-        height: Float,
-        yOffset: Float,
-        paint: Paint,
-        overrideRotateDeg: Float? = null
+        centerAngleDeg: Float,
+        sweepDeg: Float,
+        verticalCenterOffset: Float,
+        paint: Paint
     ) {
         val cleaned = text.trim()
         if (cleaned.isEmpty()) return
-        val rad = Math.toRadians(angleDeg.toDouble())
-        val x = cx + (radius * Math.cos(rad)).toFloat()
-        val y = cy + (radius * Math.sin(rad)).toFloat()
 
-        val halfW = maxWidth / 2f
-        val halfH = height / 2f
-        val clipRect = RectF(x - halfW, y - halfH, x + halfW, y + halfH)
+        val arcPath = Path()
+        val oval = RectF(
+            cx - radius,
+            cy - radius,
+            cx + radius,
+            cy + radius
+        )
+        val startDeg = centerAngleDeg - (sweepDeg / 2f)
+        arcPath.addArc(oval, startDeg, sweepDeg)
 
-        canvas.save()
-        canvas.clipRect(clipRect)
-        canvas.rotate(overrideRotateDeg ?: (angleDeg - 90f), x, y)
-        canvas.drawText(cleaned, x, y - yOffset, paint)
-        canvas.restore()
+        val prevAlign = paint.textAlign
+        paint.textAlign = Paint.Align.CENTER
+        canvas.drawTextOnPath(cleaned, arcPath, 0f, -verticalCenterOffset, paint)
+        paint.textAlign = prevAlign
     }
 
     private fun render4x4HybridDialBitmap(
@@ -412,112 +412,96 @@ object WidgetUpdateHelper {
         val cy = targetSize / 2f
         val r = targetSize * 0.44f
 
-        // 1. Upper zone (Live): slightly larger text, no pill boxes/borders
+        // 1. Upper zone (Live): curved along upper-left & upper-right arcs
         val liveTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            textAlign = Paint.Align.CENTER
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
             textSize = (targetSize * 0.056f).coerceIn(14f, 24f)
         }
         val liveVOffset = (liveTextPaint.descent() + liveTextPaint.ascent()) / 2f
         val upperRadius = r * 0.54f
-        val upperItemMaxW = r * 0.50f
-        val upperItemMaxH = r * 0.40f
 
-        // Upper-left live Gowri name
+        // Upper-left live Gowri name (220 deg)
         liveTextPaint.color = data.liveGowriColor
-        drawClippedRadialPerpendicularItem(
+        drawCurvedArcItem(
             canvas = canvas,
             text = data.liveGowriName.trim().ifEmpty { "---" },
             cx = cx,
             cy = cy,
             radius = upperRadius,
-            angleDeg = 220f,
-            maxWidth = upperItemMaxW,
-            height = upperItemMaxH,
-            yOffset = liveVOffset,
-            paint = liveTextPaint,
-            overrideRotateDeg = -42f
+            centerAngleDeg = 220f,
+            sweepDeg = 48f,
+            verticalCenterOffset = liveVOffset,
+            paint = liveTextPaint
         )
 
-        // Upper-right live Horai name
+        // Upper-right live Horai name (320 deg)
         liveTextPaint.color = data.liveHoraiColor
-        drawClippedRadialPerpendicularItem(
+        drawCurvedArcItem(
             canvas = canvas,
             text = data.liveHoraiName.trim().ifEmpty { "---" },
             cx = cx,
             cy = cy,
             radius = upperRadius,
-            angleDeg = 320f,
-            maxWidth = upperItemMaxW,
-            height = upperItemMaxH,
-            yOffset = liveVOffset,
-            paint = liveTextPaint,
-            overrideRotateDeg = 42f
+            centerAngleDeg = 320f,
+            sweepDeg = 48f,
+            verticalCenterOffset = liveVOffset,
+            paint = liveTextPaint
         )
 
-        // 2. Lower zone (Next / Upcoming): expanded length for names, compact for timings
+        // 2. Lower zone (Next / Upcoming): curved along lower-left & lower-right arcs
         val lowerTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#FFD54F")
-            textAlign = Paint.Align.CENTER
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
             textSize = (targetSize * 0.043f).coerceIn(11f, 18f)
         }
         val lowerVOffset = (lowerTextPaint.descent() + lowerTextPaint.ascent()) / 2f
         val lowerRadius = r * 0.57f
-        val lowerTimeMaxW = r * 0.28f
-        val lowerTimeMaxH = r * 0.28f
-        val lowerNameMaxW = r * 0.46f
-        val lowerNameMaxH = r * 0.46f
 
         // Lower-left pair: timing (150 deg) + next name (114 deg)
-        drawClippedRadialPerpendicularItem(
+        drawCurvedArcItem(
             canvas = canvas,
             text = data.lowerLeftTime,
             cx = cx,
             cy = cy,
             radius = lowerRadius,
-            angleDeg = 150f,
-            maxWidth = lowerTimeMaxW,
-            height = lowerTimeMaxH,
-            yOffset = lowerVOffset,
+            centerAngleDeg = 150f,
+            sweepDeg = 30f,
+            verticalCenterOffset = lowerVOffset,
             paint = lowerTextPaint
         )
-        drawClippedRadialPerpendicularItem(
+        drawCurvedArcItem(
             canvas = canvas,
             text = data.lowerLeftNextName,
             cx = cx,
             cy = cy,
             radius = lowerRadius,
-            angleDeg = 114f,
-            maxWidth = lowerNameMaxW,
-            height = lowerNameMaxH,
-            yOffset = lowerVOffset,
+            centerAngleDeg = 114f,
+            sweepDeg = 38f,
+            verticalCenterOffset = lowerVOffset,
             paint = lowerTextPaint
         )
 
         // Lower-right pair: next name (66 deg) + timing (30 deg)
-        drawClippedRadialPerpendicularItem(
+        drawCurvedArcItem(
             canvas = canvas,
             text = data.lowerRightNextName,
             cx = cx,
             cy = cy,
             radius = lowerRadius,
-            angleDeg = 66f,
-            maxWidth = lowerNameMaxW,
-            height = lowerNameMaxH,
-            yOffset = lowerVOffset,
+            centerAngleDeg = 66f,
+            sweepDeg = 38f,
+            verticalCenterOffset = lowerVOffset,
             paint = lowerTextPaint
         )
-        drawClippedRadialPerpendicularItem(
+        drawCurvedArcItem(
             canvas = canvas,
             text = data.lowerRightTime,
             cx = cx,
             cy = cy,
             radius = lowerRadius,
-            angleDeg = 30f,
-            maxWidth = lowerTimeMaxW,
-            height = lowerTimeMaxH,
-            yOffset = lowerVOffset,
+            centerAngleDeg = 30f,
+            sweepDeg = 30f,
+            verticalCenterOffset = lowerVOffset,
             paint = lowerTextPaint
         )
 
