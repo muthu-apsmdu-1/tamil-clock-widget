@@ -361,7 +361,7 @@ object WidgetUpdateHelper {
         val lowerRightNextName: String,
         val lowerRightTime: String
     )
-    private fun drawCurvedArcItem(
+     private fun drawCurvedArcItem(
         canvas: Canvas,
         text: String,
         cx: Float,
@@ -376,7 +376,6 @@ object WidgetUpdateHelper {
         val cleaned = text.trim()
         if (cleaned.isEmpty()) return
 
-        val effectiveSweep = if (rotate180) -sweepDeg else sweepDeg
         val arcPath = Path()
         val oval = RectF(
             cx - radius,
@@ -384,20 +383,14 @@ object WidgetUpdateHelper {
             cx + radius,
             cy + radius
         )
-        val startDeg = centerAngleDeg - (effectiveSweep / 2f)
-        arcPath.addArc(oval, startDeg, effectiveSweep)
+        val startDeg = centerAngleDeg - (sweepDeg / 2f)
+        arcPath.addArc(oval, startDeg, sweepDeg)
 
-        val hOffset = if (rotate180) {
-            val arcLen = (radius * Math.toRadians(Math.abs(effectiveSweep).toDouble())).toFloat()
-            arcLen
-        } else {
-            0f
-        }
         val vOffset = if (rotate180) verticalCenterOffset else -verticalCenterOffset
 
         val prevAlign = paint.textAlign
-        paint.textAlign = if (rotate180) Paint.Align.RIGHT else Paint.Align.CENTER
-        canvas.drawTextOnPath(cleaned, arcPath, hOffset, vOffset, paint)
+        paint.textAlign = Paint.Align.CENTER
+        canvas.drawTextOnPath(cleaned, arcPath, 0f, vOffset, paint)
         paint.textAlign = prevAlign
     }
 
@@ -443,7 +436,7 @@ object WidgetUpdateHelper {
             paint = liveTextPaint
         )
 
-        // Upper-right live Horai name (moved slightly clockwise from 320 deg to 332 deg)
+        // Upper-right live Horai name (balanced clockwise at 324 deg, clear of top clock & '3')
         liveTextPaint.color = data.liveHoraiColor
         drawCurvedArcItem(
             canvas = canvas,
@@ -451,13 +444,13 @@ object WidgetUpdateHelper {
             cx = cx,
             cy = cy,
             radius = upperRadius,
-            centerAngleDeg = 332f,
-            sweepDeg = 48f,
+            centerAngleDeg = 324f,
+            sweepDeg = 46f,
             verticalCenterOffset = liveVOffset,
             paint = liveTextPaint
         )
 
-        // 2. Lower zone (Next / Upcoming): rotated 180 deg along lower arcs
+        // 2. Lower zone (Next / Upcoming): centered on lower-left & lower-right arcs
         val lowerTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#FFD54F")
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
@@ -520,7 +513,6 @@ object WidgetUpdateHelper {
 
         return bitmap
     }
-
 
     // -------------------------------------------------------------
     // SINGLE SHARED 3-HAND SET OVER NATIVE ANALOG CLOCK
