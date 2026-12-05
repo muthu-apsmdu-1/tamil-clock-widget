@@ -361,7 +361,6 @@ object WidgetUpdateHelper {
         val lowerRightNextName: String,
         val lowerRightTime: String
     )
-
     private fun drawCurvedArcItem(
         canvas: Canvas,
         text: String,
@@ -371,11 +370,13 @@ object WidgetUpdateHelper {
         centerAngleDeg: Float,
         sweepDeg: Float,
         verticalCenterOffset: Float,
-        paint: Paint
+        paint: Paint,
+        rotate180: Boolean = false
     ) {
         val cleaned = text.trim()
         if (cleaned.isEmpty()) return
 
+        val effectiveSweep = if (rotate180) -sweepDeg else sweepDeg
         val arcPath = Path()
         val oval = RectF(
             cx - radius,
@@ -383,12 +384,20 @@ object WidgetUpdateHelper {
             cx + radius,
             cy + radius
         )
-        val startDeg = centerAngleDeg - (sweepDeg / 2f)
-        arcPath.addArc(oval, startDeg, sweepDeg)
+        val startDeg = centerAngleDeg - (effectiveSweep / 2f)
+        arcPath.addArc(oval, startDeg, effectiveSweep)
+
+        val hOffset = if (rotate180) {
+            val arcLen = (radius * Math.toRadians(Math.abs(effectiveSweep).toDouble())).toFloat()
+            arcLen
+        } else {
+            0f
+        }
+        val vOffset = if (rotate180) verticalCenterOffset else -verticalCenterOffset
 
         val prevAlign = paint.textAlign
-        paint.textAlign = Paint.Align.CENTER
-        canvas.drawTextOnPath(cleaned, arcPath, 0f, -verticalCenterOffset, paint)
+        paint.textAlign = if (rotate180) Paint.Align.RIGHT else Paint.Align.CENTER
+        canvas.drawTextOnPath(cleaned, arcPath, hOffset, vOffset, paint)
         paint.textAlign = prevAlign
     }
 
@@ -434,7 +443,7 @@ object WidgetUpdateHelper {
             paint = liveTextPaint
         )
 
-        // Upper-right live Horai name (320 deg)
+        // Upper-right live Horai name (moved slightly clockwise from 320 deg to 332 deg)
         liveTextPaint.color = data.liveHoraiColor
         drawCurvedArcItem(
             canvas = canvas,
@@ -442,13 +451,13 @@ object WidgetUpdateHelper {
             cx = cx,
             cy = cy,
             radius = upperRadius,
-            centerAngleDeg = 320f,
+            centerAngleDeg = 332f,
             sweepDeg = 48f,
             verticalCenterOffset = liveVOffset,
             paint = liveTextPaint
         )
 
-        // 2. Lower zone (Next / Upcoming): curved along lower-left & lower-right arcs
+        // 2. Lower zone (Next / Upcoming): rotated 180 deg along lower arcs
         val lowerTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#FFD54F")
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
@@ -467,7 +476,8 @@ object WidgetUpdateHelper {
             centerAngleDeg = 150f,
             sweepDeg = 30f,
             verticalCenterOffset = lowerVOffset,
-            paint = lowerTextPaint
+            paint = lowerTextPaint,
+            rotate180 = true
         )
         drawCurvedArcItem(
             canvas = canvas,
@@ -478,7 +488,8 @@ object WidgetUpdateHelper {
             centerAngleDeg = 114f,
             sweepDeg = 38f,
             verticalCenterOffset = lowerVOffset,
-            paint = lowerTextPaint
+            paint = lowerTextPaint,
+            rotate180 = true
         )
 
         // Lower-right pair: next name (66 deg) + timing (30 deg)
@@ -491,7 +502,8 @@ object WidgetUpdateHelper {
             centerAngleDeg = 66f,
             sweepDeg = 38f,
             verticalCenterOffset = lowerVOffset,
-            paint = lowerTextPaint
+            paint = lowerTextPaint,
+            rotate180 = true
         )
         drawCurvedArcItem(
             canvas = canvas,
@@ -502,11 +514,13 @@ object WidgetUpdateHelper {
             centerAngleDeg = 30f,
             sweepDeg = 30f,
             verticalCenterOffset = lowerVOffset,
-            paint = lowerTextPaint
+            paint = lowerTextPaint,
+            rotate180 = true
         )
 
         return bitmap
     }
+
 
     // -------------------------------------------------------------
     // SINGLE SHARED 3-HAND SET OVER NATIVE ANALOG CLOCK
