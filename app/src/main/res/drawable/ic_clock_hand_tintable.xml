@@ -6,34 +6,23 @@
     android:viewportHeight="200"
     android:tint="?attr/colorOnSurface">
 
-    <!-- Hand extending upward from center (100, 100) with hollow upper tip -->
+    <!-- Hand extended to 75 units from pivot center (100, 100) to top apex (y = 25) -->
     <path
         android:fillColor="#FFFFFF"
         android:fillType="evenOdd"
         android:pathData="
-            M 94,54
-            A 6,6 0 0,1 106,54
-            L 106,96
-            L 94,96
+            M 94.2,30.8
+            A 5.8,5.8 0 0,1 105.8,30.8
+            L 105.8,96
+            L 94.2,96
             Z
-            M 96.5,54
-            A 3.5,3.5 0 0,0 103.5,54
-            L 103.5,82
-            A 3.5,3.5 0 0,1 96.5,82
+            M 96.8,30.8
+            A 3.2,3.2 0 0,0 103.2,30.8
+            L 103.2,78
+            A 3.2,3.2 0 0,1 96.8,78
             Z" />
 
-    <!-- Inner U-curve accent below the hollow tip -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="
-            M 97.5,82
-            A 2.5,2.5 0 0,0 102.5,82"
-        android:strokeWidth="1.5"
-        android:strokeColor="#FFFFFF"
-        android:strokeLineCap="round"
-        android:fillAlpha="0" />
-
-    <!-- Circular pivot base at (100, 100) with center hole -->
+    <!-- Hollow circular pivot base (outer ring border only) at (100, 100) -->
     <path
         android:fillColor="#FFFFFF"
         android:fillType="evenOdd"
@@ -41,8 +30,16 @@
             M 100,91.5
             A 8.5,8.5 0 1,0 100.01,91.5
             Z
-            M 100,97.4
-            A 2.6,2.6 0 1,1 100.01,97.4
+            M 100,93.3
+            A 6.7,6.7 0 1,1 100.01,93.3
+            Z" />
+
+    <!-- Small solid dot at center (100, 100) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="
+            M 100,98.3
+            A 1.7,1.7 0 1,0 100.01,98.3
             Z" />
 
 </vector>
