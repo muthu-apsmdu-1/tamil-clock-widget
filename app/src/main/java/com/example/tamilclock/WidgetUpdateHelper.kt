@@ -347,7 +347,7 @@ object WidgetUpdateHelper {
         return bitmap
     }
 
-     // -------------------------------------------------------------
+    // -------------------------------------------------------------
     // 4x4 HYBRID DIAL OVERLAY (6 ITEMS: 4 NAMES + 2 TIMINGS)
     // -------------------------------------------------------------
 
@@ -361,50 +361,47 @@ object WidgetUpdateHelper {
         val lowerRightNextName: String,
         val lowerRightTime: String
     )
-private fun drawCurvedArcItem(
-    canvas: Canvas,
-    text: String,
-    cx: Float,
-    cy: Float,
-    radius: Float,
-    centerAngleDeg: Float,
-    sweepDeg: Float,
-    verticalCenterOffset: Float,
-    paint: Paint,
-    rotate180: Boolean = false
-) {
-    val cleaned = text.trim()
-    if (cleaned.isEmpty()) return
 
-    val arcPath = Path()
-    val oval = RectF(
-        cx - radius,
-        cy - radius,
-        cx + radius,
-        cy + radius
-    )
+    private fun drawCurvedArcItem(
+        canvas: Canvas,
+        text: String,
+        cx: Float,
+        cy: Float,
+        radius: Float,
+        centerAngleDeg: Float,
+        sweepDeg: Float,
+        verticalCenterOffset: Float,
+        paint: Paint,
+        rotate180: Boolean = false
+    ) {
+        val cleaned = text.trim()
+        if (cleaned.isEmpty()) return
 
-    val prevAlign = paint.textAlign
-    val vOffset = -verticalCenterOffset
+        val arcPath = Path()
+        val oval = RectF(
+            cx - radius,
+            cy - radius,
+            cx + radius,
+            cy + radius
+        )
 
-    if (!rotate180) {
-        // Standard clockwise arc around centerAngleDeg
-        val startDeg = centerAngleDeg - (sweepDeg / 2f)
-        arcPath.addArc(oval, startDeg, sweepDeg)
-        paint.textAlign = Paint.Align.CENTER
-        canvas.drawTextOnPath(cleaned, arcPath, 0f, vOffset, paint)
-    } else {
-        // Reversed (counter-clockwise) sweep across lower angles (30°..150°)
-        // so character tops point outward/upright instead of toward the center
-        val startDeg = centerAngleDeg + (sweepDeg / 2f)
-        arcPath.addArc(oval, startDeg, -sweepDeg)
-        paint.textAlign = Paint.Align.CENTER
-        canvas.drawTextOnPath(cleaned, arcPath, 0f, vOffset, paint)
+        val prevAlign = paint.textAlign
+        val vOffset = -verticalCenterOffset
+
+        if (!rotate180) {
+            val startDeg = centerAngleDeg - (sweepDeg / 2f)
+            arcPath.addArc(oval, startDeg, sweepDeg)
+            paint.textAlign = Paint.Align.CENTER
+            canvas.drawTextOnPath(cleaned, arcPath, 0f, vOffset, paint)
+        } else {
+            val startDeg = centerAngleDeg + (sweepDeg / 2f)
+            arcPath.addArc(oval, startDeg, -sweepDeg)
+            paint.textAlign = Paint.Align.CENTER
+            canvas.drawTextOnPath(cleaned, arcPath, 0f, vOffset, paint)
+        }
+
+        paint.textAlign = prevAlign
     }
-
-    paint.textAlign = prevAlign
-}
-
 
     private fun render4x4HybridDialBitmap(
         baseDialBitmap: Bitmap?,
@@ -426,7 +423,6 @@ private fun drawCurvedArcItem(
         val cy = targetSize / 2f
         val r = targetSize * 0.44f
 
-        // 1. Upper zone (Live): curved along upper-left & upper-right arcs
         val liveTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
             textSize = (targetSize * 0.056f).coerceIn(14f, 24f)
@@ -434,7 +430,6 @@ private fun drawCurvedArcItem(
         val liveVOffset = (liveTextPaint.descent() + liveTextPaint.ascent()) / 2f
         val upperRadius = r * 0.54f
 
-        // Upper-left live Gowri name (220 deg)
         liveTextPaint.color = data.liveGowriColor
         drawCurvedArcItem(
             canvas = canvas,
@@ -448,7 +443,6 @@ private fun drawCurvedArcItem(
             paint = liveTextPaint
         )
 
-        // Upper-right live Horai name (balanced clockwise at 324 deg, clear of top clock & '3')
         liveTextPaint.color = data.liveHoraiColor
         drawCurvedArcItem(
             canvas = canvas,
@@ -462,7 +456,6 @@ private fun drawCurvedArcItem(
             paint = liveTextPaint
         )
 
-        // 2. Lower zone (Next / Upcoming): centered on lower-left & lower-right arcs
         val lowerTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#FFD54F")
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
@@ -471,7 +464,6 @@ private fun drawCurvedArcItem(
         val lowerVOffset = (lowerTextPaint.descent() + lowerTextPaint.ascent()) / 2f
         val lowerRadius = r * 0.57f
 
-        // Lower-left pair: timing (150 deg) + next name (114 deg)
         drawCurvedArcItem(
             canvas = canvas,
             text = data.lowerLeftTime,
@@ -497,7 +489,6 @@ private fun drawCurvedArcItem(
             rotate180 = true
         )
 
-        // Lower-right pair: next name (66 deg) + timing (30 deg)
         drawCurvedArcItem(
             canvas = canvas,
             text = data.lowerRightNextName,
@@ -530,58 +521,46 @@ private fun drawCurvedArcItem(
     // SINGLE SHARED 3-HAND SET OVER NATIVE ANALOG CLOCK
     // -------------------------------------------------------------
 
-              ThemeManager.CLOCK_ANALOG_AMOLED_HYBRID -> {
-                val hybridDialBitmap = createScaledDrawableBitmap(
-                    context = context,
-                    drawableResId = R.drawable.clock_face_hybrid,
-                    targetPx = highResDialPx,
-                    tintColor = TEAL_NEON
-                )
-                if (hybridDialBitmap != null) {
-                    views.safeSetImageBitmap(context, "iv_hybrid_dial_bg", hybridDialBitmap)
-                    views.safeSetVisibility(context, "iv_hybrid_dial_bg", View.VISIBLE)
-                }
+    private fun applySingleHandSetToAnalogView(
+        context: Context,
+        views: RemoteViews,
+        analogId: Int,
+        showSecondHand: Boolean,
+        handTintColor: Int? = null,
+        secondHandTintColor: Int? = null
+    ) {
+        if (analogId == 0 || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
 
-                if (analogId != 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    val showHybridSubClock = minBoxPx >= 180
-                    views.safeSetVisibility(context, "container_digital_clock", View.GONE)
-                    views.safeSetVisibility(context, "tv_digital_clock", View.GONE)
-                    views.safeSetVisibility(context, "tv_digital_clock_ampm", View.GONE)
-                    views.safeSetTextColor(context, "tc_hybrid_top_digital", colors.primaryText)
-                    views.safeSetVisibility(
-                        context,
-                        "tc_hybrid_top_digital",
-                        if (showHybridSubClock) View.VISIBLE else View.GONE
-                    )
-                    views.safeSetVisibility(context, "analog_clock_view", View.VISIBLE)
-
-                    applySingleHandSetToAnalogView(
-                        context = context,
-                        views = views,
-                        analogId = analogId,
-                        showSecondHand = true,
-                        handTintColor = TEAL_NEON,
-                        secondHandTintColor = 0xFFFF2D2D.toInt()
-                    )
-                } else {
-                    views.safeSetVisibility(context, "analog_clock_view", View.GONE)
-                    views.safeSetVisibility(context, "tc_hybrid_top_digital", View.GONE)
-                    views.safeSetVisibility(context, "container_digital_clock", View.VISIBLE)
-                    views.safeSetVisibility(context, "tv_digital_clock_ampm", amPmVisibility)
-                    views.safeSetTextColor(context, "tv_digital_clock", TEAL_NEON)
-                    views.safeSetTextColor(context, "tv_digital_clock_ampm", TEAL_NEON)
-                }
+        try {
+            val hourIcon = Icon.createWithResource(
+                context, COMMON_HOUR_HAND_RES
+            ).apply {
+                if (handTintColor != null) setTint(handTintColor)
             }
 
-            else -> {
-                views.safeSetVisibility(context, "container_digital_clock", View.VISIBLE)
-                views.safeSetVisibility(context, "tv_digital_clock_ampm", amPmVisibility)
-                views.safeSetTextColor(context, "tv_digital_clock", colors.primaryText)
-                views.safeSetTextColor(context, "tv_digital_clock_ampm", colors.primaryText)
+            val minuteIcon = Icon.createWithResource(
+                context, COMMON_MINUTE_HAND_RES
+            ).apply {
+                if (handTintColor != null) setTint(handTintColor)
             }
+
+            val secondIcon = if (showSecondHand) {
+                Icon.createWithResource(
+                    context, COMMON_SECOND_HAND_RES
+                ).apply {
+                    if (secondHandTintColor != null) setTint(secondHandTintColor)
+                }
+            } else {
+                null
+            }
+
+            views.setIcon(analogId, "setHourHand", hourIcon)
+            views.setIcon(analogId, "setMinuteHand", minuteIcon)
+            views.setIcon(analogId, "setSecondHand", secondIcon)
+        } catch (e: Exception) {
+            Log.w(TAG, "Unable to apply shared 3-hand set to AnalogClock", e)
         }
     }
-
 
     private fun applyClockFaceToViews(
         context: Context,
@@ -662,8 +641,9 @@ private fun drawCurvedArcItem(
                         context = context,
                         views = views,
                         analogId = analogId,
-                        showSecondHand = false,
-                        handTintColor = colors.primaryText
+                        showSecondHand = true,
+                        handTintColor = colors.primaryText,
+                        secondHandTintColor = 0xFFFF2D2D.toInt()
                     )
                 } else {
                     views.safeSetVisibility(context, "container_digital_clock", View.VISIBLE)
@@ -672,6 +652,7 @@ private fun drawCurvedArcItem(
                     views.safeSetTextColor(context, "tv_digital_clock_ampm", colors.primaryText)
                 }
             }
+
             ThemeManager.CLOCK_ANALOG_AMOLED_WHITE -> {
                 val amoledDialBitmap = createScaledDrawableBitmap(
                     context = context,
@@ -760,7 +741,6 @@ private fun drawCurvedArcItem(
             }
         }
     }
-
 
     // -------------------------------------------------------------
     // PAKSHAM CONVERSION
@@ -1031,6 +1011,109 @@ private fun drawCurvedArcItem(
         }
 
         return spannable
+    }
+
+    private fun applyLiveHoraiGowriToWidget(
+        context: Context,
+        views: RemoteViews,
+        dbHelper: TamilDatabaseHelper,
+        todayKey: String,
+        tomorrowKey: String,
+        resolvedWeekday: String,
+        cal: Calendar,
+        colors: WidgetColorPalette,
+        showDialOverlay: Boolean
+    ) {
+        val liveEnabled = ThemeManager.isLiveHoraiGowriEnabled(context)
+        if (!liveEnabled) {
+            views.safeSetVisibility(context, "tv_widget_live_horai_time_left", View.GONE)
+            views.safeSetVisibility(context, "tv_widget_live_horai_left", View.GONE)
+            views.safeSetVisibility(context, "tv_widget_live_gowri_time_right", View.GONE)
+            views.safeSetVisibility(context, "tv_widget_live_gowri_right", View.GONE)
+            views.safeSetVisibility(context, "tv_widget_horai_gowri_next", View.GONE)
+            return
+        }
+
+        val horaiSchedule = dbHelper.getDynamicHoraiData(todayKey, tomorrowKey, resolvedWeekday)
+        val gowriSchedule = dbHelper.getDynamicGowriData(todayKey, tomorrowKey, resolvedWeekday)
+        val isDark = !colors.isLightWidget
+
+        val horaiLive = resolveLiveSlotFromSlots(
+            daySlots = horaiSchedule.daySlots,
+            nightSlots = horaiSchedule.nightSlots,
+            cal = cal,
+            isDark = isDark,
+            fallbackColor = colors.primaryText
+        )
+        val gowriLive = resolveLiveSlotFromSlots(
+            daySlots = gowriSchedule.daySlots,
+            nightSlots = gowriSchedule.nightSlots,
+            cal = cal,
+            isDark = isDark,
+            fallbackColor = colors.accentColor
+        )
+
+        if (showDialOverlay) {
+            views.safeSetVisibility(context, "tv_widget_live_horai_time_left", View.GONE)
+            views.safeSetVisibility(context, "tv_widget_live_horai_left", View.GONE)
+            views.safeSetVisibility(context, "tv_widget_live_gowri_time_right", View.GONE)
+            views.safeSetVisibility(context, "tv_widget_live_gowri_right", View.GONE)
+            views.safeSetVisibility(context, "tv_widget_horai_gowri_next", View.GONE)
+
+            val hybridBaseDial = createScaledDrawableBitmap(
+                context = context,
+                drawableResId = R.drawable.clock_face_hybrid,
+                targetPx = 360,
+                tintColor = TEAL_NEON
+            )
+
+            val overlayData = DialHoraiGowriOverlayData(
+                liveGowriName = gowriLive.currentName,
+                liveGowriColor = gowriLive.currentColor,
+                liveHoraiName = horaiLive.currentName,
+                liveHoraiColor = horaiLive.currentColor,
+                lowerLeftTime = gowriLive.currentTimeLabel,
+                lowerLeftNextName = gowriLive.nextName,
+                lowerRightNextName = horaiLive.nextName,
+                lowerRightTime = horaiLive.currentTimeLabel
+            )
+
+            val compositedHybridDial = render4x4HybridDialBitmap(
+                baseDialBitmap = hybridBaseDial,
+                fallbackSizePx = 360,
+                data = overlayData,
+                ringStrokeColor = colors.accentColor
+            )
+
+            views.safeSetImageBitmap(context, "iv_hybrid_dial_bg", compositedHybridDial)
+            views.safeSetVisibility(context, "iv_hybrid_dial_bg", View.VISIBLE)
+        } else {
+            views.safeSetText(context, "tv_widget_live_horai_time_left", horaiLive.currentTimeLabel)
+            views.safeSetTextColor(context, "tv_widget_live_horai_time_left", colors.secondaryText)
+            views.safeSetVisibility(context, "tv_widget_live_horai_time_left", View.VISIBLE)
+
+            views.safeSetText(context, "tv_widget_live_horai_left", horaiLive.currentName)
+            views.safeSetTextColor(context, "tv_widget_live_horai_left", horaiLive.currentColor)
+            views.safeSetVisibility(context, "tv_widget_live_horai_left", View.VISIBLE)
+
+            views.safeSetText(context, "tv_widget_live_gowri_time_right", gowriLive.currentTimeLabel)
+            views.safeSetTextColor(context, "tv_widget_live_gowri_time_right", colors.secondaryText)
+            views.safeSetVisibility(context, "tv_widget_live_gowri_time_right", View.VISIBLE)
+
+            views.safeSetText(context, "tv_widget_live_gowri_right", gowriLive.currentName)
+            views.safeSetTextColor(context, "tv_widget_live_gowri_right", gowriLive.currentColor)
+            views.safeSetVisibility(context, "tv_widget_live_gowri_right", View.VISIBLE)
+
+            val nextRow = buildSingleRowNextHoraiGowri(
+                leftTime = horaiLive.nextTimeLabel,
+                nextHoraiName = horaiLive.nextName,
+                nextGowriName = gowriLive.nextName,
+                rightTime = gowriLive.nextTimeLabel
+            )
+            views.safeSetText(context, "tv_widget_horai_gowri_next", nextRow)
+            views.safeSetTextColor(context, "tv_widget_horai_gowri_next", colors.primaryText)
+            views.safeSetVisibility(context, "tv_widget_horai_gowri_next", View.VISIBLE)
+        }
     }
 
     // -------------------------------------------------------------
@@ -1391,12 +1474,30 @@ private fun drawCurvedArcItem(
             clockHeight = 260,
             allowAnalog = true,
             allowNeonPill = false
-        ) { views, _, _, solarDate, data, cal, colors ->
+        ) { views, dbHelper, _, solarDate, data, cal, colors ->
+            val sdfDb = SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH)
+            val todayKey = solarDate.effectiveGregorianDate.ifBlank { sdfDb.format(cal.time) }
+            val tomorrowCal = (cal.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, 1) }
+            val tomorrowKey = sdfDb.format(tomorrowCal.time)
+            val resolvedWeekday = resolveTamilWeekday(solarDate, data, todayKey)
+
+            applyLiveHoraiGowriToWidget(
+                context = context,
+                views = views,
+                dbHelper = dbHelper,
+                todayKey = todayKey,
+                tomorrowKey = tomorrowKey,
+                resolvedWeekday = resolvedWeekday,
+                cal = cal,
+                colors = colors,
+                showDialOverlay = false
+            )
+
             val dateFormat = ThemeManager.getWidgetDateFormat(context)
             views.safeSetText(context, "tv_widget_greg_date", ThemeManager.formatDateByPattern(cal, dateFormat))
             views.safeSetTextColor(context, "tv_widget_greg_date", colors.primaryText)
 
-            views.safeSetText(context, "tv_widget_weekday", resolveTamilWeekday(solarDate, data))
+            views.safeSetText(context, "tv_widget_weekday", resolvedWeekday)
             views.safeSetTextColor(context, "tv_widget_weekday", colors.accentColor)
 
             views.safeSetText(context, "tv_widget_tamil_date", formatTamilMonthDay(solarDate, data))
@@ -1445,70 +1546,23 @@ private fun drawCurvedArcItem(
 
             val sdfDb = SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH)
             val todayKey = solarDate.effectiveGregorianDate.ifBlank { sdfDb.format(cal.time) }
+            val tomorrowCal = (cal.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, 1) }
+            val tomorrowKey = sdfDb.format(tomorrowCal.time)
             val resolvedWeekday = resolveTamilWeekday(solarDate, data, todayKey)
 
-            // Hide outer Horai/Gowri rows on 4x4 so Hybrid renders them inside the dial
-            views.safeSetVisibility(context, "tv_widget_live_horai_time_left", View.GONE)
-            views.safeSetVisibility(context, "tv_widget_live_horai_left", View.GONE)
-            views.safeSetVisibility(context, "tv_widget_live_gowri_time_right", View.GONE)
-            views.safeSetVisibility(context, "tv_widget_live_gowri_right", View.GONE)
-            views.safeSetVisibility(context, "tv_widget_horai_gowri_next", View.GONE)
-
-            val liveEnabled = ThemeManager.isLiveHoraiGowriEnabled(context)
             val isHybridFace = ThemeManager.getClockFace(context) == ThemeManager.CLOCK_ANALOG_AMOLED_HYBRID
 
-            if (liveEnabled && isHybridFace) {
-                val tomorrowCal = (cal.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, 1) }
-                val tomorrowKey = sdfDb.format(tomorrowCal.time)
-
-                val horaiSchedule = dbHelper.getDynamicHoraiData(todayKey, tomorrowKey, resolvedWeekday)
-                val gowriSchedule = dbHelper.getDynamicGowriData(todayKey, tomorrowKey, resolvedWeekday)
-                val isDark = !colors.isLightWidget
-
-                val horaiLive = resolveLiveSlotFromSlots(
-                    daySlots = horaiSchedule.daySlots,
-                    nightSlots = horaiSchedule.nightSlots,
-                    cal = cal,
-                    isDark = isDark,
-                    fallbackColor = colors.primaryText
-                )
-                val gowriLive = resolveLiveSlotFromSlots(
-                    daySlots = gowriSchedule.daySlots,
-                    nightSlots = gowriSchedule.nightSlots,
-                    cal = cal,
-                    isDark = isDark,
-                    fallbackColor = colors.accentColor
-                )
-
-                val hybridBaseDial = createScaledDrawableBitmap(
-                    context = context,
-                    drawableResId = R.drawable.clock_face_hybrid,
-                    targetPx = 360,
-                    tintColor = TEAL_NEON
-                )
-
-              val overlayData = DialHoraiGowriOverlayData(
-                  liveGowriName = gowriLive.currentName,
-                  liveGowriColor = gowriLive.currentColor,
-                  liveHoraiName = horaiLive.currentName,
-                  liveHoraiColor = horaiLive.currentColor,
-                  lowerLeftTime = gowriLive.currentTimeLabel,
-                  lowerLeftNextName = gowriLive.nextName,
-                  lowerRightNextName = horaiLive.nextName,
-                  lowerRightTime = horaiLive.currentTimeLabel
-              )
-
-
-                val compositedHybridDial = render4x4HybridDialBitmap(
-                    baseDialBitmap = hybridBaseDial,
-                    fallbackSizePx = 360,
-                    data = overlayData,
-                    ringStrokeColor = colors.accentColor
-                )
-
-                views.safeSetImageBitmap(context, "iv_hybrid_dial_bg", compositedHybridDial)
-                views.safeSetVisibility(context, "iv_hybrid_dial_bg", View.VISIBLE)
-            }
+            applyLiveHoraiGowriToWidget(
+                context = context,
+                views = views,
+                dbHelper = dbHelper,
+                todayKey = todayKey,
+                tomorrowKey = tomorrowKey,
+                resolvedWeekday = resolvedWeekday,
+                cal = cal,
+                colors = colors,
+                showDialOverlay = isHybridFace
+            )
 
             val dateFormat = ThemeManager.getWidgetDateFormat(context)
             val gregDateText = ThemeManager.formatDateByPattern(cal, dateFormat)
