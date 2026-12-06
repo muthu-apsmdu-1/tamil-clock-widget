@@ -6,17 +6,43 @@
     android:viewportHeight="200"
     android:tint="?attr/colorOnSurface">
 
-    <!-- Straight bar with circular base and center hole -->
+    <!-- Outer vertical arm with rounded top cap -->
     <path
         android:fillColor="#FFFFFF"
         android:fillType="evenOdd"
         android:pathData="
-            M 97.2,92
-            L 97.2,48
-            L 102.8,48
-            L 102.8,92
-            A 8.5,8.5 0 1,1 97.2,92 Z
-            M 100,97.4
-            A 2.6,2.6 0 1,0 100.01,97.4 Z" />
+            M 88,36
+            A 12,12 0 0,1 112,36
+            L 112,130
+            L 88,130
+            Z
+            M 92,36
+            A 8,8 0 0,0 108,36
+            L 108,86
+            A 8,8 0 0,1 92,86
+            Z" />
+
+    <!-- Inner U-curve accent inside the cutout -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="
+            M 94.5,86
+            A 5.5,5.5 0 0,0 105.5,86"
+        android:strokeWidth="2"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:fillAlpha="0" />
+
+    <!-- Circular base with center hole -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="
+            M 100,126
+            A 16,16 0 1,0 100.01,126
+            Z
+            M 100,139.5
+            A 2.5,2.5 0 1,1 100.01,139.5
+            Z" />
 
 </vector>
