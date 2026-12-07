@@ -47,17 +47,10 @@ object WidgetUpdateHelper {
     private val SLOT_CAUTION_DARK = Color.parseColor("#FF5252")
     private val SLOT_CAUTION_LIGHT = Color.parseColor("#B71C1C")
 
-    // Standard 3-hand set (larger clock boxes, e.g. 4x4)
+    // Single shared 3-hand vector set across all widget sizes & analog faces
     private val COMMON_HOUR_HAND_RES = R.drawable.ic_clock_hand_tintable
     private val COMMON_MINUTE_HAND_RES = R.drawable.ic_clock_hand_minute
     private val COMMON_SECOND_HAND_RES = R.drawable.ic_clock_hand_second
-
-    // Compact 3-hand set (smaller clock boxes, e.g. 4x2) to prevent dial overshoot/clipping
-    private val COMPACT_HOUR_HAND_RES = R.drawable.ic_clock_hand_compact
-    private val COMPACT_MINUTE_HAND_RES = R.drawable.ic_clock_hand_minute_compact
-    private val COMPACT_SECOND_HAND_RES = R.drawable.ic_clock_hand_second_compact
-
-    private const val COMPACT_HAND_THRESHOLD_PX = 220
 
     // -------------------------------------------------------------
     // COMMON HELPERS
@@ -354,6 +347,40 @@ object WidgetUpdateHelper {
         return bitmap
     }
 
+    private fun createScaledHandIcon(
+        context: Context,
+        drawableResId: Int,
+        tintColor: Int?,
+        handScaleFactor: Float,
+        sizePx: Int = 240
+    ): Icon? {
+        val clampedScale = handScaleFactor.coerceIn(0.65f, 1.0f)
+        if (clampedScale >= 0.999f) {
+            return Icon.createWithResource(context, drawableResId).apply {
+                if (tintColor != null) setTint(tintColor)
+            }
+        }
+
+        val drawable = ContextCompat.getDrawable(context, drawableResId)?.mutate() ?: return null
+        if (tintColor != null) {
+            DrawableCompat.setTint(drawable, tintColor)
+            DrawableCompat.setTintMode(drawable, PorterDuff.Mode.SRC_IN)
+        }
+
+        val size = sizePx.coerceAtLeast(96)
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val center = size / 2f
+
+        canvas.save()
+        canvas.scale(clampedScale, clampedScale, center, center)
+        drawable.setBounds(0, 0, size, size)
+        drawable.draw(canvas)
+        canvas.restore()
+
+        return Icon.createWithBitmap(bitmap)
+    }
+
     // -------------------------------------------------------------
     // 4x4 HYBRID DIAL OVERLAY (6 ITEMS: 4 NAMES + 2 TIMINGS)
     // -------------------------------------------------------------
@@ -525,7 +552,7 @@ object WidgetUpdateHelper {
     }
 
     // -------------------------------------------------------------
-    // SIZE-AWARE 3-HAND SET OVER NATIVE ANALOG CLOCK
+    // SINGLE SHARED 3-HAND SET SCALED PROPORTIONALLY FOR ANALOG CLOCK
     // -------------------------------------------------------------
 
     private fun applySingleHandSetToAnalogView(
@@ -535,34 +562,32 @@ object WidgetUpdateHelper {
         showSecondHand: Boolean,
         handTintColor: Int? = null,
         secondHandTintColor: Int? = null,
-        clockBoxSizePx: Int = COMPACT_HAND_THRESHOLD_PX
+        handScaleFactor: Float = 1.0f
     ) {
         if (analogId == 0 || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
 
-        val useCompactHands = clockBoxSizePx < COMPACT_HAND_THRESHOLD_PX
-        val hourRes = if (useCompactHands) COMPACT_HOUR_HAND_RES else COMMON_HOUR_HAND_RES
-        val minuteRes = if (useCompactHands) COMPACT_MINUTE_HAND_RES else COMMON_MINUTE_HAND_RES
-        val secondRes = if (useCompactHands) COMPACT_SECOND_HAND_RES else COMMON_SECOND_HAND_RES
-
         try {
-            val hourIcon = Icon.createWithResource(
-                context, hourRes
-            ).apply {
-                if (handTintColor != null) setTint(handTintColor)
-            }
+            val hourIcon = createScaledHandIcon(
+                context = context,
+                drawableResId = COMMON_HOUR_HAND_RES,
+                tintColor = handTintColor,
+                handScaleFactor = handScaleFactor
+            )
 
-            val minuteIcon = Icon.createWithResource(
-                context, minuteRes
-            ).apply {
-                if (handTintColor != null) setTint(handTintColor)
-            }
+            val minuteIcon = createScaledHandIcon(
+                context = context,
+                drawableResId = COMMON_MINUTE_HAND_RES,
+                tintColor = handTintColor,
+                handScaleFactor = handScaleFactor
+            )
 
             val secondIcon = if (showSecondHand) {
-                Icon.createWithResource(
-                    context, secondRes
-                ).apply {
-                    if (secondHandTintColor != null) setTint(secondHandTintColor)
-                }
+                createScaledHandIcon(
+                    context = context,
+                    drawableResId = COMMON_SECOND_HAND_RES,
+                    tintColor = secondHandTintColor,
+                    handScaleFactor = handScaleFactor
+                )
             } else {
                 null
             }
@@ -571,7 +596,7 @@ object WidgetUpdateHelper {
             views.setIcon(analogId, "setMinuteHand", minuteIcon)
             views.setIcon(analogId, "setSecondHand", secondIcon)
         } catch (e: Exception) {
-            Log.w(TAG, "Unable to apply 3-hand set to AnalogClock", e)
+            Log.w(TAG, "Unable to apply shared 3-hand set to AnalogClock", e)
         }
     }
 
@@ -603,6 +628,9 @@ object WidgetUpdateHelper {
         val minBoxPx = minOf(clockBoxW, clockBoxH).coerceAtLeast(80)
 
         val spaceInsetFactor = if (minBoxPx <= 150) 0.84f else 0.90f
+        // Proportionally trim smaller widget boxes (e.g., 4x2) so the single hand set stays inside the dial
+        val handScaleFactor = if (minBoxPx < 220) (spaceInsetFactor * 0.90f) else 1.0f
+
         val targetDialPx = (minBoxPx * spaceInsetFactor).toInt()
             .coerceIn((68f * density).toInt().coerceAtLeast(68), (240f * density).toInt())
             .coerceAtMost(minBoxPx)
@@ -657,7 +685,7 @@ object WidgetUpdateHelper {
                         showSecondHand = true,
                         handTintColor = colors.primaryText,
                         secondHandTintColor = 0xFFFF2D2D.toInt(),
-                        clockBoxSizePx = minBoxPx
+                        handScaleFactor = handScaleFactor
                     )
                 } else {
                     views.safeSetVisibility(context, "container_digital_clock", View.VISIBLE)
@@ -693,7 +721,7 @@ object WidgetUpdateHelper {
                         showSecondHand = true,
                         handTintColor = colors.primaryText,
                         secondHandTintColor = 0xFFFF2D2D.toInt(),
-                        clockBoxSizePx = minBoxPx
+                        handScaleFactor = handScaleFactor
                     )
                 } else {
                     views.safeSetVisibility(context, "analog_clock_view", View.GONE)
@@ -737,7 +765,7 @@ object WidgetUpdateHelper {
                         showSecondHand = true,
                         handTintColor = TEAL_NEON,
                         secondHandTintColor = 0xFFFF2D2D.toInt(),
-                        clockBoxSizePx = minBoxPx
+                        handScaleFactor = handScaleFactor
                     )
                 } else {
                     views.safeSetVisibility(context, "analog_clock_view", View.GONE)
