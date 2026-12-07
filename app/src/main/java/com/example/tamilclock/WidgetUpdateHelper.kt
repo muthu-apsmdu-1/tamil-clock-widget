@@ -554,40 +554,35 @@ object WidgetUpdateHelper {
     // -------------------------------------------------------------
     // SINGLE SHARED 3-HAND SET SCALED PROPORTIONALLY FOR ANALOG CLOCK
     // -------------------------------------------------------------
-
     private fun applySingleHandSetToAnalogView(
         context: Context,
         views: RemoteViews,
         analogId: Int,
         showSecondHand: Boolean,
         handTintColor: Int? = null,
-        secondHandTintColor: Int? = null,
-        handScaleFactor: Float = 1.0f
+        secondHandTintColor: Int? = null
     ) {
         if (analogId == 0 || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
 
         try {
-            val hourIcon = createScaledHandIcon(
-                context = context,
-                drawableResId = COMMON_HOUR_HAND_RES,
-                tintColor = handTintColor,
-                handScaleFactor = handScaleFactor
-            )
+            val hourIcon = Icon.createWithResource(
+                context, COMMON_HOUR_HAND_RES
+            ).apply {
+                if (handTintColor != null) setTint(handTintColor)
+            }
 
-            val minuteIcon = createScaledHandIcon(
-                context = context,
-                drawableResId = COMMON_MINUTE_HAND_RES,
-                tintColor = handTintColor,
-                handScaleFactor = handScaleFactor
-            )
+            val minuteIcon = Icon.createWithResource(
+                context, COMMON_MINUTE_HAND_RES
+            ).apply {
+                if (handTintColor != null) setTint(handTintColor)
+            }
 
             val secondIcon = if (showSecondHand) {
-                createScaledHandIcon(
-                    context = context,
-                    drawableResId = COMMON_SECOND_HAND_RES,
-                    tintColor = secondHandTintColor,
-                    handScaleFactor = handScaleFactor
-                )
+                Icon.createWithResource(
+                    context, COMMON_SECOND_HAND_RES
+                ).apply {
+                    if (secondHandTintColor != null) setTint(secondHandTintColor)
+                }
             } else {
                 null
             }
@@ -599,6 +594,7 @@ object WidgetUpdateHelper {
             Log.w(TAG, "Unable to apply shared 3-hand set to AnalogClock", e)
         }
     }
+
 
     private fun applyClockFaceToViews(
         context: Context,
