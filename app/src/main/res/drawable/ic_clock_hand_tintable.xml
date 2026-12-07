@@ -6,20 +6,20 @@
     android:viewportHeight="200"
     android:tint="?attr/colorOnSurface">
 
-    <!-- Hand with rounded tip, long hollow upper slot, and solid lower bar -->
+    <!-- Slim hand (7.2 units wide, tip apex y=25.5) with 30-unit solid base region (y=70 to 100) -->
     <path
         android:fillColor="#FFFFFF"
         android:fillType="evenOdd"
         android:pathData="
-            M 94.5,31
-            A 5.5,5.5 0 0,1 105.5,31
-            L 105.5,98
-            L 94.5,98
+            M 96.4,29.1
+            A 3.6,3.6 0 0,1 103.6,29.1
+            L 103.6,98
+            L 96.4,98
             Z
-            M 97.2,31
-            A 2.8,2.8 0 0,0 102.8,31
-            L 102.8,74
-            A 2.8,2.8 0 0,1 97.2,74
+            M 98.3,30.8
+            A 1.7,1.7 0 0,1 101.7,30.8
+            L 101.7,68.3
+            A 1.7,1.7 0 0,1 98.3,68.3
             Z" />
 
     <!-- Solid circular pivot at center (100, 100) -->
@@ -27,7 +27,8 @@
         android:fillColor="#FFFFFF"
         android:pathData="
             M 100,92.5
-            A 7.5,7.5 0 1,0 100.01,92.5
+            A 7.5,7.5 0 1,0 100,107.5
+            A 7.5,7.5 0 1,0 100,92.5
             Z" />
 
 </vector>
