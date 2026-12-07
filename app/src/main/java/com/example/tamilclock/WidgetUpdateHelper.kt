@@ -681,7 +681,7 @@ object WidgetUpdateHelper {
                         showSecondHand = true,
                         handTintColor = colors.primaryText,
                         secondHandTintColor = 0xFFFF2D2D.toInt(),
-                        handScaleFactor = handScaleFactor
+        
                     )
                 } else {
                     views.safeSetVisibility(context, "container_digital_clock", View.VISIBLE)
@@ -717,7 +717,7 @@ object WidgetUpdateHelper {
                         showSecondHand = true,
                         handTintColor = colors.primaryText,
                         secondHandTintColor = 0xFFFF2D2D.toInt(),
-                        handScaleFactor = handScaleFactor
+                        
                     )
                 } else {
                     views.safeSetVisibility(context, "analog_clock_view", View.GONE)
@@ -759,9 +759,9 @@ object WidgetUpdateHelper {
                         views = views,
                         analogId = analogId,
                         showSecondHand = true,
-                        handTintColor = TEAL_NEON,
+                        handTintColor = colors.primaryText,
                         secondHandTintColor = 0xFFFF2D2D.toInt(),
-                        handScaleFactor = handScaleFactor
+                        
                     )
                 } else {
                     views.safeSetVisibility(context, "analog_clock_view", View.GONE)
