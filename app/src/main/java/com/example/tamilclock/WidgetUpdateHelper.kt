@@ -360,8 +360,8 @@ object WidgetUpdateHelper {
             DrawableCompat.setTintMode(drawable, PorterDuff.Mode.SRC_IN)
         }
 
-        val clampedRatio = reachRatio.coerceIn(1.50f, 1.0f)
-        if (clampedRatio >= 1.999f) {
+        val clampedRatio = reachRatio.coerceIn(0.95f, 1.0f)
+        if (clampedRatio >= 0.999f) {
             return Icon.createWithResource(context, drawableResId).apply {
                 if (tintColor != null) setTint(tintColor)
             }
