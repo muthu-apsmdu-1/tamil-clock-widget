@@ -585,27 +585,27 @@ private fun buildWidgetHandIcon(
         if (analogId == 0 || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
 
         // 4x2 hands fitting: tailored to smaller 4x2 dial box so hands stay inside ring
-        val reachRatio4x2 = 0.78f
+        
 
         try {
             val hourIcon = buildWidgetHandIcon(
                 context = context,
                 drawableResId = COMMON_HOUR_HAND_RES,
                 tintColor = handTintColor,
-                reachRatio = reachRatio4x2
+                handScale = 1.00f
             )
             val minuteIcon = buildWidgetHandIcon(
                 context = context,
                 drawableResId = COMMON_MINUTE_HAND_RES,
                 tintColor = handTintColor,
-                reachRatio = reachRatio4x2
+                handScale = 1.12f
             )
             val secondIcon = if (showSecondHand) {
                 buildWidgetHandIcon(
                     context = context,
                     drawableResId = COMMON_SECOND_HAND_RES,
                     tintColor = secondHandTintColor,
-                    reachRatio = reachRatio4x2
+                    handScale = 1.15f
                 )
             } else {
                 null
@@ -787,27 +787,27 @@ private fun buildWidgetHandIcon(
         if (analogId == 0 || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
 
         // 4x4 hands fitting: tailored to larger 4x4 dial box
-        val reachRatio4x4 = 0.86f
+
 
         try {
             val hourIcon = buildWidgetHandIcon(
                 context = context,
                 drawableResId = COMMON_HOUR_HAND_RES,
                 tintColor = handTintColor,
-                reachRatio = reachRatio4x4
+                handScale = 1.00f
             )
             val minuteIcon = buildWidgetHandIcon(
                 context = context,
                 drawableResId = COMMON_MINUTE_HAND_RES,
                 tintColor = handTintColor,
-                reachRatio = reachRatio4x4
+                handScale = 1.12f
             )
             val secondIcon = if (showSecondHand) {
                 buildWidgetHandIcon(
                     context = context,
                     drawableResId = COMMON_SECOND_HAND_RES,
                     tintColor = secondHandTintColor,
-                    reachRatio = reachRatio4x4
+                    handScale = 1.15f
                 )
             } else {
                 null
