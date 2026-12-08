@@ -592,20 +592,20 @@ private fun buildWidgetHandIcon(
                 context = context,
                 drawableResId = COMMON_HOUR_HAND_RES,
                 tintColor = handTintColor,
-                handScale = 1.15f
+                handScale = 1.00f
             )
             val minuteIcon = buildWidgetHandIcon(
                 context = context,
                 drawableResId = COMMON_MINUTE_HAND_RES,
                 tintColor = handTintColor,
-                handScale = 1.15f
+                handScale = 1.00f
             )
             val secondIcon = if (showSecondHand) {
                 buildWidgetHandIcon(
                     context = context,
                     drawableResId = COMMON_SECOND_HAND_RES,
                     tintColor = secondHandTintColor,
-                    handScale = 1.15f
+                    handScale = 1.00f
                 )
             } else {
                 null
