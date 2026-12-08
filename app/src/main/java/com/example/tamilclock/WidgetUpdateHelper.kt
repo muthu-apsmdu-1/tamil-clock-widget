@@ -360,7 +360,7 @@ object WidgetUpdateHelper {
             DrawableCompat.setTintMode(drawable, PorterDuff.Mode.SRC_IN)
         }
 
-        val clampedRatio = reachRatio.coerceIn(0.95f, 1.0f)
+        val clampedRatio = reachRatio.coerceIn(0.50f, 1.0f)
         if (clampedRatio >= 0.999f) {
             return Icon.createWithResource(context, drawableResId).apply {
                 if (tintColor != null) setTint(tintColor)
@@ -562,7 +562,7 @@ object WidgetUpdateHelper {
         if (analogId == 0 || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
 
         // 4x2 hands fitting: tailored to smaller 4x2 dial box so hands stay inside ring
-        val reachRatio4x2 = 0.95f
+        val reachRatio4x2 = 0.78f
 
         try {
             val hourIcon = buildWidgetHandIcon(
@@ -764,7 +764,7 @@ object WidgetUpdateHelper {
         if (analogId == 0 || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
 
         // 4x4 hands fitting: tailored to larger 4x4 dial box
-        val reachRatio4x4 = 0.95f
+        val reachRatio4x4 = 0.86f
 
         try {
             val hourIcon = buildWidgetHandIcon(
