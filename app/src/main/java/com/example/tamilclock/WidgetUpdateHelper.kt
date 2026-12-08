@@ -53,7 +53,7 @@ object WidgetUpdateHelper {
     private val COMMON_SECOND_HAND_RES = R.drawable.ic_clock_hand_second
 
     // -------------------------------------------------------------
-    // COMMON    HELPERS
+    // COMMON HELPERS
     // -------------------------------------------------------------
 
     private fun getPendingIntent(context: Context): PendingIntent {
