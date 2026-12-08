@@ -347,35 +347,58 @@ object WidgetUpdateHelper {
         return bitmap
     }
 
-    private fun buildWidgetHandIcon(
-        context: Context,
-        drawableResId: Int,
-        tintColor: Int?,
-        reachRatio: Float,
-        canvasSizePx: Int = 240
-    ): Icon? {
-        val drawable = ContextCompat.getDrawable(context, drawableResId)?.mutate() ?: return null
-        if (tintColor != null) {
-            DrawableCompat.setTint(drawable, tintColor)
-            DrawableCompat.setTintMode(drawable, PorterDuff.Mode.SRC_IN)
-        }
 
-        val clampedRatio = reachRatio.coerceIn(0.95f, 1.0f)
-        if (clampedRatio >= 0.999f) {
-            return Icon.createWithResource(context, drawableResId).apply {
-                if (tintColor != null) setTint(tintColor)
-            }
-        }
+private fun buildWidgetHandIcon(
+    context: Context,
+    drawableResId: Int,
+    tintColor: Int?,
+    handScale: Float,
+    canvasSizePx: Int = 400
+): Icon? {
 
-        val size = canvasSizePx.coerceAtLeast(120)
-        val insetPx = ((size * (1f - clampedRatio)) / 2f).toInt().coerceAtLeast(0)
-        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        drawable.setBounds(insetPx, insetPx, size - insetPx, size - insetPx)
-        drawable.draw(canvas)
+    val drawable =
+        ContextCompat.getDrawable(context, drawableResId)
+            ?.mutate() ?: return null
 
-        return Icon.createWithBitmap(bitmap)
+    if (tintColor != null) {
+        DrawableCompat.setTint(drawable, tintColor)
+        DrawableCompat.setTintMode(
+            drawable,
+            PorterDuff.Mode.SRC_IN
+        )
     }
+
+    val size = canvasSizePx.coerceAtLeast(200)
+    val center = size / 2f
+
+    val bitmap = Bitmap.createBitmap(
+        size,
+        size,
+        Bitmap.Config.ARGB_8888
+    )
+
+    val canvas = Canvas(bitmap)
+
+    drawable.setBounds(0, 0, size, size)
+
+    val scale = handScale.coerceIn(1.0f, 1.20f)
+
+    canvas.save()
+
+    // Enlarge around the clock's central pivot.
+    canvas.scale(
+        scale,
+        scale,
+        center,
+        center
+    )
+
+    drawable.draw(canvas)
+
+    canvas.restore()
+
+    return Icon.createWithBitmap(bitmap)
+}
 
     // -------------------------------------------------------------
     // 4x4 HYBRID DIAL OVERLAY (6 ITEMS: 4 NAMES + 2 TIMINGS)
