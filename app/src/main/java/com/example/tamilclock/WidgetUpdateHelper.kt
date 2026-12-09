@@ -30,6 +30,7 @@ import androidx.core.graphics.drawable.DrawableCompat
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import android.graphics.Matrix
 
 object WidgetUpdateHelper {
 
@@ -348,12 +349,13 @@ object WidgetUpdateHelper {
     }
 
 
+
 private fun buildWidgetHandIcon(
     context: Context,
     drawableResId: Int,
     tintColor: Int?,
     handScale: Float,
-    canvasSizePx: Int = 600
+    canvasSizePx: Int = 400
 ): Icon? {
 
     val drawable =
@@ -371,34 +373,47 @@ private fun buildWidgetHandIcon(
     val size = canvasSizePx.coerceAtLeast(200)
     val center = size / 2f
 
-    val bitmap = Bitmap.createBitmap(
+    // Render original vector first.
+    val source = Bitmap.createBitmap(
         size,
         size,
         Bitmap.Config.ARGB_8888
     )
 
-    val canvas = Canvas(bitmap)
-
+    val sourceCanvas = Canvas(source)
     drawable.setBounds(0, 0, size, size)
+    drawable.draw(sourceCanvas)
 
-    val scale = handScale.coerceIn(1.0f, 1.20f)
-
-    canvas.save()
-
-    // Enlarge around the clock's central pivot.
-    canvas.scale(
-        scale,
-        scale,
-        center,
-        center
+    // Transform around the central pivot.
+    val output = Bitmap.createBitmap(
+        size,
+        size,
+        Bitmap.Config.ARGB_8888
     )
 
-    drawable.draw(canvas)
+    val outputCanvas = Canvas(output)
+    val matrix = Matrix().apply {
+        setScale(
+            handScale.coerceIn(1.0f, 1.20f),
+            handScale.coerceIn(1.0f, 1.20f),
+            center,
+            center
+        )
+    }
 
-    canvas.restore()
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
 
-    return Icon.createWithBitmap(bitmap)
+    outputCanvas.drawBitmap(
+        source,
+        matrix,
+        paint
+    )
+
+    source.recycle()
+
+    return Icon.createWithBitmap(output)
 }
+
 
     // -------------------------------------------------------------
     // 4x4 HYBRID DIAL OVERLAY (6 ITEMS: 4 NAMES + 2 TIMINGS)
