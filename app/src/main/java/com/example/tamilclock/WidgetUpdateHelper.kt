@@ -355,7 +355,7 @@ private fun buildWidgetHandIcon(
     drawableResId: Int,
     tintColor: Int?,
     handScale: Float,
-    canvasSizePx: Int = 400
+    canvasSizePx: Int = 500
 ): Icon? {
 
     val drawable =
@@ -607,7 +607,7 @@ private fun buildWidgetHandIcon(
                 context = context,
                 drawableResId = COMMON_HOUR_HAND_RES,
                 tintColor = handTintColor,
-                handScale = 0.80f
+                handScale = 0.65f
             )
             val minuteIcon = buildWidgetHandIcon(
                 context = context,
@@ -620,7 +620,7 @@ private fun buildWidgetHandIcon(
                     context = context,
                     drawableResId = COMMON_SECOND_HAND_RES,
                     tintColor = secondHandTintColor,
-                    handScale = 0.80f
+                    handScale = 0.95f
                 )
             } else {
                 null
@@ -809,20 +809,20 @@ private fun buildWidgetHandIcon(
                 context = context,
                 drawableResId = COMMON_HOUR_HAND_RES,
                 tintColor = handTintColor,
-                handScale = 1.19f
+                handScale = 0.85f
             )
             val minuteIcon = buildWidgetHandIcon(
                 context = context,
                 drawableResId = COMMON_MINUTE_HAND_RES,
                 tintColor = handTintColor,
-                handScale = 1.19f
+                handScale = 1.00f
             )
             val secondIcon = if (showSecondHand) {
                 buildWidgetHandIcon(
                     context = context,
                     drawableResId = COMMON_SECOND_HAND_RES,
                     tintColor = secondHandTintColor,
-                    handScale = 1.19f
+                    handScale = 1.15f
                 )
             } else {
                 null
