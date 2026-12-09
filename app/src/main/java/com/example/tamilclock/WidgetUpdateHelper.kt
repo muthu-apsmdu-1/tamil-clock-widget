@@ -394,8 +394,8 @@ private fun buildWidgetHandIcon(
     val outputCanvas = Canvas(output)
     val matrix = Matrix().apply {
         setScale(
-            handScale.coerceIn(1.0f, 1.20f),
-            handScale.coerceIn(1.0f, 1.20f),
+            handScale.coerceIn(0.5f, 1.50f),
+            handScale.coerceIn(0.5f, 1.50f),
             center,
             center
         )
