@@ -354,7 +354,7 @@ private fun buildWidgetHandIcon(
     context: Context,
     drawableResId: Int,
     tintColor: Int?,
-    canvasSizePx: Int = 500
+    canvasSizePx: Int
 ): Icon? {
 
     val drawable =
@@ -379,7 +379,30 @@ private fun buildWidgetHandIcon(
 
     val canvas = Canvas(bitmap)
 
-    drawable.setBounds(0, 0, size, size)
+    val originalWidth = drawable.intrinsicWidth
+        .takeIf { it > 0 } ?: 200
+
+    val originalHeight = drawable.intrinsicHeight
+        .takeIf { it > 0 } ?: 200
+
+    val scale = minOf(
+        size.toFloat() / originalWidth,
+        size.toFloat() / originalHeight
+    )
+
+    val renderedWidth = (originalWidth * scale).toInt()
+    val renderedHeight = (originalHeight * scale).toInt()
+
+    val left = (size - renderedWidth) / 2
+    val top = (size - renderedHeight) / 2
+
+    drawable.setBounds(
+        left,
+        top,
+        left + renderedWidth,
+        top + renderedHeight
+    )
+
     drawable.draw(canvas)
 
     return Icon.createWithBitmap(bitmap)
