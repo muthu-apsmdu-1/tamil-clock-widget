@@ -354,7 +354,6 @@ private fun buildWidgetHandIcon(
     context: Context,
     drawableResId: Int,
     tintColor: Int?,
-    handScale: Float,
     canvasSizePx: Int = 500
 ): Icon? {
 
@@ -371,49 +370,20 @@ private fun buildWidgetHandIcon(
     }
 
     val size = canvasSizePx.coerceAtLeast(200)
-    val center = size / 2f
 
-    // Render original vector first.
-    val source = Bitmap.createBitmap(
+    val bitmap = Bitmap.createBitmap(
         size,
         size,
         Bitmap.Config.ARGB_8888
     )
 
-    val sourceCanvas = Canvas(source)
+    val canvas = Canvas(bitmap)
+
     drawable.setBounds(0, 0, size, size)
-    drawable.draw(sourceCanvas)
+    drawable.draw(canvas)
 
-    // Transform around the central pivot.
-    val output = Bitmap.createBitmap(
-        size,
-        size,
-        Bitmap.Config.ARGB_8888
-    )
-
-    val outputCanvas = Canvas(output)
-    val matrix = Matrix().apply {
-        setScale(
-            handScale.coerceIn(0.5f, 1.50f),
-            handScale.coerceIn(0.5f, 1.50f),
-            center,
-            center
-        )
-    }
-
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-
-    outputCanvas.drawBitmap(
-        source,
-        matrix,
-        paint
-    )
-
-    source.recycle()
-
-    return Icon.createWithBitmap(output)
+    return Icon.createWithBitmap(bitmap)
 }
-
 
     // -------------------------------------------------------------
     // 4x4 HYBRID DIAL OVERLAY (6 ITEMS: 4 NAMES + 2 TIMINGS)
@@ -607,20 +577,20 @@ private fun buildWidgetHandIcon(
                 context = context,
                 drawableResId = COMMON_HOUR_HAND_RES,
                 tintColor = handTintColor,
-                handScale = 1.15f
+    
             )
             val minuteIcon = buildWidgetHandIcon(
                 context = context,
                 drawableResId = COMMON_MINUTE_HAND_RES,
                 tintColor = handTintColor,
-                handScale = 1.15f
+                
             )
             val secondIcon = if (showSecondHand) {
                 buildWidgetHandIcon(
                     context = context,
                     drawableResId = COMMON_SECOND_HAND_RES,
                     tintColor = secondHandTintColor,
-                    handScale = 1.15f
+                    
                 )
             } else {
                 null
@@ -809,20 +779,20 @@ private fun buildWidgetHandIcon(
                 context = context,
                 drawableResId = COMMON_HOUR_HAND_RES,
                 tintColor = handTintColor,
-                handScale = 1.15f
+                
             )
             val minuteIcon = buildWidgetHandIcon(
                 context = context,
                 drawableResId = COMMON_MINUTE_HAND_RES,
                 tintColor = handTintColor,
-                handScale = 1.15f
+                
             )
             val secondIcon = if (showSecondHand) {
                 buildWidgetHandIcon(
                     context = context,
                     drawableResId = COMMON_SECOND_HAND_RES,
                     tintColor = secondHandTintColor,
-                    handScale = 1.15f
+                    
                 )
             } else {
                 null
