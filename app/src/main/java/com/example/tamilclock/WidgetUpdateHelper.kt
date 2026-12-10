@@ -582,50 +582,50 @@ private fun buildWidgetHandIcon(
     // 4x2 WIDGET: CLOCKFACE FITTING + HANDS FITTING
     // -------------------------------------------------------------
 
-    private fun apply4x2HandsToAnalogView(
-        context: Context,
-        views: RemoteViews,
-        analogId: Int,
-        showSecondHand: Boolean,
-        handTintColor: Int,
-        secondHandTintColor: Int
-    ) {
-        if (analogId == 0 || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+private fun apply4x2HandsToAnalogView(
+    context: Context,
+    views: RemoteViews,
+    analogId: Int,
+    showSecondHand: Boolean,
+    handTintColor: Int,
+    secondHandTintColor: Int
+) {
+    if (analogId == 0 || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
 
-        // 4x2 hands fitting: tailored to smaller 4x2 dial box so hands stay inside ring
-        
+    // 4x2 hands fitting: tailored to smaller 4x2 dial box so hands stay inside ring
+    val dialCanvasSizePx = 280
 
-        try {
-            val hourIcon = buildWidgetHandIcon(
+    try {
+        val hourIcon = buildWidgetHandIcon(
+            context = context,
+            drawableResId = COMMON_HOUR_HAND_RES,
+            tintColor = handTintColor,
+            canvasSizePx = dialCanvasSizePx
+        )
+        val minuteIcon = buildWidgetHandIcon(
+            context = context,
+            drawableResId = COMMON_MINUTE_HAND_RES,
+            tintColor = handTintColor,
+            canvasSizePx = dialCanvasSizePx
+        )
+        val secondIcon = if (showSecondHand) {
+            buildWidgetHandIcon(
                 context = context,
-                drawableResId = COMMON_HOUR_HAND_RES,
-                tintColor = handTintColor,
-    
+                drawableResId = COMMON_SECOND_HAND_RES,
+                tintColor = secondHandTintColor,
+                canvasSizePx = dialCanvasSizePx
             )
-            val minuteIcon = buildWidgetHandIcon(
-                context = context,
-                drawableResId = COMMON_MINUTE_HAND_RES,
-                tintColor = handTintColor,
-                
-            )
-            val secondIcon = if (showSecondHand) {
-                buildWidgetHandIcon(
-                    context = context,
-                    drawableResId = COMMON_SECOND_HAND_RES,
-                    tintColor = secondHandTintColor,
-                    
-                )
-            } else {
-                null
-            }
-
-            views.setIcon(analogId, "setHourHand", hourIcon)
-            views.setIcon(analogId, "setMinuteHand", minuteIcon)
-            views.setIcon(analogId, "setSecondHand", secondIcon)
-        } catch (e: Exception) {
-            Log.w(TAG, "Unable to apply 4x2 hands to AnalogClock", e)
+        } else {
+            null
         }
+
+        views.setIcon(analogId, "setHourHand", hourIcon)
+        views.setIcon(analogId, "setMinuteHand", minuteIcon)
+        views.setIcon(analogId, "setSecondHand", secondIcon)
+    } catch (e: Exception) {
+        Log.w(TAG, "Unable to apply 4x2 hands to AnalogClock", e)
     }
+}
 
     private fun apply4x2ClockFaceAndHands(
         context: Context,
@@ -785,49 +785,50 @@ private fun buildWidgetHandIcon(
     // -------------------------------------------------------------
 
     private fun apply4x4HandsToAnalogView(
-        context: Context,
-        views: RemoteViews,
-        analogId: Int,
-        showSecondHand: Boolean,
-        handTintColor: Int,
-        secondHandTintColor: Int
-    ) {
-        if (analogId == 0 || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+    context: Context,
+    views: RemoteViews,
+    analogId: Int,
+    showSecondHand: Boolean,
+    handTintColor: Int,
+    secondHandTintColor: Int
+) {
+    if (analogId == 0 || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
 
-        // 4x4 hands fitting: tailored to larger 4x4 dial box
+    // 4x4 hands fitting: tailored to larger 4x4 dial box
+    val dialCanvasSizePx = 500
 
-
-        try {
-            val hourIcon = buildWidgetHandIcon(
+    try {
+        val hourIcon = buildWidgetHandIcon(
+            context = context,
+            drawableResId = COMMON_HOUR_HAND_RES,
+            tintColor = handTintColor,
+            canvasSizePx = dialCanvasSizePx
+        )
+        val minuteIcon = buildWidgetHandIcon(
+            context = context,
+            drawableResId = COMMON_MINUTE_HAND_RES,
+            tintColor = handTintColor,
+            canvasSizePx = dialCanvasSizePx
+        )
+        val secondIcon = if (showSecondHand) {
+            buildWidgetHandIcon(
                 context = context,
-                drawableResId = COMMON_HOUR_HAND_RES,
-                tintColor = handTintColor,
-                
+                drawableResId = COMMON_SECOND_HAND_RES,
+                tintColor = secondHandTintColor,
+                canvasSizePx = dialCanvasSizePx
             )
-            val minuteIcon = buildWidgetHandIcon(
-                context = context,
-                drawableResId = COMMON_MINUTE_HAND_RES,
-                tintColor = handTintColor,
-                
-            )
-            val secondIcon = if (showSecondHand) {
-                buildWidgetHandIcon(
-                    context = context,
-                    drawableResId = COMMON_SECOND_HAND_RES,
-                    tintColor = secondHandTintColor,
-                    
-                )
-            } else {
-                null
-            }
-
-            views.setIcon(analogId, "setHourHand", hourIcon)
-            views.setIcon(analogId, "setMinuteHand", minuteIcon)
-            views.setIcon(analogId, "setSecondHand", secondIcon)
-        } catch (e: Exception) {
-            Log.w(TAG, "Unable to apply 4x4 hands to AnalogClock", e)
+        } else {
+            null
         }
+
+        views.setIcon(analogId, "setHourHand", hourIcon)
+        views.setIcon(analogId, "setMinuteHand", minuteIcon)
+        views.setIcon(analogId, "setSecondHand", secondIcon)
+    } catch (e: Exception) {
+        Log.w(TAG, "Unable to apply 4x4 hands to AnalogClock", e)
     }
+}
+
 
     private fun apply4x4ClockFaceAndHands(
         context: Context,
