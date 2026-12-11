@@ -53,10 +53,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:layout_gravity="center"
-                    android:padding="10dp"
+                    android:padding="2dp"
                     android:dial="@android:color/transparent"
                     android:visibility="gone" />
-
 
                 <!-- Hybrid Digital Time -->
                 <TextClock
