@@ -406,29 +406,14 @@ object WidgetUpdateHelper {
 
     private fun resolveDynamicHandCanvasPx(
         context: Context,
-        manager: AppWidgetManager,
-        widgetId: Int?,
-        fallbackBoxW: Int,
-        fallbackBoxH: Int,
+        clockBoxW: Int,
+        clockBoxH: Int,
         dialFraction: Float
     ): Int {
         val density = context.resources.displayMetrics.density
-        val options = widgetId?.let { manager.getAppWidgetOptions(it) }
-
-        val widthPx = options
-            ?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
-            ?.takeIf { it > 0 }
-            ?.let { it * density }
-            ?: (fallbackBoxW * density)
-
-        val heightPx = options
-            ?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0)
-            ?.takeIf { it > 0 }
-            ?.let { it * density }
-            ?: (fallbackBoxH * density)
-
-        val boxSidePx = minOf(widthPx, heightPx).coerceAtLeast(80f * density)
-        return (boxSidePx * dialFraction).toInt().coerceAtLeast(1)
+        val minBoxPx = minOf(clockBoxW, clockBoxH).coerceAtLeast(80)
+        val scaledBoxPx = minBoxPx * density
+        return (scaledBoxPx * dialFraction).toInt().coerceAtLeast(1)
     }
 
     private fun applyHandsToAnalogView(
@@ -670,13 +655,13 @@ object WidgetUpdateHelper {
         val highResDialPx4x2 = (targetDialPx4x2 * 1.5f).toInt().coerceIn(160, 300)
 
         val handCanvasPx4x2 = resolveDynamicHandCanvasPx(
-            context = context,
-            manager = manager,
-            widgetId = widgetId,
-            fallbackBoxW = clockBoxW,
-            fallbackBoxH = clockBoxH,
-            dialFraction = insetFactor4x2
-        )
+        context = context,
+        clockBoxW = clockBoxW,
+        clockBoxH = clockBoxH,
+        dialFraction = insetFactor4x2
+    )
+
+
 
         val analogId = views.findId(context, "analog_clock_view")
 
@@ -837,13 +822,12 @@ object WidgetUpdateHelper {
         val highResDialPx4x4 = (targetDialPx4x4 * 1.5f).toInt().coerceIn(180, 340)
 
         val handCanvasPx4x4 = resolveDynamicHandCanvasPx(
-            context = context,
-            manager = manager,
-            widgetId = widgetId,
-            fallbackBoxW = clockBoxW,
-            fallbackBoxH = clockBoxH,
-            dialFraction = insetFactor4x4
-        )
+        context = context,
+        clockBoxW = clockBoxW,
+        clockBoxH = clockBoxH,
+        dialFraction = insetFactor4x4
+    )
+
 
         val analogId = views.findId(context, "analog_clock_view")
 
