@@ -5,14 +5,14 @@
     android:viewportWidth="200"
     android:viewportHeight="200">
 
-    <!-- Lean, lengthy red seconds hand with small counter-weight tail -->
+    <!-- Lean red seconds hand with balanced counter-weight tail -->
     <path
         android:fillColor="#FF2D2D"
         android:pathData="
-            M 99.3,12
-            A 0.7,0.7 0 0,1 100.7,12
-            L 100.7,114
-            A 0.7,0.7 0 0,1 99.3,114
+            M 99.3,12.7
+            A 0.7,0.7 0 0,1 100.7,12.7
+            L 100.7,111.3
+            A 0.7,0.7 0 0,1 99.3,111.3
             Z" />
 
     <!-- Solid rounded pivot base at center (100, 100) -->
