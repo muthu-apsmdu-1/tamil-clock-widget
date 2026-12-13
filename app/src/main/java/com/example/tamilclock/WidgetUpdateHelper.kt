@@ -406,6 +406,18 @@ object WidgetUpdateHelper {
         return Icon.createWithBitmap(bitmap)
     }
 
+    private fun resolveDynamicHandCanvasPx(
+        context: Context,
+        clockBoxW: Int,
+        clockBoxH: Int,
+        dialFraction: Float
+    ): Int {
+        val density = context.resources.displayMetrics.density
+        val minBoxPx = minOf(clockBoxW, clockBoxH).coerceAtLeast(1)
+        val scaledBoxPx = minBoxPx * density
+        return (scaledBoxPx * dialFraction).toInt().coerceAtLeast(1)
+    }
+
     private fun applyHandsToAnalogView(
         context: Context,
         views: RemoteViews,
@@ -694,7 +706,8 @@ object WidgetUpdateHelper {
                         showSecondHand = true,
                         handTintColor = colors.primaryText,
                         secondHandTintColor = 0xFFFF2D2D.toInt(),
-                        canvasSizePx = handCanvasPx4x2
+                        canvasSizePx = handCanvasPx4x2,
+                        handReachRatio = insetFactor4x2
                     )
                 } else {
                     views.safeSetVisibility(context, "container_digital_clock", View.VISIBLE)
@@ -728,7 +741,8 @@ object WidgetUpdateHelper {
                         showSecondHand = true,
                         handTintColor = colors.primaryText,
                         secondHandTintColor = 0xFFFF2D2D.toInt(),
-                        canvasSizePx = handCanvasPx4x2
+                        canvasSizePx = handCanvasPx4x2,
+                        handReachRatio = insetFactor4x2
                     )
                 } else {
                     views.safeSetVisibility(context, "analog_clock_view", View.GONE)
@@ -765,7 +779,8 @@ object WidgetUpdateHelper {
                         showSecondHand = true,
                         handTintColor = TEAL_NEON,
                         secondHandTintColor = 0xFFFF2D2D.toInt(),
-                        canvasSizePx = handCanvasPx4x2
+                        canvasSizePx = handCanvasPx4x2,
+                        handReachRatio = insetFactor4x2
                     )
                 } else {
                     views.safeSetVisibility(context, "analog_clock_view", View.GONE)
@@ -857,7 +872,8 @@ object WidgetUpdateHelper {
                         showSecondHand = true,
                         handTintColor = colors.primaryText,
                         secondHandTintColor = 0xFFFF2D2D.toInt(),
-                        canvasSizePx = handCanvasPx4x4
+                        canvasSizePx = handCanvasPx4x4,
+                        handReachRatio = insetFactor4x4
                     )
                 } else {
                     views.safeSetVisibility(context, "container_digital_clock", View.VISIBLE)
@@ -891,7 +907,8 @@ object WidgetUpdateHelper {
                         showSecondHand = true,
                         handTintColor = colors.primaryText,
                         secondHandTintColor = 0xFFFF2D2D.toInt(),
-                        canvasSizePx = handCanvasPx4x4
+                        canvasSizePx = handCanvasPx4x4,
+                        handReachRatio = insetFactor4x4
                     )
                 } else {
                     views.safeSetVisibility(context, "analog_clock_view", View.GONE)
@@ -930,7 +947,8 @@ object WidgetUpdateHelper {
                         showSecondHand = true,
                         handTintColor = TEAL_NEON,
                         secondHandTintColor = 0xFFFF2D2D.toInt(),
-                        canvasSizePx = handCanvasPx4x4
+                        canvasSizePx = handCanvasPx4x4,
+                        handReachRatio = insetFactor4x4
                     )
                 } else {
                     views.safeSetVisibility(context, "analog_clock_view", View.GONE)
