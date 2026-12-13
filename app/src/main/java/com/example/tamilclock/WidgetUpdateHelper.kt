@@ -543,7 +543,7 @@ object WidgetUpdateHelper {
 
         val liveTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-            textSize = (targetSize * 0.056f).coerceIn(14f, 24f)
+            textSize = (targetSize * 0.064f).coerceIn(15f, 27f)
         }
         val liveVOffset = (liveTextPaint.descent() + liveTextPaint.ascent()) / 2f
         val upperRadius = r * 0.54f
@@ -577,7 +577,7 @@ object WidgetUpdateHelper {
         val lowerTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#FFD54F")
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-            textSize = (targetSize * 0.043f).coerceIn(11f, 18f)
+            textSize = (targetSize * 0.049f).coerceIn(12f, 21f)
         }
         val lowerVOffset = (lowerTextPaint.descent() + lowerTextPaint.ascent()) / 2f
         val lowerRadius = r * 0.57f
@@ -634,6 +634,7 @@ object WidgetUpdateHelper {
 
         return bitmap
     }
+
 
     // -------------------------------------------------------------
     // 4x2 WIDGET: CLOCKFACE FITTING + HANDS FITTING
