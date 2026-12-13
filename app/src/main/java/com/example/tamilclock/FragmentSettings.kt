@@ -43,7 +43,7 @@ class FragmentSettings : Fragment() {
     private var tvWidgetOpacityVal: TextView? = null
     private var seekBarOpacity: SeekBar? = null
 
-    // N Date Format Selector Boxes
+    // Date Format Selector Boxes
     private var boxDateFmtDash: FrameLayout? = null
     private var tvDateFmtDash: TextView? = null
     private var boxDateFmtText: FrameLayout? = null
@@ -96,6 +96,7 @@ class FragmentSettings : Fragment() {
     private var tvLblWidgetPreview: TextView? = null
     private var framePreviewWrapper: FrameLayout? = null
     private var ivPreviewWidgetBg: ImageView? = null
+    private var ivPreviewClockFace: ImageView? = null
     private var tvPreviewTitle: TextView? = null
     private var tvPreviewSub: TextView? = null
 
@@ -229,6 +230,7 @@ class FragmentSettings : Fragment() {
         tvLblWidgetPreview = null
         framePreviewWrapper = null
         ivPreviewWidgetBg = null
+        ivPreviewClockFace = null
         tvPreviewTitle = null
         tvPreviewSub = null
 
@@ -307,6 +309,7 @@ class FragmentSettings : Fragment() {
         tvLblWidgetPreview = view.findViewById(R.id.tv_lbl_widget_preview)
         framePreviewWrapper = view.findViewById(R.id.frame_preview_wrapper)
         ivPreviewWidgetBg = view.findViewById(R.id.iv_preview_widget_bg)
+        ivPreviewClockFace = view.findViewById(R.id.iv_preview_clock_face)
         tvPreviewTitle = view.findViewById(R.id.tv_preview_title)
         tvPreviewSub = view.findViewById(R.id.tv_preview_sub)
     }
@@ -354,31 +357,25 @@ class FragmentSettings : Fragment() {
     private fun renderAppBoxes() {
         val context = context ?: return
         val currentAppBg = ThemeManager.getAppBackgroundColor(context)
+        val borderColor = ContextCompat.getColor(context, R.color.settings_card_border)
 
         appBoxes.forEach { (hex, triple) ->
             val (container, text, tick) = triple
             val isSelected = hex.equals(currentAppBg, ignoreCase = true)
             val baseColor = Color.parseColor(hex)
             val isDarkCard = hex == ThemeManager.APP_COLOR_AMOLED_BLACK || hex == ThemeManager.APP_COLOR_MIDNIGHT_VIOLET
-            val contentColor = if (isDarkCard) Color.WHITE else Color.parseColor("#2C1A14")
+            val contentColor = if (isDarkCard) Color.WHITE else Color.parseColor("#1C1B1F")
 
             text.setTextColor(contentColor)
             tick.setTextColor(contentColor)
             tick.visibility = if (isSelected) View.VISIBLE else View.GONE
 
-            val drawable = GradientDrawable().apply {
+            container.background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = 14f * context.resources.displayMetrics.density
                 setColor(baseColor)
-                if (isSelected) {
-                    val strokeColor = ContextCompat.getColor(context, R.color.selection_gold_indicator)
-                    setStroke(6, strokeColor)
-                } else {
-                    val borderColor = ContextCompat.getColor(context, R.color.settings_card_border)
-                    setStroke(2, borderColor)
-                }
+                setStroke(2, borderColor)
             }
-            container.background = drawable
         }
     }
 
@@ -432,6 +429,7 @@ class FragmentSettings : Fragment() {
     private fun renderPresetBoxes() {
         val context = context ?: return
         val currentPreset = ThemeManager.getSelectedPreset(context)
+        val borderColor = ContextCompat.getColor(context, R.color.settings_card_border)
 
         presetBoxes.forEach { (preset, triple) ->
             val (container, text, tick) = triple
@@ -444,19 +442,12 @@ class FragmentSettings : Fragment() {
             tick.setTextColor(accentColor)
             tick.visibility = if (isSelected) View.VISIBLE else View.GONE
 
-            val drawable = GradientDrawable().apply {
+            container.background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = 16f * context.resources.displayMetrics.density
                 setColor(bgColor)
-                if (isSelected) {
-                    val strokeColor = ContextCompat.getColor(context, R.color.selection_gold_indicator)
-                    setStroke(6, strokeColor)
-                } else {
-                    val borderColor = ContextCompat.getColor(context, R.color.settings_card_border)
-                    setStroke(2, borderColor)
-                }
+                setStroke(2, borderColor)
             }
-            container.background = drawable
         }
     }
 
@@ -506,6 +497,7 @@ class FragmentSettings : Fragment() {
             if (ThemeManager.isAnalogClockSelected(c)) {
                 ThemeManager.saveClockFace(c, ThemeManager.CLOCK_DIGITAL_CLASSIC)
                 renderClockStyleSwitcher()
+                updateWidgetPreview()
                 debounceWidgetUpdate()
             }
         }
@@ -514,6 +506,7 @@ class FragmentSettings : Fragment() {
             if (!ThemeManager.isAnalogClockSelected(c)) {
                 ThemeManager.saveClockFace(c, ThemeManager.CLOCK_ANALOG_AMOLED_WHITE)
                 renderClockStyleSwitcher()
+                updateWidgetPreview()
                 debounceWidgetUpdate()
             }
         }
@@ -522,12 +515,14 @@ class FragmentSettings : Fragment() {
             val c = context ?: return@setOnClickListener
             ThemeManager.saveClockFace(c, ThemeManager.CLOCK_DIGITAL_CLASSIC)
             renderClockStyleSwitcher()
+            updateWidgetPreview()
             debounceWidgetUpdate()
         }
         cardDigitalNeon?.setOnClickListener {
             val c = context ?: return@setOnClickListener
             ThemeManager.saveClockFace(c, ThemeManager.CLOCK_DIGITAL_AMOLED_NEON)
             renderClockStyleSwitcher()
+            updateWidgetPreview()
             debounceWidgetUpdate()
         }
 
@@ -535,18 +530,21 @@ class FragmentSettings : Fragment() {
             val c = context ?: return@setOnClickListener
             ThemeManager.saveClockFace(c, ThemeManager.CLOCK_ANALOG_CLASSIC)
             renderClockStyleSwitcher()
+            updateWidgetPreview()
             debounceWidgetUpdate()
         }
         cardAnalogWhite?.setOnClickListener {
             val c = context ?: return@setOnClickListener
             ThemeManager.saveClockFace(c, ThemeManager.CLOCK_ANALOG_AMOLED_WHITE)
             renderClockStyleSwitcher()
+            updateWidgetPreview()
             debounceWidgetUpdate()
         }
         cardAnalogHybrid?.setOnClickListener {
             val c = context ?: return@setOnClickListener
             ThemeManager.saveClockFace(c, ThemeManager.CLOCK_ANALOG_AMOLED_HYBRID)
             renderClockStyleSwitcher()
+            updateWidgetPreview()
             debounceWidgetUpdate()
         }
 
@@ -565,30 +563,27 @@ class FragmentSettings : Fragment() {
                 currentBg == ThemeManager.APP_COLOR_MIDNIGHT_VIOLET
 
         val borderCol = ContextCompat.getColor(context, R.color.settings_card_border)
-        val goldCol = palette.accentGold
-        val bgCol = palette.cardBackground
+        val neutralCardBg = if (isDark) Color.parseColor("#18181A") else Color.parseColor("#FFFFFF")
         val textCol = if (isDark) Color.WHITE else palette.primaryHeader
+        val tickCol = if (isDark) palette.accentGold else palette.primaryHeader
 
-        fun stylePill(box: FrameLayout?, tv: TextView?, selected: Boolean) {
+        fun stylePill(box: FrameLayout?, tv: TextView?, tick: TextView? = null, selected: Boolean) {
             box?.background = GradientDrawable().apply {
                 cornerRadius = 12f * density
-                setColor(if (selected) goldCol else bgCol)
-                setStroke(2, if (selected) goldCol else borderCol)
+                setColor(neutralCardBg)
+                setStroke(2, borderCol)
             }
-            tv?.setTextColor(if (selected) Color.BLACK else textCol)
+            tv?.setTextColor(textCol)
+            tick?.setTextColor(tickCol)
+            tick?.visibility = if (selected) View.VISIBLE else View.GONE
         }
 
-        stylePill(boxDateFmtDash, tvDateFmtDash, dateFmt == ThemeManager.DATE_FORMAT_DASH)
-        stylePill(boxDateFmtText, tvDateFmtText, dateFmt == ThemeManager.DATE_FORMAT_TEXT)
-        stylePill(boxDateFmtSlash, tvDateFmtSlash, dateFmt == ThemeManager.DATE_FORMAT_SLASH)
+        stylePill(boxDateFmtDash, tvDateFmtDash, null, dateFmt == ThemeManager.DATE_FORMAT_DASH)
+        stylePill(boxDateFmtText, tvDateFmtText, null, dateFmt == ThemeManager.DATE_FORMAT_TEXT)
+        stylePill(boxDateFmtSlash, tvDateFmtSlash, null, dateFmt == ThemeManager.DATE_FORMAT_SLASH)
 
-        stylePill(boxClockDigital, tvClockDigital, !isAnalog)
-        tickClockDigital?.setTextColor(Color.BLACK)
-        tickClockDigital?.visibility = if (!isAnalog) View.VISIBLE else View.GONE
-
-        stylePill(boxClockAnalog, tvClockAnalog, isAnalog)
-        tickClockAnalog?.setTextColor(Color.BLACK)
-        tickClockAnalog?.visibility = if (isAnalog) View.VISIBLE else View.GONE
+        stylePill(boxClockDigital, tvClockDigital, tickClockDigital, !isAnalog)
+        stylePill(boxClockAnalog, tvClockAnalog, tickClockAnalog, isAnalog)
 
         groupDigitalFaces?.visibility = if (!isAnalog) View.VISIBLE else View.GONE
         groupAnalogFaces?.visibility = if (isAnalog) View.VISIBLE else View.GONE
@@ -596,10 +591,12 @@ class FragmentSettings : Fragment() {
         fun styleFaceCard(card: LinearLayout?, label: TextView?, selected: Boolean) {
             card?.background = GradientDrawable().apply {
                 cornerRadius = 14f * density
-                setColor(if (selected) Color.parseColor("#28B26A00") else bgCol)
-                setStroke(if (selected) 5 else 2, if (selected) goldCol else borderCol)
+                setColor(neutralCardBg)
+                setStroke(2, borderCol)
             }
-            label?.setTextColor(if (selected) goldCol else textCol)
+            label?.setTextColor(textCol)
+            val cleanBase = label?.text?.toString()?.removePrefix("✓ ")?.trim().orEmpty()
+            label?.text = if (selected) "✓ $cleanBase" else cleanBase
         }
 
         styleFaceCard(cardDigitalClassic, tvLabelDigitalClassic, activeFace == ThemeManager.CLOCK_DIGITAL_CLASSIC)
@@ -647,7 +644,7 @@ class FragmentSettings : Fragment() {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 val clamped = progress.coerceIn(0, 100)
                 tvWidgetOpacityVal?.text = "$clamped%"
-                tvPreviewSub?.text = "நேரலை மாதிரி • $clamped%"
+                tvPreviewSub?.text = "மாதிரி • $clamped%"
                 updateLiveSliderBackground()
 
                 if (fromUser) {
@@ -668,19 +665,25 @@ class FragmentSettings : Fragment() {
 
     private fun updateLiveSliderBackground() {
         val context = context ?: return
-        val themeConfig = ThemeManager.getActiveTheme(context)
+        val palette = ThemeManager.getThemePalette(context)
+        val currentBg = ThemeManager.getAppBackgroundColor(context)
+        val isDark = currentBg == ThemeManager.APP_COLOR_AMOLED_BLACK ||
+                currentBg == ThemeManager.APP_COLOR_MIDNIGHT_VIOLET
         val density = context.resources.displayMetrics.density
 
-        val alphaInt = ((themeConfig.opacityPercent / 100f).coerceIn(0.15f, 1f) * 255).toInt()
-        val baseBg = themeConfig.resolvedBackgroundColor
-        val liveColor = Color.argb(alphaInt, Color.red(baseBg), Color.green(baseBg), Color.blue(baseBg))
+        val textCol = if (isDark) Color.WHITE else palette.primaryHeader
+        val valueCol = if (isDark) palette.accentGold else palette.primaryHeader
+        tvLblWidgetOpacity?.setTextColor(textCol)
+        tvWidgetOpacityVal?.setTextColor(valueCol)
 
-        val bg = GradientDrawable().apply {
+        val cardBg = if (isDark) Color.parseColor("#18181A") else Color.parseColor("#FFFFFF")
+        val borderCol = ContextCompat.getColor(context, R.color.settings_card_border)
+
+        cardSliderCapsule?.background = GradientDrawable().apply {
             cornerRadius = 16f * density
-            setColor(liveColor)
-            setStroke(2, themeConfig.accentColor)
+            setColor(cardBg)
+            setStroke(2, borderCol)
         }
-        cardSliderCapsule?.background = bg
     }
 
     // -------------------------------------------------------------
@@ -706,10 +709,13 @@ class FragmentSettings : Fragment() {
         val isDark = currentBg == ThemeManager.APP_COLOR_AMOLED_BLACK ||
                 currentBg == ThemeManager.APP_COLOR_MIDNIGHT_VIOLET
         val normalTextCol = if (isDark) Color.WHITE else palette.primaryHeader
+        val tickCol = if (isDark) palette.accentGold else palette.primaryHeader
+
+        tvCountElements4x2?.setTextColor(tickCol)
 
         astrologicalOptions.forEachIndexed { index, (key, label) ->
             val isSelected = currentSet.contains(key)
-            val row = createTableRow(context, label, isSelected, palette.accentGold, normalTextCol, density) {
+            val row = createTableRow(context, label, isSelected, tickCol, normalTextCol, density) {
                 if (!isSelected) {
                     if (currentSet.size >= 3) {
                         Toast.makeText(
@@ -776,10 +782,13 @@ class FragmentSettings : Fragment() {
         val isDark = currentBg == ThemeManager.APP_COLOR_AMOLED_BLACK ||
                 currentBg == ThemeManager.APP_COLOR_MIDNIGHT_VIOLET
         val normalTextCol = if (isDark) Color.WHITE else palette.primaryHeader
+        val tickCol = if (isDark) palette.accentGold else palette.primaryHeader
+
+        tvCountElements4x4?.setTextColor(tickCol)
 
         singleRow4x4Options.forEachIndexed { index, (key, label) ->
             val isSelected = selectedList.contains(key)
-            val row = createTableRow(context, label, isSelected, palette.accentGold, normalTextCol, density) {
+            val row = createTableRow(context, label, isSelected, tickCol, normalTextCol, density) {
                 if (!isSelected) {
                     if (selectedList.size >= 3) {
                         Toast.makeText(
@@ -826,7 +835,7 @@ class FragmentSettings : Fragment() {
         context: Context,
         label: String,
         isSelected: Boolean,
-        accentColor: Int,
+        tickColor: Int,
         normalTextColor: Int,
         density: Float,
         onClick: () -> Unit
@@ -837,10 +846,7 @@ class FragmentSettings : Fragment() {
             setPadding((12 * density).toInt(), (10 * density).toInt(), (12 * density).toInt(), (10 * density).toInt())
             isClickable = true
             isFocusable = true
-            background = GradientDrawable().apply {
-                cornerRadius = 8f * density
-                setColor(if (isSelected) Color.parseColor("#18B26A00") else Color.TRANSPARENT)
-            }
+            setBackgroundColor(Color.TRANSPARENT)
             setOnClickListener { onClick() }
         }
 
@@ -848,8 +854,8 @@ class FragmentSettings : Fragment() {
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             text = label
             textSize = 13.5f
-            setTextColor(if (isSelected) accentColor else normalTextColor)
-            if (isSelected) setTypeface(typeface, Typeface.BOLD)
+            setTextColor(normalTextColor)
+            setTypeface(typeface, Typeface.NORMAL)
         }
         rowLayout.addView(tvLabel)
 
@@ -860,7 +866,7 @@ class FragmentSettings : Fragment() {
             )
             text = "✓"
             textSize = 15f
-            setTextColor(accentColor)
+            setTextColor(tickColor)
             setTypeface(typeface, Typeface.BOLD)
             visibility = if (isSelected) View.VISIBLE else View.INVISIBLE
         }
@@ -896,7 +902,7 @@ class FragmentSettings : Fragment() {
                 currentBg == ThemeManager.APP_COLOR_MIDNIGHT_VIOLET
 
         rootScrollView?.setBackgroundColor(palette.pageBackground)
-        framePreviewWrapper?.setBackgroundColor(palette.cardBackground)
+        framePreviewWrapper?.setBackgroundColor(Color.TRANSPARENT)
 
         val headingColor = if (isDark) Color.WHITE else palette.primaryHeader
         val labelColor = if (isDark) Color.WHITE else palette.secondaryHeader
@@ -934,17 +940,30 @@ class FragmentSettings : Fragment() {
     private fun updateWidgetPreview() {
         val context = context ?: return
         val themeConfig = ThemeManager.getActiveTheme(context)
-        val bgBitmap = WidgetUpdateHelper.createWidgetBackgroundBitmap(context, 480, 140, themeConfig)
-        ivPreviewWidgetBg?.setImageBitmap(bgBitmap)
+        val opacityFraction = (themeConfig.opacityPercent / 100f).coerceIn(0f, 1f)
 
         val isLightCanvas = themeConfig.preset == ThemeManager.Preset.PORCELAIN_BLUE ||
                 themeConfig.preset == ThemeManager.Preset.PORCELAIN_RED ||
                 themeConfig.preset == ThemeManager.Preset.MIDNIGHT_GOLD
 
-        val previewTextColor = if (isLightCanvas) themeConfig.accentColor else Color.WHITE
-        val previewSubColor = if (isLightCanvas) Color.parseColor("#424242") else themeConfig.accentColor
+        val contrastTextColor = if (isLightCanvas) themeConfig.accentColor else Color.WHITE
+        val contrastSubColor = if (isLightCanvas) Color.parseColor("#2B2B2B") else Color.parseColor("#E0E0E0")
 
-        tvPreviewTitle?.setTextColor(previewTextColor)
-        tvPreviewSub?.setTextColor(previewSubColor)
+        val bgBitmap = WidgetUpdateHelper.createWidgetBackgroundBitmap(context, 480, 140, themeConfig)
+        ivPreviewWidgetBg?.setImageBitmap(bgBitmap)
+        ivPreviewWidgetBg?.alpha = opacityFraction
+
+        val activeFace = ThemeManager.getClockFace(context)
+        val clockThumb = ClockFaceRenderer.createSettingsButtonThumbnail(context, activeFace)
+        ivPreviewClockFace?.setImageBitmap(clockThumb)
+        ivPreviewClockFace?.visibility = if (clockThumb != null) View.VISIBLE else View.GONE
+
+        tvPreviewTitle?.setTextColor(contrastTextColor)
+        tvPreviewSub?.text = "மாதிரி • ${themeConfig.opacityPercent}%"
+        tvPreviewSub?.setTextColor(contrastSubColor)
+
+        framePreviewWrapper?.animate()?.cancel()
+        framePreviewWrapper?.alpha = 0.72f
+        framePreviewWrapper?.animate()?.alpha(1f)?.setDuration(180L)?.start()
     }
 }
