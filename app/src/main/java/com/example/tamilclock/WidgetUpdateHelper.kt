@@ -350,7 +350,8 @@ object WidgetUpdateHelper {
         context: Context,
         drawableResId: Int,
         tintColor: Int?,
-        canvasSizePx: Int
+        canvasSizePx: Int,
+        handInsetFraction: Float = 0.70f
     ): Icon? {
         val drawable =
             ContextCompat.getDrawable(context, drawableResId)
@@ -380,9 +381,10 @@ object WidgetUpdateHelper {
         val originalHeight = drawable.intrinsicHeight
             .takeIf { it > 0 } ?: size
 
+        val fittedBoxPx = (size * handInsetFraction).coerceAtLeast(1f)
         val scale = minOf(
-            size.toFloat() / originalWidth,
-            size.toFloat() / originalHeight
+            fittedBoxPx / originalWidth,
+            fittedBoxPx / originalHeight
         )
 
         val renderedWidth = (originalWidth * scale).toInt()
@@ -403,18 +405,6 @@ object WidgetUpdateHelper {
         return Icon.createWithBitmap(bitmap)
     }
 
-    private fun resolveDynamicHandCanvasPx(
-        context: Context,
-        clockBoxW: Int,
-        clockBoxH: Int,
-        dialFraction: Float
-    ): Int {
-        val density = context.resources.displayMetrics.density
-        val minBoxPx = minOf(clockBoxW, clockBoxH).coerceAtLeast(1)
-        val scaledBoxPx = minBoxPx * density
-        return (scaledBoxPx * dialFraction).toInt().coerceAtLeast(1)
-    }
-
     private fun applyHandsToAnalogView(
         context: Context,
         views: RemoteViews,
@@ -422,7 +412,8 @@ object WidgetUpdateHelper {
         showSecondHand: Boolean,
         handTintColor: Int,
         secondHandTintColor: Int,
-        canvasSizePx: Int
+        canvasSizePx: Int,
+        handInsetFraction: Float = 0.70f
     ) {
         if (analogId == 0 || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
 
@@ -431,20 +422,23 @@ object WidgetUpdateHelper {
                 context = context,
                 drawableResId = COMMON_HOUR_HAND_RES,
                 tintColor = handTintColor,
-                canvasSizePx = canvasSizePx
+                canvasSizePx = canvasSizePx,
+                handInsetFraction = handInsetFraction
             )
             val minuteIcon = buildWidgetHandIcon(
                 context = context,
                 drawableResId = COMMON_MINUTE_HAND_RES,
                 tintColor = handTintColor,
-                canvasSizePx = canvasSizePx
+                canvasSizePx = canvasSizePx,
+                handInsetFraction = handInsetFraction
             )
             val secondIcon = if (showSecondHand) {
                 buildWidgetHandIcon(
                     context = context,
                     drawableResId = COMMON_SECOND_HAND_RES,
                     tintColor = secondHandTintColor,
-                    canvasSizePx = canvasSizePx
+                    canvasSizePx = canvasSizePx,
+                    handInsetFraction = handInsetFraction
                 )
             } else {
                 null
@@ -457,6 +451,7 @@ object WidgetUpdateHelper {
             Log.w(TAG, "Unable to apply hands to AnalogClock", e)
         }
     }
+
 
 
     // -------------------------------------------------------------
@@ -537,7 +532,7 @@ object WidgetUpdateHelper {
 
         val liveTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-            textSize = (targetSize * 0.064f).coerceIn(15f, 27f)
+            textSize = (targetSize * 0.078f).coerceIn(16f, 30f)
         }
         val liveVOffset = (liveTextPaint.descent() + liveTextPaint.ascent()) / 2f
         val upperRadius = r * 0.54f
@@ -571,7 +566,7 @@ object WidgetUpdateHelper {
         val lowerTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#FFD54F")
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-            textSize = (targetSize * 0.049f).coerceIn(12f, 21f)
+            textSize = (targetSize * 0.064f).coerceIn(15f, 27f)
         }
         val lowerVOffset = (lowerTextPaint.descent() + lowerTextPaint.ascent()) / 2f
         val lowerRadius = r * 0.57f
@@ -649,7 +644,7 @@ object WidgetUpdateHelper {
 
         val density = context.resources.displayMetrics.density
         val minBoxPx4x2 = minOf(clockBoxW, clockBoxH).coerceAtLeast(1)
-        val insetFactor4x2 = 0.84f
+        val insetFactor4x2 = 0.68f
         val targetDialPx4x2 = (minBoxPx4x2 * insetFactor4x2).toInt().coerceAtLeast(1)
         val highResDialPx4x2 = (targetDialPx4x2 * 1.5f * density).toInt().coerceAtLeast(1)
 
@@ -812,7 +807,7 @@ object WidgetUpdateHelper {
 
         val density = context.resources.displayMetrics.density
         val minBoxPx4x4 = minOf(clockBoxW, clockBoxH).coerceAtLeast(1)
-        val insetFactor4x4 = 0.90f
+        val insetFactor4x4 = 0.84f
         val targetDialPx4x4 = (minBoxPx4x4 * insetFactor4x4).toInt().coerceAtLeast(1)
         val highResDialPx4x4 = (targetDialPx4x4 * 1.5f * density).toInt().coerceAtLeast(1)
 
