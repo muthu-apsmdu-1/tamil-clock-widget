@@ -404,6 +404,18 @@ object WidgetUpdateHelper {
 
         return Icon.createWithBitmap(bitmap)
     }
+        
+    private fun resolveDynamicHandCanvasPx(
+        context: Context,
+        clockBoxW: Int,
+        clockBoxH: Int,
+        dialFraction: Float
+    ): Int {
+        val density = context.resources.displayMetrics.density
+        val minBoxPx = minOf(clockBoxW, clockBoxH).coerceAtLeast(1)
+        val scaledBoxPx = minBoxPx * density
+        return (scaledBoxPx * dialFraction).toInt().coerceAtLeast(1)
+    }
 
     private fun applyHandsToAnalogView(
         context: Context,
