@@ -327,7 +327,7 @@ object WidgetUpdateHelper {
             DrawableCompat.setTintMode(drawable, tintMode)
         }
 
-        val size = targetPx.coerceAtLeast(48)
+        val size = targetPx.coerceAtLeast(1)
 
         val bitmap = Bitmap.createBitmap(
             size,
@@ -411,7 +411,7 @@ object WidgetUpdateHelper {
         dialFraction: Float
     ): Int {
         val density = context.resources.displayMetrics.density
-        val minBoxPx = minOf(clockBoxW, clockBoxH).coerceAtLeast(80)
+        val minBoxPx = minOf(clockBoxW, clockBoxH).coerceAtLeast(1)
         val scaledBoxPx = minBoxPx * density
         return (scaledBoxPx * dialFraction).toInt().coerceAtLeast(1)
     }
@@ -521,7 +521,7 @@ object WidgetUpdateHelper {
         data: DialHoraiGowriOverlayData,
         ringStrokeColor: Int
     ): Bitmap {
-        val targetSize = (baseDialBitmap?.width ?: fallbackSizePx).coerceAtLeast(240)
+        val targetSize = (baseDialBitmap?.width ?: fallbackSizePx).coerceAtLeast(1)
         val bitmap = Bitmap.createBitmap(targetSize, targetSize, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
 
@@ -647,21 +647,17 @@ object WidgetUpdateHelper {
         val amPmVisibility = if (is24Hr) View.GONE else View.VISIBLE
 
         val density = context.resources.displayMetrics.density
-        val minBoxPx4x2 = minOf(clockBoxW, clockBoxH).coerceAtLeast(80)
+        val minBoxPx4x2 = minOf(clockBoxW, clockBoxH).coerceAtLeast(1)
         val insetFactor4x2 = 0.84f
-        val targetDialPx4x2 = (minBoxPx4x2 * insetFactor4x2).toInt()
-            .coerceIn((68f * density).toInt().coerceAtLeast(68), (220f * density).toInt())
-            .coerceAtMost(minBoxPx4x2)
-        val highResDialPx4x2 = (targetDialPx4x2 * 1.5f).toInt().coerceIn(160, 300)
+        val targetDialPx4x2 = (minBoxPx4x2 * insetFactor4x2).toInt().coerceAtLeast(1)
+        val highResDialPx4x2 = (targetDialPx4x2 * 1.5f * density).toInt().coerceAtLeast(1)
 
         val handCanvasPx4x2 = resolveDynamicHandCanvasPx(
-        context = context,
-        clockBoxW = clockBoxW,
-        clockBoxH = clockBoxH,
-        dialFraction = insetFactor4x2
-    )
-
-
+            context = context,
+            clockBoxW = clockBoxW,
+            clockBoxH = clockBoxH,
+            dialFraction = insetFactor4x2
+        )
 
         val analogId = views.findId(context, "analog_clock_view")
 
@@ -814,20 +810,17 @@ object WidgetUpdateHelper {
         val amPmVisibility = if (is24Hr) View.GONE else View.VISIBLE
 
         val density = context.resources.displayMetrics.density
-        val minBoxPx4x4 = minOf(clockBoxW, clockBoxH).coerceAtLeast(80)
+        val minBoxPx4x4 = minOf(clockBoxW, clockBoxH).coerceAtLeast(1)
         val insetFactor4x4 = 0.90f
-        val targetDialPx4x4 = (minBoxPx4x4 * insetFactor4x4).toInt()
-            .coerceIn((80f * density).toInt().coerceAtLeast(80), (240f * density).toInt())
-            .coerceAtMost(minBoxPx4x4)
-        val highResDialPx4x4 = (targetDialPx4x4 * 1.5f).toInt().coerceIn(180, 340)
+        val targetDialPx4x4 = (minBoxPx4x4 * insetFactor4x4).toInt().coerceAtLeast(1)
+        val highResDialPx4x4 = (targetDialPx4x4 * 1.5f * density).toInt().coerceAtLeast(1)
 
         val handCanvasPx4x4 = resolveDynamicHandCanvasPx(
-        context = context,
-        clockBoxW = clockBoxW,
-        clockBoxH = clockBoxH,
-        dialFraction = insetFactor4x4
-    )
-
+            context = context,
+            clockBoxW = clockBoxW,
+            clockBoxH = clockBoxH,
+            dialFraction = insetFactor4x4
+        )
 
         val analogId = views.findId(context, "analog_clock_view")
 
@@ -980,10 +973,8 @@ object WidgetUpdateHelper {
         val amPmVisibility = if (is24Hr) View.GONE else View.VISIBLE
 
         val density = context.resources.displayMetrics.density
-        val minBoxPx = minOf(clockBoxW, clockBoxH).coerceAtLeast(80)
-        val targetDialPx = (minBoxPx * 0.84f).toInt()
-            .coerceIn((68f * density).toInt().coerceAtLeast(68), (220f * density).toInt())
-            .coerceAtMost(minBoxPx)
+        val minBoxPx = minOf(clockBoxW, clockBoxH).coerceAtLeast(1)
+        val targetDialPx = (minBoxPx * 0.84f * density).toInt().coerceAtLeast(1)
 
         views.safeSetVisibility(context, "analog_clock_view", View.GONE)
         views.safeSetVisibility(context, "iv_hybrid_dial_bg", View.GONE)
@@ -1325,10 +1316,13 @@ object WidgetUpdateHelper {
             views.safeSetVisibility(context, "tv_widget_live_gowri_right", View.GONE)
             views.safeSetVisibility(context, "tv_widget_horai_gowri_next", View.GONE)
 
+            val density = context.resources.displayMetrics.density
+            val dialTargetPx = (240 * 0.90f * 1.5f * density).toInt().coerceAtLeast(1)
+
             val hybridBaseDial = createScaledDrawableBitmap(
                 context = context,
                 drawableResId = R.drawable.clock_face_hybrid,
-                targetPx = 360,
+                targetPx = dialTargetPx,
                 tintColor = TEAL_NEON
             )
 
@@ -1345,7 +1339,7 @@ object WidgetUpdateHelper {
 
             val compositedHybridDial = render4x4HybridDialBitmap(
                 baseDialBitmap = hybridBaseDial,
-                fallbackSizePx = 360,
+                fallbackSizePx = dialTargetPx,
                 data = overlayData,
                 ringStrokeColor = colors.accentColor
             )
