@@ -733,7 +733,7 @@ object WidgetUpdateHelper {
                     views.safeSetVisibility(context, "container_digital_clock", View.GONE)
                     views.safeSetVisibility(context, "tv_digital_clock", View.GONE)
                     views.safeSetVisibility(context, "tv_digital_clock_ampm", View.GONE)
-                    views.safeSetVisibility(context, "tc_hybrid_top_digital", View.GONE)
+                    views.safeSetVisibility(context, "tc_hybrid_top_digital", View.VISIBLE)
                     views.safeSetVisibility(context, "analog_clock_view", View.VISIBLE)
                     applyHandsToAnalogView(
                         context = context,
