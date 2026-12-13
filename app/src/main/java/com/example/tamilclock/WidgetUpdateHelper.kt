@@ -1372,7 +1372,7 @@ object WidgetUpdateHelper {
 
             views.safeSetImageBitmap(context, "iv_hybrid_dial_bg", compositedHybridDial)
             views.safeSetVisibility(context, "iv_hybrid_dial_bg", View.VISIBLE)
-        }            
+                    
         } else {
             views.safeSetText(context, "tv_widget_live_horai_time_left", horaiLive.currentTimeLabel)
             views.safeSetTextColor(context, "tv_widget_live_horai_time_left", colors.secondaryText)
