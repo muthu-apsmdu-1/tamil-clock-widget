@@ -544,7 +544,7 @@ object WidgetUpdateHelper {
 
         val liveTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-            textSize = (targetSize * 0.078f).coerceIn(16f, 30f)
+            textSize = (targetSize * 0.088f).coerceIn(18f, 32f)
         }
         val liveVOffset = (liveTextPaint.descent() + liveTextPaint.ascent()) / 2f
         val upperRadius = r * 0.54f
@@ -557,7 +557,7 @@ object WidgetUpdateHelper {
             cy = cy,
             radius = upperRadius,
             centerAngleDeg = 220f,
-            sweepDeg = 48f,
+            sweepDeg = 54f,
             verticalCenterOffset = liveVOffset,
             paint = liveTextPaint
         )
@@ -570,7 +570,7 @@ object WidgetUpdateHelper {
             cy = cy,
             radius = upperRadius,
             centerAngleDeg = 324f,
-            sweepDeg = 46f,
+            sweepDeg = 52f,
             verticalCenterOffset = liveVOffset,
             paint = liveTextPaint
         )
