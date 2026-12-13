@@ -6,20 +6,20 @@
     android:viewportHeight="200"
     android:tint="?attr/colorOnSurface">
 
-    <!-- Slim hand (7.2 units wide, tip apex y=25.5) with 30-unit solid base region (y=70 to 100) -->
+    <!-- Hour hand: tip apex y=38 (clear of numerals) with solid base down to (100,100) -->
     <path
         android:fillColor="#FFFFFF"
         android:fillType="evenOdd"
         android:pathData="
-            M 96.4,29.1
-            A 3.6,3.6 0 0,1 103.6,29.1
+            M 96.4,41.6
+            A 3.6,3.6 0 0,1 103.6,41.6
             L 103.6,98
             L 96.4,98
             Z
-            M 98.3,30.8
-            A 1.7,1.7 0 0,1 101.7,30.8
-            L 101.7,68.3
-            A 1.7,1.7 0 0,1 98.3,68.3
+            M 98.3,43.2
+            A 1.7,1.7 0 0,1 101.7,43.2
+            L 101.7,72
+            A 1.7,1.7 0 0,1 98.3,72
             Z" />
 
     <!-- Solid circular pivot at center (100, 100) -->
