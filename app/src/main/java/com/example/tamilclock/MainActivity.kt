@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.graphics.Color
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -68,7 +69,11 @@ class MainActivity : AppCompatActivity() {
         )
         for (btn in navButtons) {
             btn?.setTextColor(dazzlingGold)
+            btn?.includeFontPadding = false
         }
+
+        // Enlarge Horai glyph to match neighboring navigation bar icons
+        findViewById<TextView>(R.id.btn_action_horai)?.setTextSize(TypedValue.COMPLEX_UNIT_SP, 23f)
     }
 
     private fun setupBackNavigation() {
