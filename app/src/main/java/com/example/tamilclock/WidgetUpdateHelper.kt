@@ -346,13 +346,11 @@ object WidgetUpdateHelper {
 
         return bitmap
     }
-
     private fun buildWidgetHandIcon(
         context: Context,
         drawableResId: Int,
         tintColor: Int?,
-        canvasSizePx: Int,
-        handReachRatio: Float = 1.0f
+        canvasSizePx: Int
     ): Icon? {
         val drawable =
             ContextCompat.getDrawable(context, drawableResId)
@@ -382,10 +380,9 @@ object WidgetUpdateHelper {
         val originalHeight = drawable.intrinsicHeight
             .takeIf { it > 0 } ?: size
 
-        val effectiveTargetPx = (size * handReachRatio).coerceAtLeast(1f)
         val scale = minOf(
-            effectiveTargetPx / originalWidth,
-            effectiveTargetPx / originalHeight
+            size.toFloat() / originalWidth,
+            size.toFloat() / originalHeight
         )
 
         val renderedWidth = (originalWidth * scale).toInt()
@@ -425,8 +422,7 @@ object WidgetUpdateHelper {
         showSecondHand: Boolean,
         handTintColor: Int,
         secondHandTintColor: Int,
-        canvasSizePx: Int,
-        handReachRatio: Float = 1.0f
+        canvasSizePx: Int
     ) {
         if (analogId == 0 || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
 
@@ -435,23 +431,20 @@ object WidgetUpdateHelper {
                 context = context,
                 drawableResId = COMMON_HOUR_HAND_RES,
                 tintColor = handTintColor,
-                canvasSizePx = canvasSizePx,
-                handReachRatio = handReachRatio
+                canvasSizePx = canvasSizePx
             )
             val minuteIcon = buildWidgetHandIcon(
                 context = context,
                 drawableResId = COMMON_MINUTE_HAND_RES,
                 tintColor = handTintColor,
-                canvasSizePx = canvasSizePx,
-                handReachRatio = handReachRatio
+                canvasSizePx = canvasSizePx
             )
             val secondIcon = if (showSecondHand) {
                 buildWidgetHandIcon(
                     context = context,
                     drawableResId = COMMON_SECOND_HAND_RES,
                     tintColor = secondHandTintColor,
-                    canvasSizePx = canvasSizePx,
-                    handReachRatio = handReachRatio
+                    canvasSizePx = canvasSizePx
                 )
             } else {
                 null
@@ -464,6 +457,7 @@ object WidgetUpdateHelper {
             Log.w(TAG, "Unable to apply hands to AnalogClock", e)
         }
     }
+
 
     // -------------------------------------------------------------
     // 4x4 HYBRID DIAL OVERLAY (6 ITEMS: 4 NAMES + 2 TIMINGS)
@@ -707,8 +701,7 @@ object WidgetUpdateHelper {
                         showSecondHand = true,
                         handTintColor = colors.primaryText,
                         secondHandTintColor = 0xFFFF2D2D.toInt(),
-                        canvasSizePx = handCanvasPx4x2,
-                        handReachRatio = insetFactor4x2
+                        canvasSizePx = handCanvasPx4x2                                   
                     )
                 } else {
                     views.safeSetVisibility(context, "container_digital_clock", View.VISIBLE)
@@ -742,8 +735,7 @@ object WidgetUpdateHelper {
                         showSecondHand = true,
                         handTintColor = colors.primaryText,
                         secondHandTintColor = 0xFFFF2D2D.toInt(),
-                        canvasSizePx = handCanvasPx4x2,
-                        handReachRatio = insetFactor4x2
+                        canvasSizePx = handCanvasPx4x2                    
                     )
                 } else {
                     views.safeSetVisibility(context, "analog_clock_view", View.GONE)
@@ -780,8 +772,7 @@ object WidgetUpdateHelper {
                         showSecondHand = true,
                         handTintColor = TEAL_NEON,
                         secondHandTintColor = 0xFFFF2D2D.toInt(),
-                        canvasSizePx = handCanvasPx4x2,
-                        handReachRatio = insetFactor4x2
+                        canvasSizePx = handCanvasPx4x2                   
                     )
                 } else {
                     views.safeSetVisibility(context, "analog_clock_view", View.GONE)
@@ -873,8 +864,7 @@ object WidgetUpdateHelper {
                         showSecondHand = true,
                         handTintColor = colors.primaryText,
                         secondHandTintColor = 0xFFFF2D2D.toInt(),
-                        canvasSizePx = handCanvasPx4x4,
-                        handReachRatio = insetFactor4x4
+                        canvasSizePx = handCanvasPx4x4                    
                     )
                 } else {
                     views.safeSetVisibility(context, "container_digital_clock", View.VISIBLE)
@@ -908,8 +898,7 @@ object WidgetUpdateHelper {
                         showSecondHand = true,
                         handTintColor = colors.primaryText,
                         secondHandTintColor = 0xFFFF2D2D.toInt(),
-                        canvasSizePx = handCanvasPx4x4,
-                        handReachRatio = insetFactor4x4
+                        canvasSizePx = handCanvasPx4x4                   
                     )
                 } else {
                     views.safeSetVisibility(context, "analog_clock_view", View.GONE)
@@ -948,8 +937,7 @@ object WidgetUpdateHelper {
                         showSecondHand = true,
                         handTintColor = TEAL_NEON,
                         secondHandTintColor = 0xFFFF2D2D.toInt(),
-                        canvasSizePx = handCanvasPx4x4,
-                        handReachRatio = insetFactor4x4
+                        canvasSizePx = handCanvasPx4x4                   
                     )
                 } else {
                     views.safeSetVisibility(context, "analog_clock_view", View.GONE)
@@ -1941,7 +1929,11 @@ object WidgetUpdateHelper {
 
             if (nextEpochTarget != null) {
                 val deltaMins = (nextEpochTarget - activeEpochNow).coerceAtLeast(1)
-                nextTriggerMillis = now.timeInMillis + deltaMins * 60_000L
+                nextTriggerMillis =
+                now.timeInMillis +
+                deltaMins * 60_000L -
+                now.get(Calendar.SECOND) * 1_000L -
+                now.get(Calendar.MILLISECOND)
             }
         } catch (e: Exception) {
             Log.w(TAG, "Failed calculating next slot transition alarm", e)
