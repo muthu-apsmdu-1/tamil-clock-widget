@@ -754,7 +754,6 @@ object WidgetUpdateHelper {
                     views.safeSetTextColor(context, "tv_digital_clock_ampm", colors.primaryText)
                 }
             }
-
             ThemeManager.CLOCK_ANALOG_AMOLED_HYBRID -> {
                 if (!ThemeManager.isLiveHoraiGowriEnabled(context)) {
                     createScaledDrawableBitmap(
@@ -772,8 +771,8 @@ object WidgetUpdateHelper {
                     views.safeSetVisibility(context, "container_digital_clock", View.GONE)
                     views.safeSetVisibility(context, "tv_digital_clock", View.GONE)
                     views.safeSetVisibility(context, "tv_digital_clock_ampm", View.GONE)
-                    views.safeSetTextColor(context, "tc_hybrid_top_digital", colors.primaryText)
-                    views.safeSetVisibility(context, "tc_hybrid_top_digital", View.GONE)
+                    views.safeSetTextColor(context, "tc_hybrid_top_digital", TEAL_NEON)
+                    views.safeSetVisibility(context, "tc_hybrid_top_digital", View.VISIBLE)
                     views.safeSetVisibility(context, "analog_clock_view", View.VISIBLE)
                     applyHandsToAnalogView(
                         context = context,
