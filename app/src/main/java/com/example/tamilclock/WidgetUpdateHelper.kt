@@ -657,7 +657,7 @@ object WidgetUpdateHelper {
         val density = context.resources.displayMetrics.density
         val minBoxPx4x2 = minOf(clockBoxW, clockBoxH).coerceAtLeast(1)
         val insetFactor4x2 = 0.74f
-        val handInset4x2 = 0.64f
+        val handInset4x2 = 0.84f
         val targetDialPx4x2 = (minBoxPx4x2 * insetFactor4x2).toInt().coerceAtLeast(1)
         val highResDialPx4x2 = (targetDialPx4x2 * 1.5f * density).toInt().coerceAtLeast(1)
 
@@ -824,7 +824,7 @@ object WidgetUpdateHelper {
         val density = context.resources.displayMetrics.density
         val minBoxPx4x4 = minOf(clockBoxW, clockBoxH).coerceAtLeast(1)
         val insetFactor4x4 = 0.90f
-        val handInset4x4 = 0.72f
+        val handInset4x4 = 0.92f
         val targetDialPx4x4 = (minBoxPx4x4 * insetFactor4x4).toInt().coerceAtLeast(1)
         val highResDialPx4x4 = (targetDialPx4x4 * 1.5f * density).toInt().coerceAtLeast(1)
 
