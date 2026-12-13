@@ -525,7 +525,9 @@ object WidgetUpdateHelper {
         baseDialBitmap: Bitmap?,
         fallbackSizePx: Int,
         data: DialHoraiGowriOverlayData,
-        ringStrokeColor: Int
+        ringStrokeColor: Int,
+        liveTextScale: Float = 1.20f,
+        lowerTextScale: Float = 1.10f
     ): Bitmap {
         val targetSize = (baseDialBitmap?.width ?: fallbackSizePx).coerceAtLeast(1)
         val bitmap = Bitmap.createBitmap(targetSize, targetSize, Bitmap.Config.ARGB_8888)
@@ -543,7 +545,7 @@ object WidgetUpdateHelper {
 
         val liveTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-            textSize = (targetSize * 0.048f).coerceAtLeast(1f)
+            textSize = (targetSize * 0.048f * liveTextScale).coerceAtLeast(1f)
         }
         val liveVOffset = (liveTextPaint.descent() + liveTextPaint.ascent()) / 2f
         val upperRadius = r * 0.54f
@@ -577,7 +579,7 @@ object WidgetUpdateHelper {
         val lowerTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.parseColor("#FFD54F")
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-            textSize = (targetSize * 0.036f).coerceAtLeast(1f)
+            textSize = (targetSize * 0.036f * lowerTextScale).coerceAtLeast(1f)
         }
         val lowerVOffset = (lowerTextPaint.descent() + lowerTextPaint.ascent()) / 2f
         val lowerRadius = r * 0.57f
@@ -1326,7 +1328,6 @@ object WidgetUpdateHelper {
             isDark = isDark,
             fallbackColor = colors.accentColor
         )
-
         if (showDialOverlay) {
             views.safeSetVisibility(context, "tv_widget_live_horai_time_left", View.GONE)
             views.safeSetVisibility(context, "tv_widget_live_horai_left", View.GONE)
@@ -1356,15 +1357,22 @@ object WidgetUpdateHelper {
                 lowerRightTime = horaiLive.currentTimeLabel
             )
 
+            val isCompact4x2Dial = clockBoxW >= 260
+            val liveTextScale = if (isCompact4x2Dial) 1.20f else 1.0f
+            val lowerTextScale = if (isCompact4x2Dial) 1.10f else 1.0f
+
             val compositedHybridDial = render4x4HybridDialBitmap(
                 baseDialBitmap = hybridBaseDial,
                 fallbackSizePx = dialTargetPx,
                 data = overlayData,
-                ringStrokeColor = colors.accentColor
+                ringStrokeColor = colors.accentColor,
+                liveTextScale = liveTextScale,
+                lowerTextScale = lowerTextScale
             )
 
             views.safeSetImageBitmap(context, "iv_hybrid_dial_bg", compositedHybridDial)
             views.safeSetVisibility(context, "iv_hybrid_dial_bg", View.VISIBLE)
+        }            
         } else {
             views.safeSetText(context, "tv_widget_live_horai_time_left", horaiLive.currentTimeLabel)
             views.safeSetTextColor(context, "tv_widget_live_horai_time_left", colors.secondaryText)
