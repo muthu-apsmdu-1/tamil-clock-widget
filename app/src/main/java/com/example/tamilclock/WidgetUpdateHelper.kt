@@ -346,6 +346,7 @@ object WidgetUpdateHelper {
 
         return bitmap
     }
+
     private fun buildWidgetHandIcon(
         context: Context,
         drawableResId: Int,
@@ -404,7 +405,7 @@ object WidgetUpdateHelper {
 
         return Icon.createWithBitmap(bitmap)
     }
-        
+
     private fun resolveDynamicHandCanvasPx(
         context: Context,
         clockBoxW: Int,
@@ -463,8 +464,6 @@ object WidgetUpdateHelper {
             Log.w(TAG, "Unable to apply hands to AnalogClock", e)
         }
     }
-
-
 
     // -------------------------------------------------------------
     // 4x4 HYBRID DIAL OVERLAY (6 ITEMS: 4 NAMES + 2 TIMINGS)
@@ -636,7 +635,6 @@ object WidgetUpdateHelper {
         return bitmap
     }
 
-
     // -------------------------------------------------------------
     // 4x2 WIDGET: CLOCKFACE FITTING + HANDS FITTING
     // -------------------------------------------------------------
@@ -758,14 +756,16 @@ object WidgetUpdateHelper {
             }
 
             ThemeManager.CLOCK_ANALOG_AMOLED_HYBRID -> {
-                createScaledDrawableBitmap(
-                    context = context,
-                    drawableResId = R.drawable.clock_face_hybrid,
-                    targetPx = highResDialPx4x2,
-                    tintColor = TEAL_NEON
-                )?.let { dialBitmap4x2 ->
-                    views.safeSetImageBitmap(context, "iv_hybrid_dial_bg", dialBitmap4x2)
-                    views.safeSetVisibility(context, "iv_hybrid_dial_bg", View.VISIBLE)
+                if (!ThemeManager.isLiveHoraiGowriEnabled(context)) {
+                    createScaledDrawableBitmap(
+                        context = context,
+                        drawableResId = R.drawable.clock_face_hybrid,
+                        targetPx = highResDialPx4x2,
+                        tintColor = TEAL_NEON
+                    )?.let { dialBitmap4x2 ->
+                        views.safeSetImageBitmap(context, "iv_hybrid_dial_bg", dialBitmap4x2)
+                        views.safeSetVisibility(context, "iv_hybrid_dial_bg", View.VISIBLE)
+                    }
                 }
 
                 if (analogId != 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -1294,7 +1294,10 @@ object WidgetUpdateHelper {
         resolvedWeekday: String,
         cal: Calendar,
         colors: WidgetColorPalette,
-        showDialOverlay: Boolean
+        showDialOverlay: Boolean,
+        clockBoxW: Int = 240,
+        clockBoxH: Int = 240,
+        dialFraction: Float = 0.90f
     ) {
         val liveEnabled = ThemeManager.isLiveHoraiGowriEnabled(context)
         if (!liveEnabled) {
@@ -1333,7 +1336,8 @@ object WidgetUpdateHelper {
             views.safeSetVisibility(context, "tv_widget_horai_gowri_next", View.GONE)
 
             val density = context.resources.displayMetrics.density
-            val dialTargetPx = (240 * 0.90f * 1.5f * density).toInt().coerceAtLeast(1)
+            val minBoxPx = minOf(clockBoxW, clockBoxH).coerceAtLeast(1)
+            val dialTargetPx = (minBoxPx * dialFraction * 1.5f * density).toInt().coerceAtLeast(1)
 
             val hybridBaseDial = createScaledDrawableBitmap(
                 context = context,
@@ -1781,6 +1785,8 @@ object WidgetUpdateHelper {
             val tomorrowKey = sdfDb.format(tomorrowCal.time)
             val resolvedWeekday = resolveTamilWeekday(solarDate, data, todayKey)
 
+            val isHybridFace = ThemeManager.getClockFace(context) == ThemeManager.CLOCK_ANALOG_AMOLED_HYBRID
+
             applyLiveHoraiGowriToWidget(
                 context = context,
                 views = views,
@@ -1790,7 +1796,10 @@ object WidgetUpdateHelper {
                 resolvedWeekday = resolvedWeekday,
                 cal = cal,
                 colors = colors,
-                showDialOverlay = false
+                showDialOverlay = isHybridFace,
+                clockBoxW = 260,
+                clockBoxH = 260,
+                dialFraction = 0.74f
             )
 
             val dateFormat = ThemeManager.getWidgetDateFormat(context)
@@ -1861,7 +1870,10 @@ object WidgetUpdateHelper {
                 resolvedWeekday = resolvedWeekday,
                 cal = cal,
                 colors = colors,
-                showDialOverlay = isHybridFace
+                showDialOverlay = isHybridFace,
+                clockBoxW = 240,
+                clockBoxH = 240,
+                dialFraction = 0.90f
             )
 
             val dateFormat = ThemeManager.getWidgetDateFormat(context)
@@ -1945,10 +1957,10 @@ object WidgetUpdateHelper {
             if (nextEpochTarget != null) {
                 val deltaMins = (nextEpochTarget - activeEpochNow).coerceAtLeast(1)
                 nextTriggerMillis =
-                now.timeInMillis +
-                deltaMins * 60_000L -
-                now.get(Calendar.SECOND) * 1_000L -
-                now.get(Calendar.MILLISECOND)
+                    now.timeInMillis +
+                    deltaMins * 60_000L -
+                    now.get(Calendar.SECOND) * 1_000L -
+                    now.get(Calendar.MILLISECOND)
             }
         } catch (e: Exception) {
             Log.w(TAG, "Failed calculating next slot transition alarm", e)
