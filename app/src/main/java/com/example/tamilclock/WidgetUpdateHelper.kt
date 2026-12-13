@@ -425,7 +425,7 @@ object WidgetUpdateHelper {
         handTintColor: Int,
         secondHandTintColor: Int,
         canvasSizePx: Int,
-        handInsetFraction: Float = 0.70f
+        handInsetFraction: Float = 0.80f
     ) {
         if (analogId == 0 || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
 
@@ -656,7 +656,7 @@ object WidgetUpdateHelper {
 
         val density = context.resources.displayMetrics.density
         val minBoxPx4x2 = minOf(clockBoxW, clockBoxH).coerceAtLeast(1)
-        val insetFactor4x2 = 0.68f
+        val insetFactor4x2 = 0.74f
         val targetDialPx4x2 = (minBoxPx4x2 * insetFactor4x2).toInt().coerceAtLeast(1)
         val highResDialPx4x2 = (targetDialPx4x2 * 1.5f * density).toInt().coerceAtLeast(1)
 
@@ -819,7 +819,7 @@ object WidgetUpdateHelper {
 
         val density = context.resources.displayMetrics.density
         val minBoxPx4x4 = minOf(clockBoxW, clockBoxH).coerceAtLeast(1)
-        val insetFactor4x4 = 0.84f
+        val insetFactor4x4 = 0.90f
         val targetDialPx4x4 = (minBoxPx4x4 * insetFactor4x4).toInt().coerceAtLeast(1)
         val highResDialPx4x4 = (targetDialPx4x4 * 1.5f * density).toInt().coerceAtLeast(1)
 
