@@ -119,7 +119,7 @@
             android:layout_marginHorizontal="2dp"
             android:background="@drawable/bg_toolbar_item_box"
             android:gravity="center"
-            android:text="☸"
+            android:text="🔆"
             android:textColor="#FFD700"
             android:textSize="17sp" />
 
