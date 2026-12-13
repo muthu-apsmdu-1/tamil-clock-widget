@@ -657,6 +657,7 @@ object WidgetUpdateHelper {
         val density = context.resources.displayMetrics.density
         val minBoxPx4x2 = minOf(clockBoxW, clockBoxH).coerceAtLeast(1)
         val insetFactor4x2 = 0.74f
+        val handInset4x2 = 0.64f
         val targetDialPx4x2 = (minBoxPx4x2 * insetFactor4x2).toInt().coerceAtLeast(1)
         val highResDialPx4x2 = (targetDialPx4x2 * 1.5f * density).toInt().coerceAtLeast(1)
 
@@ -708,7 +709,8 @@ object WidgetUpdateHelper {
                         showSecondHand = true,
                         handTintColor = colors.primaryText,
                         secondHandTintColor = 0xFFFF2D2D.toInt(),
-                        canvasSizePx = handCanvasPx4x2                                   
+                        canvasSizePx = handCanvasPx4x2,
+                        handInsetFraction = handInset4x2
                     )
                 } else {
                     views.safeSetVisibility(context, "container_digital_clock", View.VISIBLE)
@@ -742,7 +744,8 @@ object WidgetUpdateHelper {
                         showSecondHand = true,
                         handTintColor = colors.primaryText,
                         secondHandTintColor = 0xFFFF2D2D.toInt(),
-                        canvasSizePx = handCanvasPx4x2                    
+                        canvasSizePx = handCanvasPx4x2,
+                        handInsetFraction = handInset4x2
                     )
                 } else {
                     views.safeSetVisibility(context, "analog_clock_view", View.GONE)
@@ -779,7 +782,8 @@ object WidgetUpdateHelper {
                         showSecondHand = true,
                         handTintColor = TEAL_NEON,
                         secondHandTintColor = 0xFFFF2D2D.toInt(),
-                        canvasSizePx = handCanvasPx4x2                   
+                        canvasSizePx = handCanvasPx4x2,
+                        handInsetFraction = handInset4x2
                     )
                 } else {
                     views.safeSetVisibility(context, "analog_clock_view", View.GONE)
@@ -820,6 +824,7 @@ object WidgetUpdateHelper {
         val density = context.resources.displayMetrics.density
         val minBoxPx4x4 = minOf(clockBoxW, clockBoxH).coerceAtLeast(1)
         val insetFactor4x4 = 0.90f
+        val handInset4x4 = 0.72f
         val targetDialPx4x4 = (minBoxPx4x4 * insetFactor4x4).toInt().coerceAtLeast(1)
         val highResDialPx4x4 = (targetDialPx4x4 * 1.5f * density).toInt().coerceAtLeast(1)
 
@@ -871,7 +876,8 @@ object WidgetUpdateHelper {
                         showSecondHand = true,
                         handTintColor = colors.primaryText,
                         secondHandTintColor = 0xFFFF2D2D.toInt(),
-                        canvasSizePx = handCanvasPx4x4                    
+                        canvasSizePx = handCanvasPx4x4,
+                        handInsetFraction = handInset4x4
                     )
                 } else {
                     views.safeSetVisibility(context, "container_digital_clock", View.VISIBLE)
@@ -905,7 +911,8 @@ object WidgetUpdateHelper {
                         showSecondHand = true,
                         handTintColor = colors.primaryText,
                         secondHandTintColor = 0xFFFF2D2D.toInt(),
-                        canvasSizePx = handCanvasPx4x4                   
+                        canvasSizePx = handCanvasPx4x4,
+                        handInsetFraction = handInset4x4
                     )
                 } else {
                     views.safeSetVisibility(context, "analog_clock_view", View.GONE)
@@ -944,7 +951,8 @@ object WidgetUpdateHelper {
                         showSecondHand = true,
                         handTintColor = TEAL_NEON,
                         secondHandTintColor = 0xFFFF2D2D.toInt(),
-                        canvasSizePx = handCanvasPx4x4                   
+                        canvasSizePx = handCanvasPx4x4,
+                        handInsetFraction = handInset4x4
                     )
                 } else {
                     views.safeSetVisibility(context, "analog_clock_view", View.GONE)
