@@ -351,7 +351,8 @@ object WidgetUpdateHelper {
         context: Context,
         drawableResId: Int,
         tintColor: Int?,
-        canvasSizePx: Int
+        canvasSizePx: Int,
+        handReachRatio: Float = 1.0f
     ): Icon? {
         val drawable =
             ContextCompat.getDrawable(context, drawableResId)
@@ -381,9 +382,10 @@ object WidgetUpdateHelper {
         val originalHeight = drawable.intrinsicHeight
             .takeIf { it > 0 } ?: size
 
+        val effectiveTargetPx = (size * handReachRatio).coerceAtLeast(1f)
         val scale = minOf(
-            size.toFloat() / originalWidth,
-            size.toFloat() / originalHeight
+            effectiveTargetPx / originalWidth,
+            effectiveTargetPx / originalHeight
         )
 
         val renderedWidth = (originalWidth * scale).toInt()
@@ -404,18 +406,6 @@ object WidgetUpdateHelper {
         return Icon.createWithBitmap(bitmap)
     }
 
-    private fun resolveDynamicHandCanvasPx(
-        context: Context,
-        clockBoxW: Int,
-        clockBoxH: Int,
-        dialFraction: Float
-    ): Int {
-        val density = context.resources.displayMetrics.density
-        val minBoxPx = minOf(clockBoxW, clockBoxH).coerceAtLeast(1)
-        val scaledBoxPx = minBoxPx * density
-        return (scaledBoxPx * dialFraction).toInt().coerceAtLeast(1)
-    }
-
     private fun applyHandsToAnalogView(
         context: Context,
         views: RemoteViews,
@@ -423,7 +413,8 @@ object WidgetUpdateHelper {
         showSecondHand: Boolean,
         handTintColor: Int,
         secondHandTintColor: Int,
-        canvasSizePx: Int
+        canvasSizePx: Int,
+        handReachRatio: Float = 1.0f
     ) {
         if (analogId == 0 || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
 
@@ -432,20 +423,23 @@ object WidgetUpdateHelper {
                 context = context,
                 drawableResId = COMMON_HOUR_HAND_RES,
                 tintColor = handTintColor,
-                canvasSizePx = canvasSizePx
+                canvasSizePx = canvasSizePx,
+                handReachRatio = handReachRatio
             )
             val minuteIcon = buildWidgetHandIcon(
                 context = context,
                 drawableResId = COMMON_MINUTE_HAND_RES,
                 tintColor = handTintColor,
-                canvasSizePx = canvasSizePx
+                canvasSizePx = canvasSizePx,
+                handReachRatio = handReachRatio
             )
             val secondIcon = if (showSecondHand) {
                 buildWidgetHandIcon(
                     context = context,
                     drawableResId = COMMON_SECOND_HAND_RES,
                     tintColor = secondHandTintColor,
-                    canvasSizePx = canvasSizePx
+                    canvasSizePx = canvasSizePx,
+                    handReachRatio = handReachRatio
                 )
             } else {
                 null
