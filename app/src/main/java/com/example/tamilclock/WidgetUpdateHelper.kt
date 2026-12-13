@@ -194,6 +194,10 @@ object WidgetUpdateHelper {
         }
     }
 
+    private fun resolveHybridThemeColor(colors: WidgetColorPalette): Int {
+        return if (colors.isLightWidget) colors.primaryText else TEAL_NEON
+    }
+
     // -------------------------------------------------------------
     // BACKGROUND BITMAP
     // -------------------------------------------------------------
@@ -526,6 +530,7 @@ object WidgetUpdateHelper {
         fallbackSizePx: Int,
         data: DialHoraiGowriOverlayData,
         ringStrokeColor: Int,
+        lowerTextColor: Int = Color.parseColor("#FFD54F"),
         liveTextScale: Float = 1.20f,
         lowerTextScale: Float = 1.10f
     ): Bitmap {
@@ -577,7 +582,7 @@ object WidgetUpdateHelper {
         )
 
         val lowerTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#FFD54F")
+            color = lowerTextColor
             typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
             textSize = (targetSize * 0.036f * lowerTextScale).coerceAtLeast(1f)
         }
@@ -756,13 +761,15 @@ object WidgetUpdateHelper {
                     views.safeSetTextColor(context, "tv_digital_clock_ampm", colors.primaryText)
                 }
             }
+
             ThemeManager.CLOCK_ANALOG_AMOLED_HYBRID -> {
+                val hybridColor = resolveHybridThemeColor(colors)
                 if (!ThemeManager.isLiveHoraiGowriEnabled(context)) {
                     createScaledDrawableBitmap(
                         context = context,
                         drawableResId = R.drawable.clock_face_hybrid,
                         targetPx = highResDialPx4x2,
-                        tintColor = TEAL_NEON
+                        tintColor = hybridColor
                     )?.let { dialBitmap4x2 ->
                         views.safeSetImageBitmap(context, "iv_hybrid_dial_bg", dialBitmap4x2)
                         views.safeSetVisibility(context, "iv_hybrid_dial_bg", View.VISIBLE)
@@ -773,7 +780,7 @@ object WidgetUpdateHelper {
                     views.safeSetVisibility(context, "container_digital_clock", View.GONE)
                     views.safeSetVisibility(context, "tv_digital_clock", View.GONE)
                     views.safeSetVisibility(context, "tv_digital_clock_ampm", View.GONE)
-                    views.safeSetTextColor(context, "tc_hybrid_top_digital", colors.primaryText)
+                    views.safeSetTextColor(context, "tc_hybrid_top_digital", hybridColor)
                     views.safeSetVisibility(context, "tc_hybrid_top_digital", View.VISIBLE)
                     views.safeSetVisibility(context, "analog_clock_view", View.VISIBLE)
                     applyHandsToAnalogView(
@@ -781,7 +788,7 @@ object WidgetUpdateHelper {
                         views = views,
                         analogId = analogId,
                         showSecondHand = true,
-                        handTintColor = TEAL_NEON,
+                        handTintColor = hybridColor,
                         secondHandTintColor = 0xFFFF2D2D.toInt(),
                         canvasSizePx = handCanvasPx4x2,
                         handInsetFraction = handInset4x2
@@ -791,8 +798,8 @@ object WidgetUpdateHelper {
                     views.safeSetVisibility(context, "tc_hybrid_top_digital", View.GONE)
                     views.safeSetVisibility(context, "container_digital_clock", View.VISIBLE)
                     views.safeSetVisibility(context, "tv_digital_clock_ampm", amPmVisibility)
-                    views.safeSetTextColor(context, "tv_digital_clock", TEAL_NEON)
-                    views.safeSetTextColor(context, "tv_digital_clock_ampm", TEAL_NEON)
+                    views.safeSetTextColor(context, "tv_digital_clock", hybridColor)
+                    views.safeSetTextColor(context, "tv_digital_clock_ampm", hybridColor)
                 }
             }
 
@@ -926,12 +933,13 @@ object WidgetUpdateHelper {
             }
 
             ThemeManager.CLOCK_ANALOG_AMOLED_HYBRID -> {
+                val hybridColor = resolveHybridThemeColor(colors)
                 if (!ThemeManager.isLiveHoraiGowriEnabled(context)) {
                     createScaledDrawableBitmap(
                         context = context,
                         drawableResId = R.drawable.clock_face_hybrid,
                         targetPx = highResDialPx4x4,
-                        tintColor = TEAL_NEON
+                        tintColor = hybridColor
                     )?.let { dialBitmap4x4 ->
                         views.safeSetImageBitmap(context, "iv_hybrid_dial_bg", dialBitmap4x4)
                         views.safeSetVisibility(context, "iv_hybrid_dial_bg", View.VISIBLE)
@@ -942,7 +950,7 @@ object WidgetUpdateHelper {
                     views.safeSetVisibility(context, "container_digital_clock", View.GONE)
                     views.safeSetVisibility(context, "tv_digital_clock", View.GONE)
                     views.safeSetVisibility(context, "tv_digital_clock_ampm", View.GONE)
-                    views.safeSetTextColor(context, "tc_hybrid_top_digital", colors.primaryText)
+                    views.safeSetTextColor(context, "tc_hybrid_top_digital", hybridColor)
                     views.safeSetVisibility(context, "tc_hybrid_top_digital", View.VISIBLE)
                     views.safeSetVisibility(context, "analog_clock_view", View.VISIBLE)
                     applyHandsToAnalogView(
@@ -950,7 +958,7 @@ object WidgetUpdateHelper {
                         views = views,
                         analogId = analogId,
                         showSecondHand = true,
-                        handTintColor = TEAL_NEON,
+                        handTintColor = hybridColor,
                         secondHandTintColor = 0xFFFF2D2D.toInt(),
                         canvasSizePx = handCanvasPx4x4,
                         handInsetFraction = handInset4x4
@@ -960,8 +968,8 @@ object WidgetUpdateHelper {
                     views.safeSetVisibility(context, "tc_hybrid_top_digital", View.GONE)
                     views.safeSetVisibility(context, "container_digital_clock", View.VISIBLE)
                     views.safeSetVisibility(context, "tv_digital_clock_ampm", amPmVisibility)
-                    views.safeSetTextColor(context, "tv_digital_clock", TEAL_NEON)
-                    views.safeSetTextColor(context, "tv_digital_clock_ampm", TEAL_NEON)
+                    views.safeSetTextColor(context, "tv_digital_clock", hybridColor)
+                    views.safeSetTextColor(context, "tv_digital_clock_ampm", hybridColor)
                 }
             }
 
@@ -1328,6 +1336,7 @@ object WidgetUpdateHelper {
             isDark = isDark,
             fallbackColor = colors.accentColor
         )
+
         if (showDialOverlay) {
             views.safeSetVisibility(context, "tv_widget_live_horai_time_left", View.GONE)
             views.safeSetVisibility(context, "tv_widget_live_horai_left", View.GONE)
@@ -1339,11 +1348,12 @@ object WidgetUpdateHelper {
             val minBoxPx = minOf(clockBoxW, clockBoxH).coerceAtLeast(1)
             val dialTargetPx = (minBoxPx * dialFraction * 1.5f * density).toInt().coerceAtLeast(1)
 
+            val hybridColor = resolveHybridThemeColor(colors)
             val hybridBaseDial = createScaledDrawableBitmap(
                 context = context,
                 drawableResId = R.drawable.clock_face_hybrid,
                 targetPx = dialTargetPx,
-                tintColor = TEAL_NEON
+                tintColor = hybridColor
             )
 
             val overlayData = DialHoraiGowriOverlayData(
@@ -1360,19 +1370,24 @@ object WidgetUpdateHelper {
             val isCompact4x2Dial = clockBoxW >= 260
             val liveTextScale = if (isCompact4x2Dial) 1.20f else 1.0f
             val lowerTextScale = if (isCompact4x2Dial) 1.10f else 1.0f
+            val lowerTextColor = if (colors.isLightWidget) {
+                colors.secondaryText
+            } else {
+                Color.parseColor("#FFD54F")
+            }
 
             val compositedHybridDial = render4x4HybridDialBitmap(
                 baseDialBitmap = hybridBaseDial,
                 fallbackSizePx = dialTargetPx,
                 data = overlayData,
                 ringStrokeColor = colors.accentColor,
+                lowerTextColor = lowerTextColor,
                 liveTextScale = liveTextScale,
                 lowerTextScale = lowerTextScale
             )
 
             views.safeSetImageBitmap(context, "iv_hybrid_dial_bg", compositedHybridDial)
             views.safeSetVisibility(context, "iv_hybrid_dial_bg", View.VISIBLE)
-                    
         } else {
             views.safeSetText(context, "tv_widget_live_horai_time_left", horaiLive.currentTimeLabel)
             views.safeSetTextColor(context, "tv_widget_live_horai_time_left", colors.secondaryText)
