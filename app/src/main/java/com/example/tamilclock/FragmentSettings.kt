@@ -3,6 +3,8 @@ package com.example.tamilclock
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffColorFilter
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -46,10 +48,13 @@ class FragmentSettings : Fragment() {
     // Date Format Selector Boxes
     private var boxDateFmtDash: FrameLayout? = null
     private var tvDateFmtDash: TextView? = null
+    private var tickDateFmtDash: TextView? = null
     private var boxDateFmtText: FrameLayout? = null
     private var tvDateFmtText: TextView? = null
+    private var tickDateFmtText: TextView? = null
     private var boxDateFmtSlash: FrameLayout? = null
     private var tvDateFmtSlash: TextView? = null
+    private var tickDateFmtSlash: TextView? = null
 
     // Clock Type Switcher (Digital vs Analog)
     private var boxClockDigital: FrameLayout? = null
@@ -93,11 +98,9 @@ class FragmentSettings : Fragment() {
     private var tableElements4x4: LinearLayout? = null
 
     // Preview views
-    private var tvLblWidgetPreview: TextView? = null
     private var framePreviewWrapper: FrameLayout? = null
     private var ivPreviewWidgetBg: ImageView? = null
     private var ivPreviewClockFace: ImageView? = null
-    private var tvPreviewTitle: TextView? = null
     private var tvPreviewSub: TextView? = null
 
     // 5 App Background Theme Boxes: Triple<Container, LabelText, TickText>
@@ -194,10 +197,13 @@ class FragmentSettings : Fragment() {
         seekBarOpacity = null
         boxDateFmtDash = null
         tvDateFmtDash = null
+        tickDateFmtDash = null
         boxDateFmtText = null
         tvDateFmtText = null
+        tickDateFmtText = null
         boxDateFmtSlash = null
         tvDateFmtSlash = null
+        tickDateFmtSlash = null
         boxClockDigital = null
         tvClockDigital = null
         tickClockDigital = null
@@ -227,11 +233,9 @@ class FragmentSettings : Fragment() {
         tvLblElements4x4 = null
         tvCountElements4x4 = null
         tableElements4x4 = null
-        tvLblWidgetPreview = null
         framePreviewWrapper = null
         ivPreviewWidgetBg = null
         ivPreviewClockFace = null
-        tvPreviewTitle = null
         tvPreviewSub = null
 
         super.onDestroyView()
@@ -259,10 +263,13 @@ class FragmentSettings : Fragment() {
         // Date Format Boxes
         boxDateFmtDash = view.findViewById(R.id.box_date_fmt_dash)
         tvDateFmtDash = view.findViewById(R.id.tv_date_fmt_dash)
+        tickDateFmtDash = view.findViewById(R.id.tick_date_fmt_dash)
         boxDateFmtText = view.findViewById(R.id.box_date_fmt_text)
         tvDateFmtText = view.findViewById(R.id.tv_date_fmt_text)
+        tickDateFmtText = view.findViewById(R.id.tick_date_fmt_text)
         boxDateFmtSlash = view.findViewById(R.id.box_date_fmt_slash)
         tvDateFmtSlash = view.findViewById(R.id.tv_date_fmt_slash)
+        tickDateFmtSlash = view.findViewById(R.id.tick_date_fmt_slash)
 
         // Clock Type Switcher
         boxClockDigital = view.findViewById(R.id.box_clock_digital)
@@ -306,11 +313,9 @@ class FragmentSettings : Fragment() {
         tableElements4x4 = view.findViewById(R.id.table_elements_4x4)
 
         // Live Preview
-        tvLblWidgetPreview = view.findViewById(R.id.tv_lbl_widget_preview)
         framePreviewWrapper = view.findViewById(R.id.frame_preview_wrapper)
         ivPreviewWidgetBg = view.findViewById(R.id.iv_preview_widget_bg)
         ivPreviewClockFace = view.findViewById(R.id.iv_preview_clock_face)
-        tvPreviewTitle = view.findViewById(R.id.tv_preview_title)
         tvPreviewSub = view.findViewById(R.id.tv_preview_sub)
     }
 
@@ -578,9 +583,9 @@ class FragmentSettings : Fragment() {
             tick?.visibility = if (selected) View.VISIBLE else View.GONE
         }
 
-        stylePill(boxDateFmtDash, tvDateFmtDash, null, dateFmt == ThemeManager.DATE_FORMAT_DASH)
-        stylePill(boxDateFmtText, tvDateFmtText, null, dateFmt == ThemeManager.DATE_FORMAT_TEXT)
-        stylePill(boxDateFmtSlash, tvDateFmtSlash, null, dateFmt == ThemeManager.DATE_FORMAT_SLASH)
+        stylePill(boxDateFmtDash, tvDateFmtDash, tickDateFmtDash, dateFmt == ThemeManager.DATE_FORMAT_DASH)
+        stylePill(boxDateFmtText, tvDateFmtText, tickDateFmtText, dateFmt == ThemeManager.DATE_FORMAT_TEXT)
+        stylePill(boxDateFmtSlash, tvDateFmtSlash, tickDateFmtSlash, dateFmt == ThemeManager.DATE_FORMAT_SLASH)
 
         stylePill(boxClockDigital, tvClockDigital, tickClockDigital, !isAnalog)
         stylePill(boxClockAnalog, tvClockAnalog, tickClockAnalog, isAnalog)
@@ -588,22 +593,39 @@ class FragmentSettings : Fragment() {
         groupDigitalFaces?.visibility = if (!isAnalog) View.VISIBLE else View.GONE
         groupAnalogFaces?.visibility = if (isAnalog) View.VISIBLE else View.GONE
 
-        fun styleFaceCard(card: LinearLayout?, label: TextView?, selected: Boolean) {
+        val lightThumbFilter = if (!isDark) {
+            PorterDuffColorFilter(textCol, PorterDuff.Mode.SRC_IN)
+        } else {
+            null
+        }
+
+        fun styleFaceCard(
+            card: LinearLayout?,
+            thumb: ImageView?,
+            label: TextView?,
+            selected: Boolean,
+            useLightFilter: Boolean = true
+        ) {
             card?.background = GradientDrawable().apply {
                 cornerRadius = 14f * density
                 setColor(neutralCardBg)
                 setStroke(2, borderCol)
             }
             label?.setTextColor(textCol)
+            if (useLightFilter) {
+                thumb?.colorFilter = lightThumbFilter
+            } else {
+                thumb?.clearColorFilter()
+            }
             val cleanBase = label?.text?.toString()?.removePrefix("✓ ")?.trim().orEmpty()
             label?.text = if (selected) "✓ $cleanBase" else cleanBase
         }
 
-        styleFaceCard(cardDigitalClassic, tvLabelDigitalClassic, activeFace == ThemeManager.CLOCK_DIGITAL_CLASSIC)
-        styleFaceCard(cardDigitalNeon, tvLabelDigitalNeon, activeFace == ThemeManager.CLOCK_DIGITAL_AMOLED_NEON)
-        styleFaceCard(cardAnalogClassic, tvLabelAnalogClassic, activeFace == ThemeManager.CLOCK_ANALOG_CLASSIC)
-        styleFaceCard(cardAnalogWhite, tvLabelAnalogWhite, activeFace == ThemeManager.CLOCK_ANALOG_AMOLED_WHITE)
-        styleFaceCard(cardAnalogHybrid, tvLabelAnalogHybrid, activeFace == ThemeManager.CLOCK_ANALOG_AMOLED_HYBRID)
+        styleFaceCard(cardDigitalClassic, ivThumbDigitalClassic, tvLabelDigitalClassic, activeFace == ThemeManager.CLOCK_DIGITAL_CLASSIC)
+        styleFaceCard(cardDigitalNeon, ivThumbDigitalNeon, tvLabelDigitalNeon, activeFace == ThemeManager.CLOCK_DIGITAL_AMOLED_NEON, useLightFilter = false)
+        styleFaceCard(cardAnalogClassic, ivThumbAnalogClassic, tvLabelAnalogClassic, activeFace == ThemeManager.CLOCK_ANALOG_CLASSIC)
+        styleFaceCard(cardAnalogWhite, ivThumbAnalogWhite, tvLabelAnalogWhite, activeFace == ThemeManager.CLOCK_ANALOG_AMOLED_WHITE)
+        styleFaceCard(cardAnalogHybrid, ivThumbAnalogHybrid, tvLabelAnalogHybrid, activeFace == ThemeManager.CLOCK_ANALOG_AMOLED_HYBRID)
     }
 
     // -------------------------------------------------------------
@@ -644,7 +666,7 @@ class FragmentSettings : Fragment() {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 val clamped = progress.coerceIn(0, 100)
                 tvWidgetOpacityVal?.text = "$clamped%"
-                tvPreviewSub?.text = "மாதிரி • $clamped%"
+                tvPreviewSub?.text = "Preview"
                 updateLiveSliderBackground()
 
                 if (fromUser) {
@@ -916,7 +938,6 @@ class FragmentSettings : Fragment() {
         tvLblLiveHoraiGowri?.setTextColor(labelColor)
         tvLblElements4x2?.setTextColor(labelColor)
         tvLblElements4x4?.setTextColor(labelColor)
-        tvLblWidgetPreview?.setTextColor(labelColor)
 
         switchOuterBorder?.thumbTintList = ColorStateList.valueOf(palette.accentGold)
         switchOuterBorder?.trackTintList = ColorStateList.valueOf(Color.parseColor("#80B26A00"))
@@ -947,7 +968,6 @@ class FragmentSettings : Fragment() {
                 themeConfig.preset == ThemeManager.Preset.MIDNIGHT_GOLD
 
         val contrastTextColor = if (isLightCanvas) themeConfig.accentColor else Color.WHITE
-        val contrastSubColor = if (isLightCanvas) Color.parseColor("#2B2B2B") else Color.parseColor("#E0E0E0")
 
         val bgBitmap = WidgetUpdateHelper.createWidgetBackgroundBitmap(context, 480, 140, themeConfig)
         ivPreviewWidgetBg?.setImageBitmap(bgBitmap)
@@ -957,10 +977,17 @@ class FragmentSettings : Fragment() {
         val clockThumb = ClockFaceRenderer.createSettingsButtonThumbnail(context, activeFace)
         ivPreviewClockFace?.setImageBitmap(clockThumb)
         ivPreviewClockFace?.visibility = if (clockThumb != null) View.VISIBLE else View.GONE
+        if (isLightCanvas && activeFace != ThemeManager.CLOCK_DIGITAL_AMOLED_NEON) {
+            ivPreviewClockFace?.colorFilter = PorterDuffColorFilter(
+                themeConfig.accentColor,
+                PorterDuff.Mode.SRC_IN
+            )
+        } else {
+            ivPreviewClockFace?.clearColorFilter()
+        }
 
-        tvPreviewTitle?.setTextColor(contrastTextColor)
-        tvPreviewSub?.text = "மாதிரி • ${themeConfig.opacityPercent}%"
-        tvPreviewSub?.setTextColor(contrastSubColor)
+        tvPreviewSub?.text = "Preview"
+        tvPreviewSub?.setTextColor(contrastTextColor)
 
         framePreviewWrapper?.animate()?.cancel()
         framePreviewWrapper?.alpha = 0.72f
