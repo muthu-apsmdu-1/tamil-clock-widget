@@ -71,10 +71,12 @@ class FragmentSettings : Fragment() {
     private var cardDigitalClassic: LinearLayout? = null
     private var ivThumbDigitalClassic: ImageView? = null
     private var tvLabelDigitalClassic: TextView? = null
+    private var tickFaceDigitalClassic: TextView? = null
 
     private var cardDigitalNeon: LinearLayout? = null
     private var ivThumbDigitalNeon: ImageView? = null
     private var tvLabelDigitalNeon: TextView? = null
+    private var tickFaceDigitalNeon: TextView? = null
 
     private var cardAnalogClassic: LinearLayout? = null
     private var ivThumbAnalogClassic: ImageView? = null
@@ -215,9 +217,11 @@ class FragmentSettings : Fragment() {
         cardDigitalClassic = null
         ivThumbDigitalClassic = null
         tvLabelDigitalClassic = null
+        tickFaceDigitalClassic = null
         cardDigitalNeon = null
         ivThumbDigitalNeon = null
         tvLabelDigitalNeon = null
+        tickFaceDigitalNeon = null
         cardAnalogClassic = null
         ivThumbAnalogClassic = null
         tvLabelAnalogClassic = null
@@ -286,10 +290,12 @@ class FragmentSettings : Fragment() {
         cardDigitalClassic = view.findViewById(R.id.card_face_digital_classic)
         ivThumbDigitalClassic = view.findViewById(R.id.iv_thumb_digital_classic)
         tvLabelDigitalClassic = view.findViewById(R.id.tv_label_digital_classic)
+        tickFaceDigitalClassic = view.findViewById(R.id.tick_face_digital_classic)
 
         cardDigitalNeon = view.findViewById(R.id.card_face_digital_neon)
         ivThumbDigitalNeon = view.findViewById(R.id.iv_thumb_digital_neon)
         tvLabelDigitalNeon = view.findViewById(R.id.tv_label_digital_neon)
+        tickFaceDigitalNeon = view.findViewById(R.id.tick_face_digital_neon)
 
         cardAnalogClassic = view.findViewById(R.id.card_face_analog_classic)
         ivThumbAnalogClassic = view.findViewById(R.id.iv_thumb_analog_classic)
@@ -603,7 +609,7 @@ class FragmentSettings : Fragment() {
             card: LinearLayout?,
             thumb: ImageView?,
             label: TextView?,
-            tick: TextView?,
+            tick: TextView? = null,
             selected: Boolean,
             useLightFilter: Boolean = true
         ) {
@@ -618,24 +624,48 @@ class FragmentSettings : Fragment() {
             } else {
                 thumb?.clearColorFilter()
             }
-            tick?.setTextColor(tickCol)
-            tick?.visibility = if (selected) View.VISIBLE else View.GONE
+            val cleanBase = label?.text?.toString()?.removePrefix("✓ ")?.trim().orEmpty()
+            if (tick != null) {
+                label?.text = cleanBase
+                tick.setTextColor(tickCol)
+                tick.visibility = if (selected) View.VISIBLE else View.GONE
+            } else {
+                label?.text = if (selected) "✓ $cleanBase" else cleanBase
+            }
         }
 
         styleFaceCard(
-            cardDigitalClassic,
-            ivThumbDigitalClassic,
-            tvLabelDigitalClassic,
-            tickFaceDigitalClassic,
-            activeFace == ThemeManager.CLOCK_DIGITAL_CLASSIC
+            card = cardDigitalClassic,
+            thumb = ivThumbDigitalClassic,
+            label = tvLabelDigitalClassic,
+            tick = tickFaceDigitalClassic,
+            selected = activeFace == ThemeManager.CLOCK_DIGITAL_CLASSIC
         )
         styleFaceCard(
-            cardDigitalNeon,
-            ivThumbDigitalNeon,
-            tvLabelDigitalNeon,
-            tickFaceDigitalNeon,
-            activeFace == ThemeManager.CLOCK_DIGITAL_AMOLED_NEON,
+            card = cardDigitalNeon,
+            thumb = ivThumbDigitalNeon,
+            label = tvLabelDigitalNeon,
+            tick = tickFaceDigitalNeon,
+            selected = activeFace == ThemeManager.CLOCK_DIGITAL_AMOLED_NEON,
             useLightFilter = false
+        )
+        styleFaceCard(
+            card = cardAnalogClassic,
+            thumb = ivThumbAnalogClassic,
+            label = tvLabelAnalogClassic,
+            selected = activeFace == ThemeManager.CLOCK_ANALOG_CLASSIC
+        )
+        styleFaceCard(
+            card = cardAnalogWhite,
+            thumb = ivThumbAnalogWhite,
+            label = tvLabelAnalogWhite,
+            selected = activeFace == ThemeManager.CLOCK_ANALOG_AMOLED_WHITE
+        )
+        styleFaceCard(
+            card = cardAnalogHybrid,
+            thumb = ivThumbAnalogHybrid,
+            label = tvLabelAnalogHybrid,
+            selected = activeFace == ThemeManager.CLOCK_ANALOG_AMOLED_HYBRID
         )
     }
 
