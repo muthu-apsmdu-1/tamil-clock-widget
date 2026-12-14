@@ -603,6 +603,7 @@ class FragmentSettings : Fragment() {
             card: LinearLayout?,
             thumb: ImageView?,
             label: TextView?,
+            tick: TextView?,
             selected: Boolean,
             useLightFilter: Boolean = true
         ) {
@@ -617,16 +618,26 @@ class FragmentSettings : Fragment() {
             } else {
                 thumb?.clearColorFilter()
             }
-            val cleanBase = label?.text?.toString()?.removePrefix("✓ ")?.trim().orEmpty()
-            label?.text = if (selected) "✓ $cleanBase" else cleanBase
+            tick?.setTextColor(tickCol)
+            tick?.visibility = if (selected) View.VISIBLE else View.GONE
         }
 
-        styleFaceCard(cardDigitalClassic, ivThumbDigitalClassic, tvLabelDigitalClassic, activeFace == ThemeManager.CLOCK_DIGITAL_CLASSIC)
-        styleFaceCard(cardDigitalNeon, ivThumbDigitalNeon, tvLabelDigitalNeon, activeFace == ThemeManager.CLOCK_DIGITAL_AMOLED_NEON, useLightFilter = false)
-        styleFaceCard(cardAnalogClassic, ivThumbAnalogClassic, tvLabelAnalogClassic, activeFace == ThemeManager.CLOCK_ANALOG_CLASSIC)
-        styleFaceCard(cardAnalogWhite, ivThumbAnalogWhite, tvLabelAnalogWhite, activeFace == ThemeManager.CLOCK_ANALOG_AMOLED_WHITE)
-        styleFaceCard(cardAnalogHybrid, ivThumbAnalogHybrid, tvLabelAnalogHybrid, activeFace == ThemeManager.CLOCK_ANALOG_AMOLED_HYBRID)
-    }
+        styleFaceCard(
+            cardDigitalClassic,
+            ivThumbDigitalClassic,
+            tvLabelDigitalClassic,
+            tickFaceDigitalClassic,
+            activeFace == ThemeManager.CLOCK_DIGITAL_CLASSIC
+        )
+        styleFaceCard(
+            cardDigitalNeon,
+            ivThumbDigitalNeon,
+            tvLabelDigitalNeon,
+            tickFaceDigitalNeon,
+            activeFace == ThemeManager.CLOCK_DIGITAL_AMOLED_NEON,
+            useLightFilter = false
+        )
+
 
     // -------------------------------------------------------------
     // 4. OUTER BORDER SWITCH, LIVE HORAI/GOWRI & OPACITY SLIDER
