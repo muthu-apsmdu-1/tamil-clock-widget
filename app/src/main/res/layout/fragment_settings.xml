@@ -829,7 +829,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:gravity="center"
-                        android:text="எண் கடிகாரம்\nnumeric"
+                        android:text="எண்கள்\nnumeric"
                         android:textSize="10.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -987,7 +987,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:maxLines="2"
-                        android:text="பின்னணி ஒளிபுகாமை\n(Opacity)"
+                        android:text="ஒளிபுகாமை\nOpacity"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
