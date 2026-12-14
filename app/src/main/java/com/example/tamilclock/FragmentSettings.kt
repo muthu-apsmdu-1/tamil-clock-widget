@@ -637,7 +637,7 @@ class FragmentSettings : Fragment() {
             activeFace == ThemeManager.CLOCK_DIGITAL_AMOLED_NEON,
             useLightFilter = false
         )
-
+    }
 
     // -------------------------------------------------------------
     // 4. OUTER BORDER SWITCH, LIVE HORAI/GOWRI & OPACITY SLIDER
