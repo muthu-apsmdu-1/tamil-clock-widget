@@ -91,7 +91,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:gravity="center"
-                        android:text="எலுமிச்சை\n(Lemon)"
+                        android:text="மஞ்சள்\n(Yellow)"
                         android:textSize="11sp"
                         android:textStyle="bold" />
 
@@ -122,7 +122,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:gravity="center"
-                        android:text="நள்ளிரவு\n(Violet)"
+                        android:text="ஊதா\n(Violet)"
                         android:textSize="11sp"
                         android:textStyle="bold" />
 
@@ -191,7 +191,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
                         android:gravity="center"
-                        android:text="அமோலெட்\n(AMOLED Black)"
+                        android:text="கறுப்பு\n(AMOLED Black)"
                         android:textSize="11sp"
                         android:textStyle="bold" />
 
@@ -220,7 +220,7 @@
             android:id="@+id/tv_lbl_widget_theme"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="விட்ஜெட் தீம் முன்னமைப்புகள் (Widget Presets)"
+            android:text="விட்ஜெட் தீம் (Widget Themes)"
             android:textSize="14sp"
             android:textStyle="bold"
             android:layout_marginBottom="10dp" />
@@ -435,7 +435,7 @@
                         android:gravity="center"
                         android:paddingHorizontal="4dp"
                         android:maxLines="1"
-                        android:text="Ivory Parchment - Red"
+                        android:text="Ivory - Red"
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
@@ -458,7 +458,6 @@
             android:layout_height="1dp"
             android:background="#22888888"
             android:layout_marginBottom="16dp" />
-
         <!-- ==================== 3A. WIDGET DATE FORMAT SELECTOR ==================== -->
         <TextView
             android:id="@+id/tv_lbl_date_format"
@@ -493,6 +492,17 @@
                     android:text="14 - 11 - 2026"
                     android:textSize="11.5sp"
                     android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tick_date_fmt_dash"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top|end"
+                    android:layout_margin="4dp"
+                    android:text="✓"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
             </FrameLayout>
 
             <FrameLayout
@@ -513,6 +523,17 @@
                     android:text="14 Nov 2026"
                     android:textSize="11.5sp"
                     android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tick_date_fmt_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top|end"
+                    android:layout_margin="4dp"
+                    android:text="✓"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
             </FrameLayout>
 
             <FrameLayout
@@ -533,21 +554,26 @@
                     android:text="14/11/2026"
                     android:textSize="11.5sp"
                     android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tick_date_fmt_slash"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top|end"
+                    android:layout_margin="4dp"
+                    android:text="✓"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
             </FrameLayout>
         </LinearLayout>
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="#22888888"
-            android:layout_marginBottom="16dp" />
 
         <!-- ==================== 3B. CLOCK TYPE & SAMPLE IMAGE CARDS ==================== -->
         <TextView
             android:id="@+id/tv_lbl_clock_style"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="கடிகார வகை &amp; வடிவம் (Clock Type &amp; Face)"
+            android:text="கடிகார வகை (Clock Face)"
             android:textSize="14sp"
             android:textStyle="bold"
             android:layout_marginBottom="10dp" />
@@ -605,7 +631,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:gravity="center"
-                    android:text="அனலாக் (Analog)"
+                    android:text="முள் கடிகாரம் (Analog)"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -630,63 +656,95 @@
             android:orientation="horizontal"
             android:layout_marginBottom="16dp">
 
-            <LinearLayout
-                android:id="@+id/card_face_digital_classic"
+            <FrameLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginEnd="6dp"
-                android:orientation="vertical"
-                android:gravity="center"
-                android:padding="8dp"
-                android:clickable="true"
-                android:focusable="true">
+                android:layout_marginEnd="6dp">
 
-                <ImageView
-                    android:id="@+id/iv_thumb_digital_classic"
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:contentDescription="Classic Digital Sample" />
+                <LinearLayout
+                    android:id="@+id/card_face_digital_classic"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="8dp"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:id="@+id/iv_thumb_digital_classic"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:contentDescription="Classic Digital Sample" />
+
+                    <TextView
+                        android:id="@+id/tv_label_digital_classic"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:text="White"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
                 <TextView
-                    android:id="@+id/tv_label_digital_classic"
+                    android:id="@+id/tick_face_digital_classic"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:gravity="center"
-                    android:text="Transparent + White"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
+                    android:layout_gravity="top|end"
+                    android:layout_margin="5dp"
+                    android:text="✓"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </FrameLayout>
 
-            <LinearLayout
-                android:id="@+id/card_face_digital_neon"
+            <FrameLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginStart="6dp"
-                android:orientation="vertical"
-                android:gravity="center"
-                android:padding="8dp"
-                android:clickable="true"
-                android:focusable="true">
+                android:layout_marginStart="6dp">
 
-                <ImageView
-                    android:id="@+id/iv_thumb_digital_neon"
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:contentDescription="AMOLED Neon Digital Sample" />
+                <LinearLayout
+                    android:id="@+id/card_face_digital_neon"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="8dp"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:id="@+id/iv_thumb_digital_neon"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:contentDescription="AMOLED Neon Digital Sample" />
+
+                    <TextView
+                        android:id="@+id/tv_label_digital_neon"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:text="Neon"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
                 <TextView
-                    android:id="@+id/tv_label_digital_neon"
+                    android:id="@+id/tick_face_digital_neon"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:gravity="center"
-                    android:text="AMOLED + Neon"
-                    android:textSize="11sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
+                    android:layout_gravity="top|end"
+                    android:layout_margin="5dp"
+                    android:text="✓"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </FrameLayout>
         </LinearLayout>
 
         <!-- Analog Sub-Options (3 Cards with Sample Preview Images) -->
@@ -698,92 +756,140 @@
             android:visibility="gone"
             android:layout_marginBottom="16dp">
 
-            <LinearLayout
-                android:id="@+id/card_face_analog_classic"
+            <FrameLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginEnd="4dp"
-                android:orientation="vertical"
-                android:gravity="center"
-                android:padding="6dp"
-                android:clickable="true"
-                android:focusable="true">
+                android:layout_marginEnd="4dp">
 
-                <ImageView
-                    android:id="@+id/iv_thumb_analog_classic"
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:contentDescription="Classic Transparent Dial" />
+                <LinearLayout
+                    android:id="@+id/card_face_analog_classic"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="6dp"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:id="@+id/iv_thumb_analog_classic"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:contentDescription="Classic Transparent Dial" />
+
+                    <TextView
+                        android:id="@+id/tv_label_analog_classic"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:text="கிளாசிக்\nClassic"
+                        android:textSize="10.5sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
                 <TextView
-                    android:id="@+id/tv_label_analog_classic"
+                    android:id="@+id/tick_face_analog_classic"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:gravity="center"
-                    android:text="Classic\nTransparent"
-                    android:textSize="10.5sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
+                    android:layout_gravity="top|end"
+                    android:layout_margin="5dp"
+                    android:text="✓"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </FrameLayout>
 
-            <LinearLayout
-                android:id="@+id/card_face_analog_white"
+            <FrameLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginHorizontal="4dp"
-                android:orientation="vertical"
-                android:gravity="center"
-                android:padding="6dp"
-                android:clickable="true"
-                android:focusable="true">
+                android:layout_marginHorizontal="4dp">
 
-                <ImageView
-                    android:id="@+id/iv_thumb_analog_white"
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:contentDescription="AMOLED White + Seconds" />
+                <LinearLayout
+                    android:id="@+id/card_face_analog_white"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="6dp"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:id="@+id/iv_thumb_analog_white"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:contentDescription="AMOLED White + Seconds" />
+
+                    <TextView
+                        android:id="@+id/tv_label_analog_white"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:text="எண் கடிகாரம்\nnumeric"
+                        android:textSize="10.5sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
                 <TextView
-                    android:id="@+id/tv_label_analog_white"
+                    android:id="@+id/tick_face_analog_white"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:gravity="center"
-                    android:text="AMOLED White\n+ Seconds"
-                    android:textSize="10.5sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
+                    android:layout_gravity="top|end"
+                    android:layout_margin="5dp"
+                    android:text="✓"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </FrameLayout>
 
-            <LinearLayout
-                android:id="@+id/card_face_analog_hybrid"
+            <FrameLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginStart="4dp"
-                android:orientation="vertical"
-                android:gravity="center"
-                android:padding="6dp"
-                android:clickable="true"
-                android:focusable="true">
+                android:layout_marginStart="4dp">
 
-                <ImageView
-                    android:id="@+id/iv_thumb_analog_hybrid"
-                    android:layout_width="64dp"
-                    android:layout_height="64dp"
-                    android:contentDescription="AMOLED Teal Hybrid Dial" />
+                <LinearLayout
+                    android:id="@+id/card_face_analog_hybrid"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="6dp"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:id="@+id/iv_thumb_analog_hybrid"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:contentDescription="AMOLED Teal Hybrid Dial" />
+
+                    <TextView
+                        android:id="@+id/tv_label_analog_hybrid"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:text="மேம்பட்ட\nHybrid"
+                        android:textSize="10.5sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
                 <TextView
-                    android:id="@+id/tv_label_analog_hybrid"
+                    android:id="@+id/tick_face_analog_hybrid"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:gravity="center"
-                    android:text="AMOLED Teal\nHybrid + Sec"
-                    android:textSize="10.5sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
+                    android:layout_gravity="top|end"
+                    android:layout_margin="5dp"
+                    android:text="✓"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </FrameLayout>
         </LinearLayout>
 
         <View
@@ -828,7 +934,7 @@
                 android:layout_height="wrap_content"
                 android:layout_alignParentStart="true"
                 android:layout_centerVertical="true"
-                android:text="நேரலை ஹோரை &amp; கௌரி (Live Horai &amp; Gowri)"
+                android:text="Live ஹோரை (Horai)"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -903,80 +1009,48 @@
                     android:progress="100" />
             </LinearLayout>
 
-            <!-- Live Preview Box Next to Opacity Slider -->
-            <LinearLayout
+            <!-- Preview Box Next to Opacity Slider -->
+            <FrameLayout
+                android:id="@+id/frame_preview_wrapper"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="108dp"
                 android:layout_weight="1"
                 android:layout_marginStart="6dp"
-                android:orientation="vertical">
+                android:padding="4dp">
 
-                <TextView
-                    android:id="@+id/tv_lbl_widget_preview"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="நேரலை மாதிரி"
-                    android:textSize="11.5sp"
-                    android:textStyle="bold"
-                    android:layout_marginBottom="4dp" />
-
-                <FrameLayout
-                    android:id="@+id/frame_preview_wrapper"
+                <ImageView
+                    android:id="@+id/iv_preview_widget_bg"
                     android:layout_width="match_parent"
-                    android:layout_height="88dp"
-                    android:padding="4dp">
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:contentDescription="Widget Background Preview" />
+
+                <LinearLayout
+                    android:id="@+id/layout_preview_content"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    android:gravity="center"
+                    android:padding="6dp">
 
                     <ImageView
-                        android:id="@+id/iv_preview_widget_bg"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:scaleType="fitXY"
-                        android:contentDescription="Widget Background Preview" />
+                        android:id="@+id/iv_preview_clock_face"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:scaleType="fitCenter"
+                        android:contentDescription="Preview Clock Face" />
 
-                    <LinearLayout
-                        android:id="@+id/layout_preview_content"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:paddingHorizontal="6dp">
-
-                        <ImageView
-                            android:id="@+id/iv_preview_clock_face"
-                            android:layout_width="38dp"
-                            android:layout_height="38dp"
-                            android:layout_marginEnd="6dp"
-                            android:scaleType="fitCenter"
-                            android:contentDescription="Preview Clock Face" />
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:id="@+id/tv_preview_title"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:maxLines="1"
-                                android:ellipsize="end"
-                                android:text="தமிழ் நாட்காட்டி"
-                                android:textSize="12.5sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:id="@+id/tv_preview_sub"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:maxLines="1"
-                                android:text="மாதிரி • 100%"
-                                android:textSize="10.5sp" />
-                        </LinearLayout>
-                    </LinearLayout>
-                </FrameLayout>
-            </LinearLayout>
+                    <TextView
+                        android:id="@+id/tv_preview_sub"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:maxLines="1"
+                        android:text="Preview"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </FrameLayout>
         </LinearLayout>
 
         <View
