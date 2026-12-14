@@ -647,8 +647,8 @@
                     android:visibility="gone" />
             </FrameLayout>
         </LinearLayout>
-
-        <!-- Digital Sub-Options (2 Cards with Sample Preview Images) -->
+       
+        <!-- Digital Sub-Options (2 Cards with Sample Preview Images + Top-Right Tick) -->
         <LinearLayout
             android:id="@+id/group_digital_faces"
             android:layout_width="match_parent"
@@ -694,9 +694,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="top|end"
-                    android:layout_margin="5dp"
+                    android:layout_margin="6dp"
                     android:text="✓"
-                    android:textSize="12.5sp"
+                    android:textSize="13sp"
                     android:textStyle="bold"
                     android:visibility="gone" />
             </FrameLayout>
@@ -739,13 +739,14 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="top|end"
-                    android:layout_margin="5dp"
+                    android:layout_margin="6dp"
                     android:text="✓"
-                    android:textSize="12.5sp"
+                    android:textSize="13sp"
                     android:textStyle="bold"
                     android:visibility="gone" />
             </FrameLayout>
         </LinearLayout>
+
 
         <!-- Analog Sub-Options (3 Cards with Sample Preview Images) -->
         <LinearLayout
