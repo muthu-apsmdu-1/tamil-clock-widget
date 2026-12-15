@@ -747,8 +747,7 @@
             </FrameLayout>
         </LinearLayout>
 
-
-        <!-- Analog Sub-Options (3 Cards with Sample Preview Images) -->
+        <!-- Analog Sub-Options (3 Cards with Sample Preview Images + Top-Right Tick) -->
         <LinearLayout
             android:id="@+id/group_analog_faces"
             android:layout_width="match_parent"
@@ -785,7 +784,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:gravity="center"
-                        android:text="கிளாசிக்\nClassic"
+                        android:text="கிளாசிக்\n Classic"
                         android:textSize="10.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -822,7 +821,7 @@
                         android:id="@+id/iv_thumb_analog_white"
                         android:layout_width="64dp"
                         android:layout_height="64dp"
-                        android:contentDescription="AMOLED White + Seconds" />
+                        android:contentDescription="எண் கடிகாரம்\n Numeric" />
 
                     <TextView
                         android:id="@+id/tv_label_analog_white"
@@ -830,7 +829,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:gravity="center"
-                        android:text="எண்கள்\nnumeric"
+                        android:text="எண்கள்\n numeric"
                         android:textSize="10.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -875,7 +874,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:gravity="center"
-                        android:text="மேம்பட்ட\nHybrid"
+                        android:text="மேம்பட்ட\n Hybrid"
                         android:textSize="10.5sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -893,11 +892,6 @@
             </FrameLayout>
         </LinearLayout>
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="#22888888"
-            android:layout_marginBottom="16dp" />
 
         <!-- ==================== 4. OUTER BORDER & LIVE HORAI/GOWRI TOGGLES ==================== -->
         <RelativeLayout
