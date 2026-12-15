@@ -45,7 +45,7 @@ class FragmentSettings : Fragment() {
     private var tvWidgetOpacityVal: TextView? = null
     private var seekBarOpacity: SeekBar? = null
 
-    // Date Format Selector Boxes
+    // Date Format Selector Boxes with tick
     private var boxDateFmtDash: FrameLayout? = null
     private var tvDateFmtDash: TextView? = null
     private var tickDateFmtDash: TextView? = null
