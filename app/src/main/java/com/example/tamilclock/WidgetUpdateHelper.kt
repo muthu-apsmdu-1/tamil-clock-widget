@@ -1740,7 +1740,6 @@ object WidgetUpdateHelper {
             backgroundHeight = 160,
             clockWidth = 145,
             clockHeight = 145,
-            allowAnalog = false,
             allowNeonPill = true
         ) { views, _, _, solarDate, data, cal, colors ->
             val dateFormat = ThemeManager.getWidgetDateFormat(context)
@@ -1772,7 +1771,6 @@ object WidgetUpdateHelper {
             backgroundHeight = 140,
             clockWidth = 130,
             clockHeight = 130,
-            allowAnalog = false,
             allowNeonPill = true
         ) { views, _, _, solarDate, data, cal, colors ->
             val dateFormat = ThemeManager.getWidgetDateFormat(context)
@@ -1812,7 +1810,6 @@ object WidgetUpdateHelper {
             backgroundHeight = 280,
             clockWidth = 260,
             clockHeight = 260,
-            allowAnalog = true,
             allowNeonPill = false
         ) { views, dbHelper, _, solarDate, data, cal, colors ->
             val sdfDb = SimpleDateFormat("yyyy-MM-dd", Locale.ENGLISH)
@@ -1886,7 +1883,6 @@ object WidgetUpdateHelper {
             backgroundHeight = 580,
             clockWidth = 240,
             clockHeight = 240,
-            allowAnalog = true,
             allowNeonPill = false
         ) { views, dbHelper, _, solarDate, data, cal, colors ->
 
