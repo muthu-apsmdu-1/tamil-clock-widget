@@ -30,8 +30,7 @@ class WidgetProvider4x2 : AppWidgetProvider() {
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
             Intent.ACTION_DATE_CHANGED,
-            Intent.ACTION_MY_PACKAGE_REPLACED,
-            WidgetUpdateHelper.ACTION_WIDGET_TRANSITION_TICK -> {
+            Intent.ACTION_MY_PACKAGE_REPLACED -> {
                 val appWidgetManager = AppWidgetManager.getInstance(context)
                 val thisWidget = ComponentName(context, WidgetProvider4x2::class.java)
                 val appWidgetIds = appWidgetManager.getAppWidgetIds(thisWidget)
@@ -43,7 +42,13 @@ class WidgetProvider4x2 : AppWidgetProvider() {
                         appWidgetIds
                     )
                 }
-                WidgetUpdateHelper.scheduleNextTransitionAlarm(context)
+                if (intent.action == Intent.ACTION_BOOT_COMPLETED ||
+                    intent.action == Intent.ACTION_TIME_CHANGED ||
+                    intent.action == Intent.ACTION_TIMEZONE_CHANGED ||
+                    intent.action == Intent.ACTION_MY_PACKAGE_REPLACED
+                ) {
+                    WidgetUpdateHelper.scheduleNextTransitionAlarm(context)
+                }
             }
         }
     }
