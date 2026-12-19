@@ -29,7 +29,9 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.DrawableCompat
 import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 
 object WidgetUpdateHelper {
 
@@ -74,6 +76,7 @@ object WidgetUpdateHelper {
     private fun getTransitionPendingIntent(context: Context): PendingIntent {
         val intent = Intent(context, WidgetProvider4x4::class.java).apply {
             action = ACTION_WIDGET_TRANSITION_TICK
+            component = ComponentName(context, WidgetProvider4x4::class.java)
         }
         return PendingIntent.getBroadcast(
             context,
@@ -764,7 +767,7 @@ object WidgetUpdateHelper {
 
             ThemeManager.CLOCK_ANALOG_AMOLED_HYBRID -> {
                 val hybridColor = resolveHybridThemeColor(colors)
-                if (!ThemeManager.isLiveHoraiGowriEnabled(context)) {
+                if (!ThemeManager.isLiveHoraiGowriEnabled(context) || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
                     createScaledDrawableBitmap(
                         context = context,
                         drawableResId = R.drawable.clock_face_hybrid,
@@ -934,7 +937,7 @@ object WidgetUpdateHelper {
 
             ThemeManager.CLOCK_ANALOG_AMOLED_HYBRID -> {
                 val hybridColor = resolveHybridThemeColor(colors)
-                if (!ThemeManager.isLiveHoraiGowriEnabled(context)) {
+                if (!ThemeManager.isLiveHoraiGowriEnabled(context) || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
                     createScaledDrawableBitmap(
                         context = context,
                         drawableResId = R.drawable.clock_face_hybrid,
@@ -1165,7 +1168,7 @@ object WidgetUpdateHelper {
     }
 
     // -------------------------------------------------------------
-    // HORAI & GOWRI SLOT RESOLUTION (ALIGNED WITH FragmentGowriHorai)
+    // HORAI & GOWRI SLOT RESOLUTION (STRICT ACTIVE-SLOT GUARD)
     // -------------------------------------------------------------
 
     private data class ResolvedLiveSlot(
@@ -1189,28 +1192,38 @@ object WidgetUpdateHelper {
         nightSlots: List<TamilDatabaseHelper.SolarSlotItem>,
         cal: Calendar,
         isDark: Boolean,
-        fallbackColor: Int
+        fallbackColor: Int,
+        slotKind: String = "SLOT"
     ): ResolvedLiveSlot {
         val allSlots = daySlots + nightSlots
         if (allSlots.isEmpty()) {
+            Log.w(TAG, "[$slotKind] No slots available for live resolution")
             return ResolvedLiveSlot("--:--", "---", fallbackColor, "--:--", "---")
         }
 
+        val sortedSlots = allSlots.sortedBy { it.startEpochMins }
+
         val rawNow = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
-        val riseToday = daySlots.firstOrNull()?.startEpochMins ?: 360
+        val riseToday = daySlots.firstOrNull()?.startEpochMins ?: sortedSlots.first().startEpochMins
         val activeMinute = if (rawNow < riseToday) rawNow + 1440 else rawNow
 
-        val matchedIdx = allSlots.indexOfFirst {
-            activeMinute in it.startEpochMins until it.endEpochMins
-        }
-        val activeIdx = if (matchedIdx >= 0) {
-            matchedIdx
-        } else {
-            allSlots.indexOfLast { it.startEpochMins <= activeMinute }.coerceAtLeast(0)
+        val matchedIdx = sortedSlots.indexOfFirst { slot ->
+            activeMinute >= slot.startEpochMins && activeMinute < slot.endEpochMins
         }
 
-        val currentSlot = allSlots[activeIdx]
-        val nextSlot = allSlots.getOrElse(activeIdx + 1) { allSlots.first() }
+        if (matchedIdx == -1) {
+            Log.w(
+                TAG,
+                "[$slotKind] No active slot found: " +
+                    "activeMinute=$activeMinute, " +
+                    "firstStart=${sortedSlots.first().startEpochMins}, " +
+                    "lastEnd=${sortedSlots.last().endEpochMins}"
+            )
+            return ResolvedLiveSlot("--:--", "---", fallbackColor, "--:--", "---")
+        }
+
+        val currentSlot = sortedSlots[matchedIdx]
+        val nextSlot = sortedSlots.getOrNull(matchedIdx + 1) ?: sortedSlots.first()
 
         val slotColor = if (currentSlot.isAuspicious) {
             if (isDark) SLOT_AUSPICIOUS_DARK else SLOT_AUSPICIOUS_LIGHT
@@ -1327,14 +1340,16 @@ object WidgetUpdateHelper {
             nightSlots = horaiSchedule.nightSlots,
             cal = cal,
             isDark = isDark,
-            fallbackColor = colors.primaryText
+            fallbackColor = colors.primaryText,
+            slotKind = "HORAI"
         )
         val gowriLive = resolveLiveSlotFromSlots(
             daySlots = gowriSchedule.daySlots,
             nightSlots = gowriSchedule.nightSlots,
             cal = cal,
             isDark = isDark,
-            fallbackColor = colors.accentColor
+            fallbackColor = colors.accentColor,
+            slotKind = "GOWRI"
         )
 
         if (showDialOverlay) {
@@ -1409,7 +1424,7 @@ object WidgetUpdateHelper {
                 leftTime = horaiLive.nextTimeLabel,
                 nextHoraiName = horaiLive.nextName,
                 nextGowriName = gowriLive.nextName,
-                rightTime = gowriLive.nextTimeLabel
+                rightTime = horaiLive.nextTimeLabel
             )
             views.safeSetText(context, "tv_widget_horai_gowri_next", nextRow)
             views.safeSetTextColor(context, "tv_widget_horai_gowri_next", colors.primaryText)
@@ -1575,7 +1590,6 @@ object WidgetUpdateHelper {
         backgroundHeight: Int,
         clockWidth: Int,
         clockHeight: Int,
-        allowAnalog: Boolean = true,
         allowNeonPill: Boolean = true,
         configure: (
             RemoteViews,
@@ -1807,7 +1821,8 @@ object WidgetUpdateHelper {
             val tomorrowKey = sdfDb.format(tomorrowCal.time)
             val resolvedWeekday = resolveTamilWeekday(solarDate, data, todayKey)
 
-            val isHybridFace = ThemeManager.getClockFace(context) == ThemeManager.CLOCK_ANALOG_AMOLED_HYBRID
+            val isHybridFace = ThemeManager.getClockFace(context) == ThemeManager.CLOCK_ANALOG_AMOLED_HYBRID &&
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
             applyLiveHoraiGowriToWidget(
                 context = context,
@@ -1881,7 +1896,8 @@ object WidgetUpdateHelper {
             val tomorrowKey = sdfDb.format(tomorrowCal.time)
             val resolvedWeekday = resolveTamilWeekday(solarDate, data, todayKey)
 
-            val isHybridFace = ThemeManager.getClockFace(context) == ThemeManager.CLOCK_ANALOG_AMOLED_HYBRID
+            val isHybridFace = ThemeManager.getClockFace(context) == ThemeManager.CLOCK_ANALOG_AMOLED_HYBRID &&
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
             applyLiveHoraiGowriToWidget(
                 context = context,
@@ -1944,6 +1960,11 @@ object WidgetUpdateHelper {
     // NEXT SLOT / SOLAR TRANSITION ALARM SCHEDULER
     // -------------------------------------------------------------
 
+    fun cancelTransitionAlarm(context: Context) {
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
+        alarmManager.cancel(getTransitionPendingIntent(context))
+    }
+
     fun scheduleNextTransitionAlarm(context: Context) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
         val now = Calendar.getInstance()
@@ -1952,6 +1973,10 @@ object WidgetUpdateHelper {
         val dbHelper = TamilDatabaseHelper(context)
         val solarHelper = SolarDayHelper(context)
         var nextTriggerMillis: Long? = null
+        var logWeekday = ""
+        var logActiveEpochNow = nowMinsOfDay
+        var logNextEpochTarget: Int? = null
+        var logTargetMins = -1
 
         try {
             val solarDate = solarHelper.resolveTamilDate(dbHelper, now)
@@ -1960,6 +1985,7 @@ object WidgetUpdateHelper {
             val tomorrowCal = (now.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, 1) }
             val tomorrowKey = sdfDb.format(tomorrowCal.time)
             val weekdayTa = resolveTamilWeekday(solarDate, WidgetPanchangData(), todayKey)
+            logWeekday = weekdayTa
 
             val horai = dbHelper.getDynamicHoraiData(todayKey, tomorrowKey, weekdayTa)
             val gowri = dbHelper.getDynamicGowriData(todayKey, tomorrowKey, weekdayTa)
@@ -1971,19 +1997,27 @@ object WidgetUpdateHelper {
 
             val riseTodayMins = horai.daySlots.firstOrNull()?.startEpochMins ?: 360
             val activeEpochNow = if (nowMinsOfDay < riseTodayMins) nowMinsOfDay + 1440 else nowMinsOfDay
+            logActiveEpochNow = activeEpochNow
 
             val nextEpochTarget = candidateEpochMins
                 .filter { it > activeEpochNow }
                 .minOrNull()
+            logNextEpochTarget = nextEpochTarget
 
-            if (nextEpochTarget != null) {
-                val deltaMins = (nextEpochTarget - activeEpochNow).coerceAtLeast(1)
-                nextTriggerMillis =
-                    now.timeInMillis +
-                    deltaMins * 60_000L -
-                    now.get(Calendar.SECOND) * 1_000L -
-                    now.get(Calendar.MILLISECOND)
+            val targetMins = nextEpochTarget ?: riseTodayMins
+            val normalizedMins = targetMins % 1440
+            logTargetMins = normalizedMins
+
+            val targetCal = (now.clone() as Calendar).apply {
+                set(Calendar.HOUR_OF_DAY, normalizedMins / 60)
+                set(Calendar.MINUTE, normalizedMins % 60)
+                set(Calendar.SECOND, 1)
+                set(Calendar.MILLISECOND, 0)
+                if (timeInMillis <= now.timeInMillis) {
+                    add(Calendar.DAY_OF_MONTH, 1)
+                }
             }
+            nextTriggerMillis = targetCal.timeInMillis
         } catch (e: Exception) {
             Log.w(TAG, "Failed calculating next slot transition alarm", e)
         } finally {
@@ -1991,24 +2025,67 @@ object WidgetUpdateHelper {
         }
 
         val triggerAt = nextTriggerMillis ?: (now.timeInMillis + 30 * 60_000L)
-        val pendingIntent = getTransitionPendingIntent(context)
+        val istFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss z", Locale.ENGLISH).apply {
+            timeZone = TimeZone.getTimeZone("Asia/Kolkata")
+        }
+        Log.d(
+            TAG,
+            "Next transition alarm: weekday=$logWeekday, activeEpochNow=$logActiveEpochNow, " +
+                "nextEpochTarget=$logNextEpochTarget, targetMins=$logTargetMins, " +
+                "triggerAtIST=${istFormat.format(Date(triggerAt))}"
+        )
 
+        val pendingIntent = getTransitionPendingIntent(context)
         try {
             alarmManager.cancel(pendingIntent)
+
+            val canExact =
+                Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+                    alarmManager.canScheduleExactAlarms()
+
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                alarmManager.setAndAllowWhileIdle(
+                if (canExact) {
+                    try {
+                        alarmManager.setExactAndAllowWhileIdle(
+                            AlarmManager.RTC_WAKEUP,
+                            triggerAt,
+                            pendingIntent
+                        )
+                    } catch (e: SecurityException) {
+                        Log.w(
+                            TAG,
+                            "Exact alarm permission unavailable; using inexact alarm",
+                            e
+                        )
+
+                        alarmManager.setAndAllowWhileIdle(
+                            AlarmManager.RTC_WAKEUP,
+                            triggerAt,
+                            pendingIntent
+                        )
+                    }
+                } else {
+                    alarmManager.setAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP,
+                        triggerAt,
+                        pendingIntent
+                    )
+                }
+            } else {
+                alarmManager.setExact(
                     AlarmManager.RTC_WAKEUP,
                     triggerAt,
                     pendingIntent
                 )
-            } else {
-                alarmManager.set(AlarmManager.RTC_WAKEUP, triggerAt, pendingIntent)
             }
         } catch (e: Exception) {
-            Log.w(TAG, "Unable to schedule next widget transition alarm", e)
+            Log.e(
+                TAG,
+                "Unable to schedule widget transition alarm",
+                e
+            )
         }
     }
-
     // -------------------------------------------------------------
     // UPDATE ALL WIDGETS
     // -------------------------------------------------------------
