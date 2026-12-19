@@ -22,6 +22,11 @@ class WidgetProvider4x4 : AppWidgetProvider() {
     }
 
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == WidgetUpdateHelper.ACTION_WIDGET_TRANSITION_TICK) {
+            WidgetUpdateHelper.updateAllWidgets(context)
+            return
+        }
+
         super.onReceive(context, intent)
 
         when (intent.action) {
@@ -30,8 +35,7 @@ class WidgetProvider4x4 : AppWidgetProvider() {
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
             Intent.ACTION_DATE_CHANGED,
-            Intent.ACTION_MY_PACKAGE_REPLACED,
-            WidgetUpdateHelper.ACTION_WIDGET_TRANSITION_TICK -> {
+            Intent.ACTION_MY_PACKAGE_REPLACED -> {
                 val appWidgetManager = AppWidgetManager.getInstance(context)
                 val thisWidget = ComponentName(context, WidgetProvider4x4::class.java)
                 val appWidgetIds = appWidgetManager.getAppWidgetIds(thisWidget)
@@ -46,5 +50,10 @@ class WidgetProvider4x4 : AppWidgetProvider() {
                 WidgetUpdateHelper.scheduleNextTransitionAlarm(context)
             }
         }
+    }
+
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        WidgetUpdateHelper.cancelTransitionAlarm(context)
     }
 }
