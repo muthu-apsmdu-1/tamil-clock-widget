@@ -3,8 +3,7 @@
     android:width="200dp"
     android:height="200dp"
     android:viewportWidth="200"
-    android:viewportHeight="200"
-    android:tint="?attr/colorOnSurface">
+    android:viewportHeight="200">
 
     <!-- Minute hand: tip apex y=16 with hollow slot -->
     <path
