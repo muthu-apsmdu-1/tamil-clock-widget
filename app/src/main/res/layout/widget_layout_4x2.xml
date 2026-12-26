@@ -39,6 +39,7 @@
                 android:visibility="gone"
                 android:contentDescription="Analog Dial" />
 
+            <!-- API <= 30 uses hand_hour/hand_minute; API 31+ overrides via setIcon -->
             <AnalogClock
                 android:id="@+id/analog_clock_view"
                 android:layout_width="match_parent"
@@ -46,6 +47,8 @@
                 android:layout_gravity="center"
                 android:padding="4dp"
                 android:dial="@android:color/transparent"
+                android:hand_hour="@drawable/ic_clock_hand_tintable"
+                android:hand_minute="@drawable/ic_clock_hand_minute"
                 android:visibility="gone" />
 
             <TextClock
