@@ -18,7 +18,7 @@ class WidgetProvider4x2 : AppWidgetProvider() {
             appWidgetManager,
             appWidgetIds
         )
-        WidgetUpdateHelper.scheduleNextTransitionAlarm(context)
+        ensureAlarmIfNo4x4(context, appWidgetManager)
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -47,9 +47,20 @@ class WidgetProvider4x2 : AppWidgetProvider() {
                     intent.action == Intent.ACTION_TIMEZONE_CHANGED ||
                     intent.action == Intent.ACTION_MY_PACKAGE_REPLACED
                 ) {
-                    WidgetUpdateHelper.scheduleNextTransitionAlarm(context)
+                    ensureAlarmIfNo4x4(context, appWidgetManager)
                 }
             }
+        }
+    }
+
+    private fun ensureAlarmIfNo4x4(
+        context: Context,
+        appWidgetManager: AppWidgetManager
+    ) {
+        val provider4x4 = ComponentName(context, WidgetProvider4x4::class.java)
+        val has4x4 = appWidgetManager.getAppWidgetIds(provider4x4).isNotEmpty()
+        if (!has4x4) {
+            WidgetUpdateHelper.scheduleNextTransitionAlarm(context)
         }
     }
 }
