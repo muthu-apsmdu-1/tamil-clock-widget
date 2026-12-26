@@ -47,13 +47,35 @@ class WidgetProvider4x4 : AppWidgetProvider() {
                         appWidgetIds
                     )
                 }
-                WidgetUpdateHelper.scheduleNextTransitionAlarm(context)
+                if (intent.action != Intent.ACTION_USER_PRESENT &&
+                    hasAnyActiveWidget(context, appWidgetManager)
+                ) {
+                    WidgetUpdateHelper.scheduleNextTransitionAlarm(context)
+                }
             }
         }
     }
 
     override fun onDisabled(context: Context) {
         super.onDisabled(context)
-        WidgetUpdateHelper.cancelTransitionAlarm(context)
+        val appWidgetManager = AppWidgetManager.getInstance(context)
+        if (!hasAnyActiveWidget(context, appWidgetManager)) {
+            WidgetUpdateHelper.cancelTransitionAlarm(context)
+        }
+    }
+
+    private fun hasAnyActiveWidget(
+        context: Context,
+        appWidgetManager: AppWidgetManager
+    ): Boolean {
+        val providers = listOf(
+            WidgetProvider2x1::class.java,
+            WidgetProvider4x1::class.java,
+            WidgetProvider4x2::class.java,
+            WidgetProvider4x4::class.java
+        )
+        return providers.any { provider ->
+            appWidgetManager.getAppWidgetIds(ComponentName(context, provider)).isNotEmpty()
+        }
     }
 }
