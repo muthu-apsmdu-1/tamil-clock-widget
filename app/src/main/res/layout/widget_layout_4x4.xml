@@ -47,7 +47,7 @@
                     android:visibility="gone"
                     android:contentDescription="Analog Dial" />
 
-                <!-- Native Analog Clock with Transparent Dial -->
+                <!-- Native Analog Clock: API <= 30 uses XML hands; API 31+ overrides via setIcon -->
                 <AnalogClock
                     android:id="@+id/analog_clock_view"
                     android:layout_width="match_parent"
@@ -55,6 +55,8 @@
                     android:layout_gravity="center"
                     android:padding="2dp"
                     android:dial="@android:color/transparent"
+                    android:hand_hour="@drawable/ic_clock_hand_tintable"
+                    android:hand_minute="@drawable/ic_clock_hand_minute"
                     android:visibility="gone" />
 
                 <!-- Hybrid Digital Time -->
