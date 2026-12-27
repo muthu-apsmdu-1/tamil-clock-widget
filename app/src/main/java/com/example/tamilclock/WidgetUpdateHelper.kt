@@ -196,21 +196,30 @@ object WidgetUpdateHelper {
             themeConfig.preset == ThemeManager.Preset.PORCELAIN_RED ||
             themeConfig.preset == ThemeManager.Preset.MIDNIGHT_GOLD
 
-        return if (isLightCanvas) {
-            WidgetColorPalette(
+        if (isLightCanvas) {
+            return WidgetColorPalette(
                 isLightWidget = true,
                 primaryText = themeConfig.accentColor,
                 secondaryText = Color.parseColor("#424242"),
                 accentColor = themeConfig.accentColor
             )
-        } else {
-            WidgetColorPalette(
+        }
+
+        if (themeConfig.preset == ThemeManager.Preset.NEON_NIGHT) {
+            return WidgetColorPalette(
                 isLightWidget = false,
-                primaryText = Color.WHITE,
+                primaryText = NEON_GREEN,
                 secondaryText = Color.parseColor("#E0E0E0"),
                 accentColor = themeConfig.accentColor
             )
         }
+
+        return WidgetColorPalette(
+            isLightWidget = false,
+            primaryText = Color.WHITE,
+            secondaryText = Color.parseColor("#E0E0E0"),
+            accentColor = themeConfig.accentColor
+        )
     }
 
     private fun resolveHybridThemeColor(colors: WidgetColorPalette): Int {
