@@ -1055,7 +1055,7 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- Festivals (Overflow-safe 0dp weight=1 container) -->
+                <!-- Festivals ( Overflow-safe 0dp weight=1 container) -->
                 <LinearLayout
                     android:id="@+id/card_exp_festivals"
                     android:layout_width="match_parent"
