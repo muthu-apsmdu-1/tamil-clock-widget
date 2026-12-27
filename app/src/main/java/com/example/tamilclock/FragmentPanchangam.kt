@@ -1,4 +1,3 @@
-
 package com.example.tamilclock
 
 import android.graphics.Color
@@ -6,6 +5,7 @@ import android.os.Bundle
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -588,6 +588,9 @@ class FragmentPanchangam : Fragment() {
 
         for (rv in rasiViews) {
             rv.setTextColor(rasiTextCol)
+            rv.gravity = Gravity.CENTER
+            rv.textAlignment = View.TEXT_ALIGNMENT_CENTER
+            rv.includeFontPadding = false
         }
 
         // 4. Expanded Mode Semantic Colors
@@ -705,6 +708,14 @@ class FragmentPanchangam : Fragment() {
     // Database Details
     // ---------------------------------------------------------
 
+    private fun cleanRasiCellValue(raw: String?): String {
+        val cleaned = raw
+            ?.replace(Regex("[\\r\\n]+"), " ")
+            ?.trim()
+            .orEmpty()
+        return cleaned.ifEmpty { "---" }
+    }
+
     private fun renderDatabaseDetails(
         h: PanchangamViewHolder,
         isDark: Boolean,
@@ -786,42 +797,19 @@ class FragmentPanchangam : Fragment() {
         h.tvSimpleChandrashtamam.text =
             "சந்திராஷ்டமம் : ${dayData.chandrashtamamRasi}"
 
-        // Rasi 12 Houses
-        h.tvRasiMesham.text =
-            "மேஷம்\n${dayData.rasiMesham}"
-
-        h.tvRasiRishabam.text =
-            "ரிஷபம்\n${dayData.rasiRishabam}"
-
-        h.tvRasiMithunam.text =
-            "மிதுனம்\n${dayData.rasiMithunam}"
-
-        h.tvRasiKadagam.text =
-            "கடகம்\n${dayData.rasiKadagam}"
-
-        h.tvRasiSimmam.text =
-            "சிம்மம்\n${dayData.rasiSimmam}"
-
-        h.tvRasiKanni.text =
-            "கன்னி\n${dayData.rasiKanni}"
-
-        h.tvRasiThulaam.text =
-            "துலாம்\n${dayData.rasiThulaam}"
-
-        h.tvRasiViruchigam.text =
-            "விருச்சிகம்\n${dayData.rasiViruchigam}"
-
-        h.tvRasiDhanusu.text =
-            "தனுசு\n${dayData.rasiDhanusu}"
-
-        h.tvRasiMagaram.text =
-            "மகரம்\n${dayData.rasiMagaram}"
-
-        h.tvRasiKumbam.text =
-            "கும்பம்\n${dayData.rasiKumbam}"
-
-        h.tvRasiMeenam.text =
-            "மீனம்\n${dayData.rasiMeenam}"
+        // Rasi 12 Houses (sanitized against stray newlines/whitespace)
+        h.tvRasiMesham.text = "மேஷம்\n${cleanRasiCellValue(dayData.rasiMesham)}"
+        h.tvRasiRishabam.text = "ரிஷபம்\n${cleanRasiCellValue(dayData.rasiRishabam)}"
+        h.tvRasiMithunam.text = "மிதுனம்\n${cleanRasiCellValue(dayData.rasiMithunam)}"
+        h.tvRasiKadagam.text = "கடகம்\n${cleanRasiCellValue(dayData.rasiKadagam)}"
+        h.tvRasiSimmam.text = "சிம்மம்\n${cleanRasiCellValue(dayData.rasiSimmam)}"
+        h.tvRasiKanni.text = "கன்னி\n${cleanRasiCellValue(dayData.rasiKanni)}"
+        h.tvRasiThulaam.text = "துலாம்\n${cleanRasiCellValue(dayData.rasiThulaam)}"
+        h.tvRasiViruchigam.text = "விருச்சிகம்\n${cleanRasiCellValue(dayData.rasiViruchigam)}"
+        h.tvRasiDhanusu.text = "தனுசு\n${cleanRasiCellValue(dayData.rasiDhanusu)}"
+        h.tvRasiMagaram.text = "மகரம்\n${cleanRasiCellValue(dayData.rasiMagaram)}"
+        h.tvRasiKumbam.text = "கும்பம்\n${cleanRasiCellValue(dayData.rasiKumbam)}"
+        h.tvRasiMeenam.text = "மீனம்\n${cleanRasiCellValue(dayData.rasiMeenam)}"
 
         // Expanded Mode Details
         h.tvExpSunTimings.text =
