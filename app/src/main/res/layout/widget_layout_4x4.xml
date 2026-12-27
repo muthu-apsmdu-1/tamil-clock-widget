@@ -47,7 +47,7 @@
                     android:visibility="gone"
                     android:contentDescription="Analog Dial" />
 
-                <!-- Native Analog Clock: API <= 30 uses XML hands; API 31+ overrides via setIcon -->
+                <!-- Native Analog Clock: API <= 30 uses XML hands; hands kept at existing length -->
                 <AnalogClock
                     android:id="@+id/analog_clock_view"
                     android:layout_width="match_parent"
@@ -59,13 +59,13 @@
                     android:hand_minute="@drawable/ic_clock_hand_minute"
                     android:visibility="gone" />
 
-                <!-- Hybrid Digital Time -->
+                <!-- Hybrid Digital Time: moved upward inside teal dial for API 30 -->
                 <TextClock
                     android:id="@+id/tc_hybrid_top_digital"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_gravity="top|center_horizontal"
-                    android:layout_marginTop="58dp"
+                    android:layout_marginTop="34dp"
                     android:format12Hour="h:mm"
                     android:format24Hour="HH:mm"
                     android:textColor="#00F5D4"
